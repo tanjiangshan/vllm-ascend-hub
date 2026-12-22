@@ -36,7 +36,8 @@
         "en": "Official PD tutorials configure both sides differently: Prefill often runs eager (--enforce-eager; Qwen3.5-397B sets enable_npugraph_ex: false) while Decode enables enable_npugraph_ex (DeepSeek-V4-Flash: \"enables the extended NPU graph mode on Decode ... Prefill runs in eager mode\"); static/super kernel appear only on the D side in recipes like Qwen3.8-Flash-Next."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html"
-    }
+    },
+    "slug": "ascend-compilation-config"
   },
   {
     "key": "ascend_fusion_config",
@@ -70,7 +71,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "ascend-fusion-config"
   },
   {
     "key": "ascend_log_path",
@@ -104,7 +106,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "ascend-log-path"
   },
   {
     "key": "ascend_warmup_config",
@@ -142,7 +145,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "ascend-warmup-config"
   },
   {
     "key": "batch_job_sched_config",
@@ -181,7 +185,8 @@
         "en": "No colocated/PD guidance found; known constraint: cannot be combined with ShortRequestFirst."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/short_request_first.html"
-    }
+    },
+    "slug": "batch-job-sched-config"
   },
   {
     "key": "c8_enable_reshape_optim",
@@ -220,7 +225,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "c8-enable-reshape-optim"
   },
   {
     "key": "combine_quant_mode",
@@ -269,7 +275,8 @@
         "en": "DeepSeek-V4-Pro/Flash tutorials: combine_quant_mode: 4 \"forces the MoE MC2 combine stage on Decode nodes to use FP8 (MXFP float8_e4m3) communication quantization\"; configured on the D node in official recipes."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html"
-    }
+    },
+    "slug": "combine-quant-mode"
   },
   {
     "key": "draft_window_size",
@@ -309,7 +316,8 @@
     "version_note": {
       "zh": "上游已于 v0.34.0rc1 移除（c3c48aa99 Remove Model Runner V1）；在更早版本仍可用，新部署请改用替代配置。",
       "en": "Removed upstream in v0.34.0rc1 (c3c48aa99 Remove Model Runner V1); still usable on older releases, migrate to the replacement for new deployments."
-    }
+    },
+    "slug": "draft-window-size"
   },
   {
     "key": "dump_config",
@@ -343,7 +351,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "dump-config"
   },
   {
     "key": "dump_config_path",
@@ -377,7 +386,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "dump-config-path"
   },
   {
     "key": "dynamic_eplb",
@@ -425,7 +435,8 @@
     "version_note": {
       "zh": "上游已于 v0.34.0rc1 移除（d1108b2f8 Remove remaining MRV1 EPLB）；在更早版本仍可用，新部署请改用替代配置。",
       "en": "Removed upstream in v0.34.0rc1 (d1108b2f8 Remove remaining MRV1 EPLB); still usable on older releases, migrate to the replacement for new deployments."
-    }
+    },
+    "slug": "dynamic-eplb"
   },
   {
     "key": "dynamic_spec_config",
@@ -463,7 +474,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "dynamic-spec-config"
   },
   {
     "key": "dyntra_lb_config",
@@ -502,7 +514,8 @@
         "en": "Official DyntraLB guide: PD-disaggregated Decode nodes only (kv_role=\"kv_consumer\"), DP>1, DP ranks on one node; \"Do not add dyntra_lb_config with enabled=true to Prefill nodes\"; incompatible with enable_balance_scheduling / profiling_chunk_config (startup rejection)."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/dyntra_lb.html"
-    }
+    },
+    "slug": "dyntra-lb-config"
   },
   {
     "key": "enable_balance_scheduling",
@@ -548,7 +561,8 @@
         "en": "Design doc: \"supports PD-mixed mode only\"; GLM5 tuning table: A3 single-node / co-located / non-PD scenarios, \"not recommended when Prefill-Decode is separated\"."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.html"
-    }
+    },
+    "slug": "enable-balance-scheduling"
   },
   {
     "key": "enable_context_parallel",
@@ -587,7 +601,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-context-parallel"
   },
   {
     "key": "enable_cpu_binding",
@@ -622,7 +637,8 @@
         "en": "Enabled on both P and D sides across official PD-disaggregation tutorials (Qwen3.8-Flash-Next, MiniMax-M3, GLM5.2, etc.)."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html"
-    }
+    },
+    "slug": "enable-cpu-binding"
   },
   {
     "key": "enable_dsa_cp",
@@ -666,7 +682,8 @@
         "en": "v0.30.0-only flag, removed on main (startup error points to PCP); no deployment-form semantics."
       },
       "source": "vllm_ascend/ascend_config.py @ main"
-    }
+    },
+    "slug": "enable-dsa-cp"
   },
   {
     "key": "enable_flashcomm1",
@@ -704,7 +721,8 @@
         "en": "GLM5 tuning table and tutorial template mark it for \"A3 prefill nodes / co-located nodes\"; in PD recipes it appears on both sides (GLM5.2/GLM5.3 enable it on D too). Follow the model recipe."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.html"
-    }
+    },
+    "slug": "enable-flashcomm1"
   },
   {
     "key": "enable_flashcomm2_parallel_size",
@@ -743,7 +761,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-flashcomm2-parallel-size"
   },
   {
     "key": "enable_force_eplb",
@@ -785,7 +804,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-force-eplb"
   },
   {
     "key": "enable_fused_mc2",
@@ -832,7 +852,8 @@
         "en": "GLM5 tuning table: \"A3 prefill nodes\"; DeepSeek-V4-Flash disables it on Prefill in favor of multistream_overlap_shared_expert; GLM5.2 sets 2 (MegaMoE) on the D side. Both sides configurable; value follows the model path."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.html"
-    }
+    },
+    "slug": "enable-fused-mc2"
   },
   {
     "key": "enable_kv_nz",
@@ -869,7 +890,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-kv-nz"
   },
   {
     "key": "enable_kvpp",
@@ -906,7 +928,8 @@
         "en": "Official KVPP guide: \"Enable KVPP only on the prefill node\"; P/D via MooncakeConnectorV2 (experimental); hard-disabled on decode-only nodes by source validation."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/kvpp.html"
-    }
+    },
+    "slug": "enable-kvpp"
   },
   {
     "key": "enable_matmul_allreduce",
@@ -945,7 +968,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-matmul-allreduce"
   },
   {
     "key": "enable_mc2_hierarchy_comm",
@@ -991,7 +1015,8 @@
     "version_note": {
       "zh": "上游已于 v0.34.0rc1 移除（replaced by mc2_comm_alg）；在更早版本仍可用，新部署请改用替代配置。",
       "en": "Removed upstream in v0.34.0rc1 (replaced by mc2_comm_alg); still usable on older releases, migrate to the replacement for new deployments."
-    }
+    },
+    "slug": "enable-mc2-hierarchy-comm"
   },
   {
     "key": "enable_mlapo",
@@ -1027,7 +1052,8 @@
         "en": "Kimi-K2.6 and GLM5 tutorials: \"in PD scenarios enable MLAPO only on decode nodes\"; usable for co-located high-throughput (GLM5 table); consumes more NPU memory."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K2.6.html"
-    }
+    },
+    "slug": "enable-mlapo"
   },
   {
     "key": "enable_pcp_embedding_lmhead_weight_sharding",
@@ -1065,7 +1091,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-pcp-embedding-lmhead-weight-sharding"
   },
   {
     "key": "enable_pcp_o_proj_weight_sharding",
@@ -1103,7 +1130,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-pcp-o-proj-weight-sharding"
   },
   {
     "key": "enable_prefill_mc2",
@@ -1140,7 +1168,8 @@
         "en": "Semantics: reserve mc2_token_capacity for prefill batches; Qwen3.8-Flash-Next enables it on P only. Officially a temporary switch, to be removed once MC2 operators are complete."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html"
-    }
+    },
+    "slug": "enable-prefill-mc2"
   },
   {
     "key": "enable_shared_expert_dp",
@@ -1177,7 +1206,8 @@
         "en": "Appears on both sides in official PD recipes; DeepSeek-V4-Pro: places shared experts on DP ranks."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html"
-    }
+    },
+    "slug": "enable-shared-expert-dp"
   },
   {
     "key": "enable_sparse_li_c8",
@@ -1187,7 +1217,7 @@
     },
     "type": "bool",
     "default": false,
-    "status": "removed",
+    "status": "derived",
     "hardware": [],
     "models": [
       "GLM-5 系列、DeepSeek 稀疏注意力模型"
@@ -1223,7 +1253,8 @@
         "en": "Set on the D node (kv_consumer) in the GLM5.2 PD recipe; GLM5 table: on for high-throughput/PD, off for low-latency. Derived from --attention_config.indexer_kv_dtype since v0.30.0."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html"
-    }
+    },
+    "slug": "enable-sparse-li-c8"
   },
   {
     "key": "enable_sparse_sfa_c8",
@@ -1233,7 +1264,7 @@
     },
     "type": "bool",
     "default": false,
-    "status": "removed",
+    "status": "derived",
     "hardware": [],
     "models": [
       "GLM-5 / GLM-5.2 等 SFA 模型"
@@ -1267,7 +1298,8 @@
         "en": "Set on the D node in the GLM5.2 PD recipe; GLM5 table: A3 (w8a8c8) long-context prefill, on for high-throughput/PD, off for low-latency. Derived from --kv-cache-dtype since v0.30.0."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html"
-    }
+    },
+    "slug": "enable-sparse-sfa-c8"
   },
   {
     "key": "enable_transpose_kv_cache_by_block",
@@ -1302,7 +1334,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "enable-transpose-kv-cache-by-block"
   },
   {
     "key": "eplb_config",
@@ -1341,7 +1374,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "eplb-config"
   },
   {
     "key": "expert_offload_config",
@@ -1391,7 +1425,8 @@
         "en": "Single-device expert offload requires TP/DP/PP/EP/CP all equal to 1, so neither P/D disaggregation nor colocated multi-instance deployment applies."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "expert-offload-config"
   },
   {
     "key": "finegrained_tp_config",
@@ -1426,7 +1461,8 @@
         "en": "Official Fine-grained TP guide: oproj/mlp_tensor_parallel_size>1 only passes startup validation on PD-disaggregated D nodes (kv_consumer), requiring recompute_scheduler_enable + PreemptOffloadConnector; the recommended production topology is exactly that. lmhead/embedding knobs are less restricted."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/Fine_grained_TP.html"
-    }
+    },
+    "slug": "finegrained-tp-config"
   },
   {
     "key": "force_eplb_peak_to_mean",
@@ -1469,7 +1505,8 @@
         "zh": "该键只服务于性能上限分析（合成路由），不是可用于生产的功能开关；混部与 PD 分离场景下没有实际意义，欢迎补充实测结论。",
         "en": "The key only serves performance-ceiling analysis (synthetic routing) and is not a production feature switch; it is meaningless under colocated or P/D-disaggregated serving. Field reports welcome."
       }
-    }
+    },
+    "slug": "force-eplb-peak-to-mean"
   },
   {
     "key": "fp8_mode",
@@ -1510,7 +1547,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；它跟随权重格式与硬件，实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; the option follows the weight format and hardware, so configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "fp8-mode"
   },
   {
     "key": "gdn_internal_prefill_checkpoints",
@@ -1550,7 +1588,8 @@
         "zh": "KV 传输配置存在时会回退到既有 prefill 调度，故 PD 分离场景下该优化不一定生效；官方未给出混部专门说明。",
         "en": "When a KV transfer configuration is present it falls back to the existing prefill scheduling, so the optimization may not take effect under P/D disaggregation; no official guidance for colocated deployment."
       }
-    }
+    },
+    "slug": "gdn-internal-prefill-checkpoints"
   },
   {
     "key": "hamming_sparse",
@@ -1590,7 +1629,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "hamming-sparse"
   },
   {
     "key": "kv_pool_get_merge_layers",
@@ -1626,7 +1666,8 @@
         "zh": "该键作用于 AscendStore 分层 KV 池的按层预取路径；官方文档未给出混部或 PD 分离下的专门约束，实践上按使用该 KV 池的节点统一配置。",
         "en": "The key affects the layer-wise prefetch path of the AscendStore KV pool; official docs give no colocated or P/D-specific constraint, so configure uniformly on the nodes that use that pool."
       }
-    }
+    },
+    "slug": "kv-pool-get-merge-layers"
   },
   {
     "key": "kv_pool_range_debug",
@@ -1665,7 +1706,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "kv-pool-range-debug"
   },
   {
     "key": "mc2_comm_alg",
@@ -1717,7 +1759,8 @@
         "en": "No colocated/PD guidance; chip constraints: \"hierarchy\" A2/A3 only, \"fullmesh_v2\" A3 only for now."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "mc2-comm-alg"
   },
   {
     "key": "mega_moe_max_tokens",
@@ -1756,7 +1799,8 @@
         "en": "No colocated/PD guidance; per-rank token capacity reference for the fused MC2/MegaMoe path, exceeding it may degrade precision."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "mega-moe-max-tokens"
   },
   {
     "key": "megamoe_shared_expert_fusion",
@@ -1796,7 +1840,8 @@
         "zh": "内部派生字段，部署形态由 enable_fused_mc2 决定，官方未给出单独约束。",
         "en": "Internal derived field; deployment shape is determined by enable_fused_mc2 and the official docs give no separate constraint."
       }
-    }
+    },
+    "slug": "megamoe-shared-expert-fusion"
   },
   {
     "key": "mix_placement",
@@ -1830,7 +1875,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "mix-placement"
   },
   {
     "key": "mlapo_keep_prefill_weights",
@@ -1871,7 +1917,8 @@
         "en": "Official config doc: keep MLAPO prefill weights on NPU for kv_consumer (decode-only D) nodes — D-node local-prefill paths (recompute/fallback/preempt) crash when freed (issue #11882); trades memory for stability."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "mlapo-keep-prefill-weights"
   },
   {
     "key": "msmonitor_use_daemon",
@@ -1906,7 +1953,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "msmonitor-use-daemon"
   },
   {
     "key": "multistream_dsv4_dsa_overlap",
@@ -1942,7 +1990,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "multistream-dsv4-dsa-overlap"
   },
   {
     "key": "multistream_engram_overlap",
@@ -1979,7 +2028,8 @@
         "en": "Only seen as an explicit false in the DeepSeek-V4.1-Flash P recipe; no deployment-form semantics documented."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4.1-Flash.html"
-    }
+    },
+    "slug": "multistream-engram-overlap"
   },
   {
     "key": "multistream_overlap_gate",
@@ -2019,7 +2069,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "multistream-overlap-gate"
   },
   {
     "key": "multistream_overlap_shared_expert",
@@ -2056,7 +2107,8 @@
         "en": "Kimi-K2.6: extra stream overlaps shared-expert computation when TP=1 or enable_shared_expert_dp; Kimi-K3 sets it per side (P false / D true); GLM5 table lists it as a general A3 optimization."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K2.6.html"
-    }
+    },
+    "slug": "multistream-overlap-shared-expert"
   },
   {
     "key": "npu_op_timeout_seconds",
@@ -2092,7 +2144,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "npu-op-timeout-seconds"
   },
   {
     "key": "pa_shape_list",
@@ -2126,7 +2179,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "pa-shape-list"
   },
   {
     "key": "profiling_chunk_config",
@@ -2165,7 +2219,8 @@
         "en": "Requires pipeline-parallel-size>1; enabled on the P node (kv_producer) in the GLM5.2 recipe; incompatible with dyntra_lb_config / enable_balance_scheduling, combinable with ShortRequestFirst."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/v0.30.0/user_guide/feature_guide/dynamic_chunk_pipeline_parallel.html"
-    }
+    },
+    "slug": "profiling-chunk-config"
   },
   {
     "key": "quantized_all_reduce_config",
@@ -2207,7 +2262,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；要求所有 worker 配置一致，实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; the configuration must match on every worker, so configure uniformly across nodes. Field reports welcome."
       }
-    }
+    },
+    "slug": "quantized-all-reduce-config"
   },
   {
     "key": "recompute_scheduler_enable",
@@ -2246,7 +2302,8 @@
         "en": "Official config doc: valid only on PD-disaggregated D nodes — \"Do not enable on P nodes or in PD-mixed mode ... startup will fail\"; GLM5 table sets it false on P; combined with dyntra_lb_config it forms the combined scheduler."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "recompute-scheduler-enable"
   },
   {
     "key": "refresh",
@@ -2280,7 +2337,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "refresh"
   },
   {
     "key": "rejection_sampler_config",
@@ -2314,7 +2372,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "rejection-sampler-config"
   },
   {
     "key": "rl_config",
@@ -2352,7 +2411,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "rl-config"
   },
   {
     "key": "runtime_config",
@@ -2390,7 +2450,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "runtime-config"
   },
   {
     "key": "runtime_config_hot_reload",
@@ -2428,7 +2489,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "runtime-config-hot-reload"
   },
   {
     "key": "runtime_config_path",
@@ -2466,7 +2528,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "runtime-config-path"
   },
   {
     "key": "runtime_dump_dir",
@@ -2504,7 +2567,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "runtime-dump-dir"
   },
   {
     "key": "runtime_report_dir",
@@ -2542,7 +2606,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "runtime-report-dir"
   },
   {
     "key": "scheduler_config",
@@ -2581,7 +2646,8 @@
         "en": "Aggregate key; placement follows sub-keys: recompute_scheduler_enable D-only, short_request_first_config P/mixed-only, dyntra_lb_config D-only, enable_balance_scheduling mixed-only, profiling_chunk_config evidenced on P. See sub-key pages."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"
-    }
+    },
+    "slug": "scheduler-config"
   },
   {
     "key": "sfa_dcp_force_tmajor_restore",
@@ -2617,7 +2683,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "sfa-dcp-force-tmajor-restore"
   },
   {
     "key": "shared_engram",
@@ -2663,7 +2730,8 @@
         "en": "The key exists specifically to share Engram host tables across P/D engine instances (RDMA/ConfigStore aggregation), so both P and D sides configure it; no dedicated official guidance for colocated deployment."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/shared_engram.html"
-    }
+    },
+    "slug": "shared-engram"
   },
   {
     "key": "short_request_first_config",
@@ -2702,7 +2770,8 @@
         "en": "Official ShortRequestFirst guide: ordinary deployments, PD-disaggregated P nodes and PD-mixed; \"not supported on PD-disaggregated D nodes\"; does not require recompute_scheduler_enable."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/short_request_first.html"
-    }
+    },
+    "slug": "short-request-first-config"
   },
   {
     "key": "sparse_kv_offload_config",
@@ -2739,7 +2808,8 @@
         "en": "Official layerwise/sparse KV offloading guide: \"Do not set sparse_kv_offload_config on Prefill\"; Decode uses a separate host pool with different config; mutually exclusive with PreemptOffloadConnector (incl. inside MultiConnector)."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/layerwise_and_sparse_kv_cache_offloading.html"
-    }
+    },
+    "slug": "sparse-kv-offload-config"
   },
   {
     "key": "torch_npu_profiler_with_stack",
@@ -2775,7 +2845,8 @@
         "zh": "纯 profiler 行为开关，未见官方对混部或 PD 分离的专门说明；按需在需要采集调用栈的节点开启即可。",
         "en": "A pure profiler-behavior switch; no official colocated or P/D-specific guidance. Enable it only on the nodes where call stacks are needed."
       }
-    }
+    },
+    "slug": "torch-npu-profiler-with-stack"
   },
   {
     "key": "weight_nz_mode",
@@ -2816,7 +2887,8 @@
         "en": "Configured on both sides in official PD recipes (Qwen3.5-397B-A17B, MiniMax-M3, etc.); value follows weight format (0 off / 1 quantized only / 2 incl. BF16/FP16)."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.5-397B-A17B.html"
-    }
+    },
+    "slug": "weight-nz-mode"
   },
   {
     "key": "weight_prefetch_config",
@@ -2854,7 +2926,8 @@
         "zh": "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。",
         "en": "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
       }
-    }
+    },
+    "slug": "weight-prefetch-config"
   },
   {
     "key": "xlite_graph_config",
@@ -2889,6 +2962,7 @@
         "en": "Official graph_mode guide: by default (full_mode=false) the token budget is sized for decode steps with prefill/large batches falling back to ACLGraph — decode-leaning; full_mode=true sizes by max_num_batched_tokens so prefill and decode both run on xlite (--enforce-eager recommended)."
       },
       "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/graph_mode.html"
-    }
+    },
+    "slug": "xlite-graph-config"
   }
 ]

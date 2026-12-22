@@ -16,6 +16,11 @@
   function normalize(value) {
     return String(value || "").toLowerCase().replace(/^--+/, "").replace(/[_\s]+/g, "-").trim();
   }
+  function normalizeText(value) {
+    // Search prose is tokenized, not slugified. Keep Chinese/ASCII word
+    // boundaries so a query containing "版本矩阵" can match "版本 支持 矩阵".
+    return String(value || "").toLowerCase().replace(/[_\s]+/g, " ").trim();
+  }
   function pageBase() {
     var path = window.location.pathname;
     var marker = "/feature-flags/";
@@ -152,9 +157,9 @@
     else searchDialog.removeAttribute("open");
   }
   function scoreDocument(doc, query) {
-    var title = normalize(doc.title);
-    var subtitle = normalize(doc.subtitle);
-    var text = normalize(doc.text);
+    var title = normalizeText(doc.title).replace(/\s+/g, "");
+    var subtitle = normalizeText(doc.subtitle);
+    var text = normalizeText(doc.text);
     var score = 0;
     var tokens = String(query || "").trim().split(/[\s,，]+/).filter(Boolean);
     if (!tokens.length) return 1;
@@ -162,14 +167,16 @@
     // normalizing the whole query first would turn spaces into hyphens and
     // make ordinary Chinese multi-keyword searches return nothing.
     for (var i = 0; i < tokens.length; i += 1) {
-      var q = normalize(tokens[i]);
+      var q = normalizeText(tokens[i]).replace(/\s+/g, "");
       if (!q) continue;
       var tokenScore = 0;
       if (title === q || title === "--" + q) tokenScore += 140;
       else if (title.indexOf(q) === 0) tokenScore += 90;
       else if (title.indexOf(q) >= 0) tokenScore += 60;
-      if (subtitle.indexOf(q) >= 0) tokenScore += 25;
-      if (text.indexOf(q) >= 0) tokenScore += 12;
+      if (normalizeText(doc.subtitle).replace(/\s+/g, "").indexOf(q) >= 0) tokenScore += 25;
+      var compactText = text.replace(/\s+/g, "");
+      var compactQuery = q.replace(/-/g, "");
+      if (text.indexOf(q) >= 0 || compactText.indexOf(compactQuery) >= 0) tokenScore += 12;
       if (q.indexOf("-") >= 0 && title.indexOf(q.replace(/-/g, "")) >= 0) tokenScore += 20;
       if (!tokenScore) return 0;
       score += tokenScore;
@@ -178,7 +185,7 @@
   }
   function renderSearch(value) {
     if (!searchResults) return;
-    var query = normalize(value);
+    var query = String(value || "").trim();
     var matches = DATA.documents.map(function (doc) {
       return { doc: doc, score: query ? scoreDocument(doc, query) : (doc.type === "topic" ? 5 : 1) };
     }).filter(function (item) { return item.score > 0; }).sort(function (a, b) {

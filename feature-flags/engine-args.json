@@ -28,7 +28,7 @@
     "doc_count": 17,
     "examples": [
       {
-        "value": "{\"kv_connector\":",
+        "value": "{\"kv_connector\":\"MooncakeConnectorV1\",\"kv_role\":\"kv_producer\",\"kv_port\":\"30000\",\"kv_connector_extra_config\":{\"prefill\":{\"dp_size\":1,\"tp_size\":1},\"decode\":{\"dp_size\":1,\"tp_size\":1}}}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/features/pd_disaggregation_mooncake_single_node.html",
         "note": "from tutorials/features/pd_disaggregation_mooncake_single_node.md"
       }
@@ -109,7 +109,7 @@
     "doc_count": 2,
     "examples": [
       {
-        "value": "{\"backend\":",
+        "value": "{\"backend\":\"hccl\"}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/rl.html",
         "note": "from user_guide/feature_guide/rl.md"
       }
@@ -162,7 +162,7 @@
     "doc_count": 14,
     "examples": [
       {
-        "value": "{\"image\":",
+        "value": "{\"image\":1}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/SigLIP2.html",
         "note": "from tutorials/models/SigLIP2.md"
       },
@@ -899,12 +899,12 @@
     "doc_count": 40,
     "examples": [
       {
-        "value": "{\"method\":",
+        "value": "{\"method\":\"ngram\",\"num_speculative_tokens\":3,\"prompt_lookup_min\":2,\"prompt_lookup_max\":5}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/speculative_decoding.html",
         "note": "from user_guide/feature_guide/speculative_decoding.md"
       },
       {
-        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"enforce_eager",
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html",
         "note": "from tutorials/models/DeepSeek-V4-Pro.md"
       },
@@ -934,7 +934,7 @@
     "doc_count": 66,
     "examples": [
       {
-        "value": "{\"ascend_compilation_config\":",
+        "value": "{\"ascend_compilation_config\":{\"enable_npugraph_ex\":false}}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen-VL-Dense.html",
         "note": "from tutorials/models/Qwen-VL-Dense.md"
       },
@@ -944,7 +944,7 @@
         "note": "from getting_started/quick_start/online/qwen3-0.6b-310p.inc.md"
       },
       {
-        "value": "{\"ascend_compilation_config\":{\"enable_npugraph_ex\":true,\"ena",
+        "value": "{\"ascend_compilation_config\":{\"enable_npugraph_ex\":true,\"enable_static_kernel\":false},\"enable_cpu_binding\":true,\"enable_fused_mc2\":0,\"enable_shared_expert_dp\":true,\"multistream_overlap_shared_expert\":true}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html",
         "note": "from tutorials/models/DeepSeek-V4-Pro.md"
       }
@@ -1116,12 +1116,12 @@
     "doc_count": 3,
     "examples": [
       {
-        "value": "{\"profiler\":",
+        "value": "{\"profiler\":\"torch\",\"torch_profiler_dir\":\"./vllm_profile\",\"torch_profiler_with_stack\":true}",
         "source": "https://docs.vllm.ai/projects/ascend/en/v0.30.0/tutorials/models/Kimi-K2.6.html",
         "note": "from tutorials/models/Kimi-K2.6.md"
       },
       {
-        "value": "{\"profiler\":\"torch\",\"torch_profiler_dir\":\"<PROFILER_OUTPUT_D",
+        "value": "{\"profiler\":\"torch\",\"torch_profiler_dir\":\"<PROFILER_OUTPUT_DIR>\",\"torch_profiler_with_stack\":false}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.1-Pro.html",
         "note": "from tutorials/models/Kimi-K3.1-Pro.md"
       }
@@ -1360,12 +1360,12 @@
     "doc_count": 4,
     "examples": [
       {
-        "value": "{\"architectures\":",
+        "value": "{\"architectures\":[\"MiniMaxM3SparseForCausalLM\"]}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/MiniMax-M3.1-Flash.html",
         "note": "from tutorials/models/MiniMax-M3.1-Flash.md"
       },
       {
-        "value": "{\"use_index_cache\":",
+        "value": "{\"use_index_cache\":true,\"index_topk_freq\":4}",
         "source": "https://docs.vllm.ai/projects/ascend/en/v0.30.0/tutorials/models/GLM5.html",
         "note": "from tutorials/models/GLM5.md"
       }
@@ -1442,7 +1442,7 @@
     "doc_count": 2,
     "examples": [
       {
-        "value": "{\"name\":",
+        "value": "{\"name\":\"mix-lora\",\"path\":\"/path/to/Qwen3.5-27B-lora\",\"base_model_name\":\"Qwen/Qwen3.5-27B\"}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/lora.html",
         "note": "from user_guide/feature_guide/lora.md"
       }
@@ -1518,7 +1518,7 @@
     "doc_count": 8,
     "examples": [
       {
-        "value": "{\"enable_multithread_load\":",
+        "value": "{\"enable_multithread_load\":true,\"num_threads\":128}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html",
         "note": "from tutorials/models/DeepSeek-V4-Flash.md"
       },
@@ -1716,7 +1716,7 @@
     "doc_count": 53,
     "examples": [
       {
-        "value": "{\"cudagraph_capture_sizes\":",
+        "value": "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3-Dense.html",
         "note": "from tutorials/models/Qwen3-Dense.md"
       },
@@ -1726,7 +1726,7 @@
         "note": "from tutorials/models/Qwen3.8-Flash-Next.md"
       },
       {
-        "value": "{\"cudagraph_mode\":",
+        "value": "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
         "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html",
         "note": "from tutorials/models/DeepSeek-V4-Flash.md"
       }
@@ -2657,15 +2657,15 @@
         "note": "from tutorials/models/Qwen3.8-Flash-Next.md"
       },
       {
-        "value": "128",
-        "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen4-35B-A3B.html",
-        "note": "from tutorials/models/Qwen4-35B-A3B.md"
+        "value": "16",
+        "source": "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-27B.html",
+        "note": "from tutorials/models/Qwen3.8-27B.md"
       }
     ],
     "sources": [
       "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.5-397B-A17B.html",
       "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html",
-      "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen4-35B-A3B.html"
+      "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-27B.html"
     ]
   },
   {

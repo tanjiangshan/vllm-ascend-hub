@@ -76,7 +76,7 @@
 </tr>
 </tbody>
 </table>
-<p>Legend: :white_check_mark: = supported; — = not present (never introduced, or already removed)</p>
+<p>Legend: ✓ = supported; — = not present (never introduced, or already removed)</p>
 <h2 id="how-to-read">How to read</h2>
 <ul>
 <li><code>v0.23.0 — / v0.30.0 ✅ / main ✅</code>: added in v0.30.0; deploying on an older release raises an unknown-config-key error;</li>
@@ -99,52 +99,52 @@
 <tbody>
 <tr>
 <td><a href="../flags/ascend-compilation-config.html"><code>ascend_compilation_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>enable_super_kernel / fuse_muls_add since v0.30.0; fuse_allreduce_rms exists only on v0.23.0</td>
 </tr>
 <tr>
 <td><a href="../flags/ascend-fusion-config.html"><code>ascend_fusion_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/ascend-log-path.html"><code>ascend_log_path</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/ascend-warmup-config.html"><code>ascend_warmup_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/batch-job-sched-config.html"><code>batch_job_sched_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.batch_job_sched_config</td>
 </tr>
 <tr>
 <td><a href="../flags/c8-enable-reshape-optim.html"><code>c8_enable_reshape_optim</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -154,44 +154,44 @@
 <tr>
 <td><a href="../flags/combine-quant-mode.html"><code>combine_quant_mode</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/draft-window-size.html"><code>draft_window_size</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>Removed upstream in v0.34.0rc1 (c3c48aa99 Remove Model Runner V1); still usable on older releases, migrate to the replacement for new deployments.</td>
 </tr>
 <tr>
 <td><a href="../flags/dump-config.html"><code>dump_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/dump-config-path.html"><code>dump_config_path</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/dynamic-eplb.html"><code>dynamic_eplb</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>Removed upstream in v0.34.0rc1 (d1108b2f8 Remove remaining MRV1 EPLB); still usable on older releases, migrate to the replacement for new deployments.</td>
@@ -199,8 +199,8 @@
 <tr>
 <td><a href="../flags/dynamic-spec-config.html"><code>dynamic_spec_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>New in v0.30.0; removed upstream in v0.34.0rc1 together with Model Runner V1 (c3c48aa99), still usable on older releases.</td>
@@ -208,19 +208,19 @@
 <tr>
 <td><a href="../flags/dyntra-lb-config.html"><code>dyntra_lb_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>top-level key no longer parsed since v0.30.0 (extra=forbid raises an unknown-key error); must use the nested form scheduler_config.dyntra_lb_config</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-balance-scheduling.html"><code>enable_balance_scheduling</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>top-level key deprecated</td>
 </tr>
 <tr>
@@ -234,17 +234,17 @@
 </tr>
 <tr>
 <td><a href="../flags/enable-cpu-binding.html"><code>enable_cpu_binding</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-dsa-cp.html"><code>enable_dsa_cp</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -252,16 +252,16 @@
 </tr>
 <tr>
 <td><a href="../flags/enable-flashcomm1.html"><code>enable_flashcomm1</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-flashcomm2-parallel-size.html"><code>enable_flashcomm2_parallel_size</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -271,42 +271,42 @@
 <tr>
 <td><a href="../flags/enable-force-eplb.html"><code>enable_force_eplb</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-fused-mc2.html"><code>enable_fused_mc2</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-kv-nz.html"><code>enable_kv_nz</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-kvpp.html"><code>enable_kvpp</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-matmul-allreduce.html"><code>enable_matmul_allreduce</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -315,92 +315,92 @@
 </tr>
 <tr>
 <td><a href="../flags/enable-mc2-hierarchy-comm.html"><code>enable_mc2_hierarchy_comm</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>Removed upstream in v0.34.0rc1 (replaced by mc2_comm_alg); still usable on older releases, migrate to the replacement for new deployments.</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-mlapo.html"><code>enable_mlapo</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-pcp-embedding-lmhead-weight-sharding.html"><code>enable_pcp_embedding_lmhead_weight_sharding</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-pcp-o-proj-weight-sharding.html"><code>enable_pcp_o_proj_weight_sharding</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-prefill-mc2.html"><code>enable_prefill_mc2</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-shared-expert-dp.html"><code>enable_shared_expert_dp</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/enable-sparse-li-c8.html"><code>enable_sparse_li_c8</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>derived from --attention_config.indexer_kv_dtype fp8/int8 since v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-sparse-sfa-c8.html"><code>enable_sparse_sfa_c8</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>derived from --kv-cache-dtype fp8/int8 since v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/enable-transpose-kv-cache-by-block.html"><code>enable_transpose_kv_cache_by_block</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/eplb-config.html"><code>eplb_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -408,17 +408,17 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/finegrained-tp-config.html"><code>finegrained_tp_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -427,7 +427,7 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -435,8 +435,8 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -444,13 +444,13 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/hamming-sparse.html"><code>hamming_sparse</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -463,34 +463,34 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/kv-pool-range-debug.html"><code>kv_pool_range_debug</code></a></td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/mc2-comm-alg.html"><code>mc2_comm_alg</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/mega-moe-max-tokens.html"><code>mega_moe_max_tokens</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -498,58 +498,58 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/mix-placement.html"><code>mix_placement</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/mlapo-keep-prefill-weights.html"><code>mlapo_keep_prefill_weights</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/msmonitor-use-daemon.html"><code>msmonitor_use_daemon</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/multistream-dsv4-dsa-overlap.html"><code>multistream_dsv4_dsa_overlap</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/multistream-engram-overlap.html"><code>multistream_engram_overlap</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/multistream-overlap-gate.html"><code>multistream_overlap_gate</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -558,11 +558,11 @@
 </tr>
 <tr>
 <td><a href="../flags/multistream-overlap-shared-expert.html"><code>multistream_overlap_shared_expert</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -571,23 +571,23 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/pa-shape-list.html"><code>pa_shape_list</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/profiling-chunk-config.html"><code>profiling_chunk_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>Top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.profiling_chunk_config. The feature was removed entirely as of v0.34.0rc1 (no profiling_chunk read point in ascend_config.py; the official feature page was dropped from main docs).</td>
@@ -597,71 +597,71 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/recompute-scheduler-enable.html"><code>recompute_scheduler_enable</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.recompute_scheduler_enable</td>
 </tr>
 <tr>
 <td><a href="../flags/refresh.html"><code>refresh</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/rejection-sampler-config.html"><code>rejection_sampler_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/rl-config.html"><code>rl_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/runtime-config.html"><code>runtime_config</code></a></td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New on main; ships in the next release</td>
 </tr>
 <tr>
 <td><a href="../flags/runtime-config-hot-reload.html"><code>runtime_config_hot_reload</code></a></td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New on main; ships in the next release</td>
 </tr>
 <tr>
 <td><a href="../flags/runtime-config-path.html"><code>runtime_config_path</code></a></td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New on main; ships in the next release</td>
 </tr>
 <tr>
@@ -684,20 +684,20 @@
 </tr>
 <tr>
 <td><a href="../flags/scheduler-config.html"><code>scheduler_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>New in v0.30.0</td>
 </tr>
 <tr>
 <td><a href="../flags/sfa-dcp-force-tmajor-restore.html"><code>sfa_dcp_force_tmajor_restore</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -705,26 +705,26 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/short-request-first-config.html"><code>short_request_first_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.short_request_first_config</td>
 </tr>
 <tr>
 <td><a href="../flags/sparse-kv-offload-config.html"><code>sparse_kv_offload_config</code></a></td>
 <td>—</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
@@ -733,21 +733,21 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/weight-nz-mode.html"><code>weight_nz_mode</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 <tr>
 <td><a href="../flags/weight-prefetch-config.html"><code>weight_prefetch_config</code></a></td>
-<td>:white_check_mark:</td>
+<td>✓</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -756,11 +756,11 @@
 </tr>
 <tr>
 <td><a href="../flags/xlite-graph-config.html"><code>xlite_graph_config</code></a></td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
-<td>:white_check_mark:</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 </tr>
 </tbody>

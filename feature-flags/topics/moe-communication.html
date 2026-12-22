@@ -44,10 +44,10 @@
 </aside>
 <main id="main" class="main"><header class="page-hero"><span class="section-label">专题 01 · MoE communication &amp; overlap</span><h1>MoE 通信与计算重叠</h1><p>EP 越大，dispatch / combine 越容易盖过专家计算。先分清融合、重叠和通信量化，再决定开哪个。</p></header>
 <section class="mechanism"><div class="section-heading"><h2>数据如何流动</h2><p>先定位开关作用的阶段，再看它与上下游的约束。</p></div><div class="flow-diagram"><div class="flow-cell"><span>01</span><strong>Token 路由</strong><small>按专家分配</small></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-cell"><span>02</span><strong>Dispatch</strong><small>跨 rank 通信</small></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-cell"><span>03</span><strong>Expert FFN</strong><small>本地计算</small></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-cell"><span>04</span><strong>Combine</strong><small>结果收回</small></div></div></section>
-<section class="demo" data-demo="moe"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>MC2：融合改变的是执行路径，不是路由语义</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="moe-demo-track" data-moe-track></div><p data-demo-text class="demo-explain"></p></section>
+<section class="demo" data-demo="moe"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>MC2：融合改变的是执行路径，不是路由语义</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="moe-demo-track" data-moe-track></div><p data-demo-text class="demo-explain" aria-live="polite"></p></section>
 <section class="chapter"><div class="section-heading"><h2>配置决策</h2><p>按问题收敛，而不是一次打开整组开关。</p></div><ol class="decision-list"><li><strong>先确认模型与 EP 拓扑</strong><p>这些开关只服务于 MoE；GQA 稠密模型不会因为开启它们而获得 MoE 收益。</p></li><li><strong>通信与计算串行？</strong><p>优先评估 enable_fused_mc2；容量上限同时看 mega_moe_max_tokens。</p></li><li><strong>跨机带宽是瓶颈？</strong><p>按芯片选择 mc2_comm_alg，再评估 combine_quant_mode 或 quantized_all_reduce_config；量化是有损路径。</p></li><li><strong>共享专家与通信无法重叠？</strong><p>检查 multistream_overlap_shared_expert 与 enable_shared_expert_dp 的组合和显存成本。</p></li></ol></section>
 <section class="chapter"><div class="section-heading"><h2>怎么验收</h2></div><div class="callout accept"><p>固定 EP/TP、模型和请求负载，比较融合前后 TPOT、输出吞吐、显存与精度。跨机场景还要记录集合通信耗时；不能只看单次 forward。</p></div><a href="../guide/acceptance.html">使用统一验收清单与指标口径</a></section>
-<section class="chapter"><div class="section-heading"><h2>成员开关</h2><p>14 个相关配置键；已移除项保留用于迁移。</p></div><div class="flag-list"><a class="flag-row" href="../flags/enable-fused-mc2.html" data-status="active">
+<section class="chapter"><div class="section-heading"><h2>成员开关</h2><p>18 个相关配置键；已移除项保留用于迁移。</p></div><div class="flag-list"><a class="flag-row" href="../flags/enable-fused-mc2.html" data-status="active">
 <span class="flag-key"><code>enable_fused_mc2</code><small>融合 MC2 算子</small></span>
 <span class="flag-default"><small>默认</small><code>0</code></span>
 <span><span class="status active">active</span></span>
@@ -103,7 +103,23 @@
 <span class="flag-key"><code>megamoe_shared_expert_fusion</code><small>MegaMoe 共享专家融合（内部派生）</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
 <span><span class="status active">active</span></span>
-<span class="flag-desc">内部派生字段，不可直接设置：由 enable_fused_mc2 == 3 推导（MegaMoe 且共享专家融合进算子）；enable_fused_mc2=2 时共享专家保持独立。源码注释明确标注 &quot;Internal flag, not user-settable&quot;，配置 additional-config 时传该键不会生效。</span></a></div></section></main>
+<span class="flag-desc">内部派生字段，不可直接设置：由 enable_fused_mc2 == 3 推导（MegaMoe 且共享专家融合进算子）；enable_fused_mc2=2 时共享专家保持独立。源码注释明确标注 &quot;Internal flag, not user-settable&quot;，配置 additional-config 时传该键不会生效。</span></a><a class="flag-row" href="../flags/enable-flashcomm2-parallel-size.html" data-status="removed">
+<span class="flag-key"><code>enable_flashcomm2_parallel_size</code><small>FlashComm2 并行规模</small></span>
+<span class="flag-default"><small>默认</small><code>0</code></span>
+<span><span class="status removed">removed</span></span>
+<span class="flag-desc">FlashComm2 并行规模，0 表示禁用。</span></a><a class="flag-row" href="../flags/enable-matmul-allreduce.html" data-status="removed">
+<span class="flag-key"><code>enable_matmul_allreduce</code><small>Matmul-AllReduce 融合</small></span>
+<span class="flag-default"><small>默认</small><code>false</code></span>
+<span><span class="status removed">removed</span></span>
+<span class="flag-desc">启用 Matmul 与 AllReduce 融合优化。</span></a><a class="flag-row" href="../flags/enable-mc2-hierarchy-comm.html" data-status="removed">
+<span class="flag-key"><code>enable_mc2_hierarchy_comm</code><small>MC2 跨机分层通信</small></span>
+<span class="flag-default"><small>默认</small><code>false</code></span>
+<span><span class="status removed">removed</span></span>
+<span class="flag-desc">通过 ROCE 启用 dispatch/combine 算子的节点间通信。已弃用，将由 mc2_comm_alg=&quot;hierarchy&quot; 取代。</span></a><a class="flag-row" href="../flags/multistream-overlap-gate.html" data-status="removed">
+<span class="flag-key"><code>multistream_overlap_gate</code><small>多流门控重叠</small></span>
+<span class="flag-default"><small>默认</small><code>false</code></span>
+<span><span class="status removed">removed</span></span>
+<span class="flag-desc">启用多流重叠门控，仅对含共享专家的 MoE 模型生效。已移除（v0.30.0 起源码无读取点）。</span></a></div></section></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
   <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>

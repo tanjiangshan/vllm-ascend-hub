@@ -46,7 +46,36 @@
 <p>运行时守护（Runtime Guard）的启动配置入口。
 📚 所属专题：<a href="../topics/runtime-guard.html">8. 稳定性与监控：Runtime Guard</a></p>
 </blockquote>
-
+<table>
+<thead>
+<tr>
+<th>配置键</th>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runtime_config_path</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td>Runtime Guard JSON 配置路径，默认 <code>/runtime/config/runtime_config.json</code></td>
+</tr>
+<tr>
+<td><code>runtime_config</code></td>
+<td>dict</td>
+<td><code>None</code></td>
+<td>启动时叠加层，与运行时配置默认值合并（检测器、dump 配额、报告标志）</td>
+</tr>
+<tr>
+<td><code>runtime_config_hot_reload</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>启用 <code>runtime_config.json</code> 热重载（仅启动时生效；不是 JSON 字段）</td>
+</tr>
+</tbody>
+</table>
 <h2 id="_1">说明</h2>
 <p>Runtime Guard 是 vLLM-Ascend 的运行时检测与保护机制。三者关系：</p>
 <ol>

@@ -47,7 +47,7 @@
 
 <section class="chapter"><div class="section-heading"><h2>配置决策</h2><p>按问题收敛，而不是一次打开整组开关。</p></div><ol class="decision-list"><li><strong>接入 RL 框架？</strong><p>先读 rl_config 的总开关与强制覆盖项，确认它不会与你手动设置的优化键冲突。</p></li><li><strong>每轮训练都要重置配置？</strong><p>refresh 用于 RLHF/测试循环，不是常规 serving 的热更新按钮。</p></li><li><strong>要做训练—推理一致性？</strong><p>分别检查 batch invariant、采样 mask 与 rejection sampler，不把 entropy verify 当成无损过滤。</p></li></ol></section>
 <section class="chapter"><div class="section-heading"><h2>怎么验收</h2></div><div class="callout accept"><p>固定 rollout 数据与权重版本，检查样本分布、接受率、输出质量和权重同步结果；性能验收放在语义验收之后。</p></div><a href="../guide/acceptance.html">使用统一验收清单与指标口径</a></section>
-<section class="chapter"><div class="section-heading"><h2>成员开关</h2><p>5 个相关配置键；已移除项保留用于迁移。</p></div><div class="flag-list"><a class="flag-row" href="../flags/rl-config.html" data-status="active">
+<section class="chapter"><div class="section-heading"><h2>成员开关</h2><p>6 个相关配置键；已移除项保留用于迁移。</p></div><div class="flag-list"><a class="flag-row" href="../flags/rl-config.html" data-status="active">
 <span class="flag-key"><code>rl_config</code><small>RL 模式总开关</small></span>
 <span class="flag-default"><small>默认</small><code>{}</code></span>
 <span><span class="status active">active</span></span>
@@ -67,7 +67,11 @@
 <span class="flag-key"><code>weight_nz_mode</code><small>权重 NZ 格式</small></span>
 <span class="flag-default"><small>默认</small><code>1</code></span>
 <span><span class="status active">active</span></span>
-<span class="flag-desc">权重 NZ 格式模式。0 禁用，1 仅量化权重，2 扩展至 BF16/FP16。</span></a></div></section></main>
+<span class="flag-desc">权重 NZ 格式模式。0 禁用，1 仅量化权重，2 扩展至 BF16/FP16。</span></a><a class="flag-row" href="../flags/weight-prefetch-config.html" data-status="removed">
+<span class="flag-key"><code>weight_prefetch_config</code><small>权重预取配置</small></span>
+<span class="flag-default"><small>默认</small><code>{}</code></span>
+<span><span class="status removed">removed</span></span>
+<span class="flag-desc">权重预取配置。已移除（v0.30.0 起源码无读取点）。</span></a></div></section></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
   <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>

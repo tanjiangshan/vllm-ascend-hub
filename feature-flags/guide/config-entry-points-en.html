@@ -113,15 +113,15 @@
   --gpu-memory-utilization 0.9
 </code></pre>
 <p><strong>Feature flags</strong> are passed through <code>--additional-config</code>. They are read and validated by the <strong>vllm-ascend plugin</strong>, and control Ascend-specific capabilities such as MC2/MegaMoe fused operators, KVPP, KV NZ, sparse KV offload, Ascend graph compilation and warmup, EPLB, scheduling extensions, Runtime Guard and RL mode.</p>
-<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+<pre><code class="language-bash">vllm serve deepseek-ai/DeepSeek-V3 \
   --additional-config='{
     &quot;enable_fused_mc2&quot;: 1,
-    &quot;enable_kvpp&quot;: true,
-    &quot;ascend_compilation_config&quot;: {
-      &quot;enable_npugraph_ex&quot;: true
-    }
+    &quot;enable_kvpp&quot;: true
   }'
 </code></pre>
+<blockquote>
+<p>This example uses an MLA/MoE model: KVPP supports only non-hybrid MLA/SFA models, and MC2 targets MoE. Do not copy this combination to dense GQA models such as Qwen3-8B; graph settings must also be checked against KVPP's eager/PIECEWISE constraint for the current version.</p>
+</blockquote>
 <table>
 <thead>
 <tr>

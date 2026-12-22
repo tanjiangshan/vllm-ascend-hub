@@ -16,6 +16,8 @@ PATHS = [
     "feature-flags/topics/kv-reuse-pooling.html",
     "feature-flags/engine-args/index.html",
     "feature-flags/reference/version-matrix.html",
+    "feature-flags/guide/acceptance.html",
+    "feature-flags/guide/config-entry-points.html",
     "feature-flags/assets/fonts/noto-sans-sc/index.css",
     "speculative-decoding/",
 ]

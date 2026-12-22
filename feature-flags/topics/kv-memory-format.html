@@ -63,14 +63,14 @@
 <span class="flag-key"><code>sparse_kv_offload_config</code><small>稀疏 KV 卸载</small></span>
 <span class="flag-default"><small>默认</small><code>{}</code></span>
 <span><span class="status active">active</span></span>
-<span class="flag-desc">稀疏 KV cache 卸载到 DRAM 的配置。子键：enabled、topk_buffer_size（-1 自动解析为 (1+投机 token 数)×2048）、dram_size_per_dp_GB（110）、keep_device_kv_cache、use_fused_overlap。仅 950 系列产品（A5）；勿在 prefill 节点设置。</span></a><a class="flag-row" href="../flags/enable-sparse-li-c8.html" data-status="removed">
+<span class="flag-desc">稀疏 KV cache 卸载到 DRAM 的配置。子键：enabled、topk_buffer_size（-1 自动解析为 (1+投机 token 数)×2048）、dram_size_per_dp_GB（110）、keep_device_kv_cache、use_fused_overlap。仅 950 系列产品（A5）；勿在 prefill 节点设置。</span></a><a class="flag-row" href="../flags/enable-sparse-li-c8.html" data-status="derived">
 <span class="flag-key"><code>enable_sparse_li_c8</code><small>LI-C8 稀疏缓存</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
-<span><span class="status removed">removed</span></span>
-<span class="flag-desc">为稀疏注意力（Lightning Indexer）启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --attention_config.indexer_kv_dtype ∈ {fp8, int8} 自动决定（且要求模型为稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="../flags/enable-sparse-sfa-c8.html" data-status="removed">
+<span><span class="status derived">derived</span></span>
+<span class="flag-desc">为稀疏注意力（Lightning Indexer）启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --attention_config.indexer_kv_dtype ∈ {fp8, int8} 自动决定（且要求模型为稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="../flags/enable-sparse-sfa-c8.html" data-status="derived">
 <span class="flag-key"><code>enable_sparse_sfa_c8</code><small>SFA-C8 稀疏缓存</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
-<span><span class="status removed">removed</span></span>
+<span><span class="status derived">derived</span></span>
 <span class="flag-desc">为 SFA（Sparse Flash Attention）稀疏注意力启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --kv-cache-dtype ∈ {fp8, int8} 自动决定（且要求模型为 SFA 稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="../flags/c8-enable-reshape-optim.html" data-status="removed">
 <span class="flag-key"><code>c8_enable_reshape_optim</code><small>C8 reshape 优化</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>

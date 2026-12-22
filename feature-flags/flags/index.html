@@ -42,7 +42,7 @@
 <a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
   <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
 </aside>
-<main id="main" class="main"><header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list><a class="flag-row" href="ascend-compilation-config.html" data-status="active">
+<main id="main" class="main"><header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list><a class="flag-row" href="ascend-compilation-config.html" data-status="active">
 <span class="flag-key"><code>ascend_compilation_config</code><small>Ascend 编译配置</small></span>
 <span class="flag-default"><small>默认</small><code>{}</code></span>
 <span><span class="status active">active</span></span>
@@ -162,14 +162,14 @@
 <span class="flag-key"><code>enable_shared_expert_dp</code><small>共享专家数据并行</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
 <span><span class="status active">active</span></span>
-<span class="flag-desc">在 TP rank 间复制共享专家权重并以数据并行运行。提升性能但消耗更多内存，与上游 MoE 序列并行相互独立。</span></a><a class="flag-row" href="enable-sparse-li-c8.html" data-status="removed">
+<span class="flag-desc">在 TP rank 间复制共享专家权重并以数据并行运行。提升性能但消耗更多内存，与上游 MoE 序列并行相互独立。</span></a><a class="flag-row" href="enable-sparse-li-c8.html" data-status="derived">
 <span class="flag-key"><code>enable_sparse_li_c8</code><small>LI-C8 稀疏缓存</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
-<span><span class="status removed">removed</span></span>
-<span class="flag-desc">为稀疏注意力（Lightning Indexer）启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --attention_config.indexer_kv_dtype ∈ {fp8, int8} 自动决定（且要求模型为稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="enable-sparse-sfa-c8.html" data-status="removed">
+<span><span class="status derived">derived</span></span>
+<span class="flag-desc">为稀疏注意力（Lightning Indexer）启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --attention_config.indexer_kv_dtype ∈ {fp8, int8} 自动决定（且要求模型为稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="enable-sparse-sfa-c8.html" data-status="derived">
 <span class="flag-key"><code>enable_sparse_sfa_c8</code><small>SFA-C8 稀疏缓存</small></span>
 <span class="flag-default"><small>默认</small><code>false</code></span>
-<span><span class="status removed">removed</span></span>
+<span><span class="status derived">derived</span></span>
 <span class="flag-desc">为 SFA（Sparse Flash Attention）稀疏注意力启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --kv-cache-dtype ∈ {fp8, int8} 自动决定（且要求模型为 SFA 稀疏注意力模型），传本键不再生效。</span></a><a class="flag-row" href="enable-transpose-kv-cache-by-block.html" data-status="active">
 <span class="flag-key"><code>enable_transpose_kv_cache_by_block</code><small>KV 按块转置</small></span>
 <span class="flag-default"><small>默认</small><code>true</code></span>

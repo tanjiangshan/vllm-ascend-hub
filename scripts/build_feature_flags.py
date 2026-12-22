@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -451,10 +452,13 @@ def build_search_data(flags, args):
         docs.append({"title": "--" + a["arg"], "subtitle": a["category"], "text": a["desc"]["zh"] + " " + a["desc"]["en"], "url": f"engine-args/{a['arg']}.html" if a.get("detail_page") else f"engine-args/index.html#arg-{a['arg']}", "type": "engine", "status": "active"})
     for t in TOPICS:
         docs.append({"title": t["title"], "subtitle": t["title_en"], "text": t["problem"] + " " + " ".join(t["keys"]), "url": f"topics/{t['slug']}.html", "type": "topic", "status": "active"})
-    for slug, title, title_en, _ in GUIDES:
-        docs.append({"title": title, "subtitle": title_en, "text": title + " " + title_en, "url": f"guide/{slug}.html" if slug not in ("migration", "version-history") else f"reference/{slug}.html", "type": "guide", "status": "active"})
+    for slug, title, title_en, source_name in GUIDES:
+        guide_text = read_doc(source_name) if source_name else ""
+        guide_text = re.sub(r"```.*?```", " ", guide_text, flags=re.S)
+        guide_text = re.sub(r"[#*`<>\[\]()|_-]", " ", guide_text)
+        docs.append({"title": title, "subtitle": title_en, "text": title + " " + title_en + " " + guide_text[:5000], "url": f"guide/{slug}.html" if slug not in ("migration", "version-history") else f"reference/{slug}.html", "type": "guide", "status": "active"})
     docs.extend([
-        {"title": "版本支持矩阵", "subtitle": "Version support matrix", "text": "五版本 支持 版本 v0.23.0 v0.30.0 v0.32.0rc1 v0.34.0rc1 main version matrix", "url": "reference/version-matrix.html", "type": "reference", "status": "active"},
+        {"title": "版本支持矩阵", "subtitle": "Version support matrix", "text": "版本矩阵 版本支持矩阵 五版本 支持 版本 v0.23.0 v0.30.0 v0.32.0rc1 v0.34.0rc1 main version matrix", "url": "reference/version-matrix.html", "type": "reference", "status": "active"},
         {"title": "环境变量", "subtitle": "Environment variables", "text": "环境变量 运行时 构建期 VLLM_ASCEND_ENABLE_BATCH_MEMCPY HCCL_SO_PATH migration env vars", "url": "reference/env-vars.html", "type": "reference", "status": "active"},
     ])
     payload = "window.ATLAS_DATA=" + json.dumps({"documents": docs, "versions": VERSIONS}, ensure_ascii=False, separators=(",", ":")) + ";"
