@@ -142,7 +142,7 @@ TOPICS = [
 ]
 
 GUIDES = [
-    ("config-entry-points", "配置入口", "Configuration entry points", "quick-start.md"),
+    ("config-entry-points", "配置入口", "Configuration entry points", "config-entry-points.md"),
     ("version-selection", "版本选择", "Choose a version", "version-matrix.md"),
     ("acceptance", "验收与排障", "Acceptance & troubleshooting", None),
     ("migration", "环境变量迁移", "Environment-variable migration", "migration.md"),
