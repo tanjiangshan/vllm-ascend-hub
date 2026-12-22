@@ -1,0 +1,42 @@
+name: Deploy docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate tables & validate flag database
+        run: python scripts/generate_tables.py
+
+      - name: Build site (strict) & verify search index
+        run: |
+          mkdocs build --strict
+          python scripts/check_search_index.py
+
+      - name: Deploy to GitHub Pages
+        run: mkdocs gh-deploy --force --clean
+
+      # Must run after deployment: it checks the bytes GitHub Pages actually
+      # serves, not the local build. A zero-byte 200 on the theme bundle passes
+      # every build step but renders a blank page, so this is the only place
+      # that can catch a broken CDN/origin cache entry.
+      - name: Verify deployed site serves non-empty assets
+        run: python scripts/check_deployed_site.py
+        # The script retries for ~2 minutes internally to let the CDN
+        # invalidate the previous cache entries before it gives up.

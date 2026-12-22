@@ -1,0 +1,29 @@
+key: multistream_overlap_shared_expert
+name:
+  zh: 共享专家多流重叠
+  en: Shared-expert multistream overlap
+type: bool
+default: false
+status: active
+hardware: []
+models:
+- MoE
+requires: []
+conflicts: []
+desc:
+  zh: 启用多流共享专家重叠，仅对含共享专家的 MoE 模型生效。
+  en: Enable multi-stream overlap for the shared expert; only effective on MoE models with shared experts.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: both
+  colocated: ok
+  note:
+    zh: "Kimi-K2.6：TP=1 或 enable_shared_expert_dp 时启用额外流重叠 shared-expert 计算；Kimi-K3 配方按侧区分（P false / D true）；GLM5 表列为 A3 通用优化。"
+    en: "Kimi-K2.6: extra stream overlaps shared-expert computation when TP=1 or enable_shared_expert_dp; Kimi-K3 sets it per side (P false / D true); GLM5 table lists it as a general A3 optimization."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K2.6.html"

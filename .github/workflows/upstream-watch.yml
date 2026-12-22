@@ -1,0 +1,84 @@
+name: Upstream drift watch
+
+# 定时发现"本站数据与上游不一致"，只开 issue 告警，不自动改数据
+# （本站要求所有内容可溯源，上游改动需人工判断是改名、移除还是版本差异）。
+# 发布仍由 deploy.yml 在 push 到 main 时触发。
+
+on:
+  schedule:
+    # 每周一、周四 09:00（北京时间，UTC 01:00）
+    - cron: "0 1 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate tables & validate databases
+        run: python scripts/generate_tables.py
+
+      - name: Traceability audit (engine args)
+        id: audit
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/audit_engine_args.py 2>&1 | tee audit.log
+
+      - name: Report drift as an issue
+        if: steps.audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create upstream-drift \
+            --description "上游 vLLM/vllm-ascend 文档或源码变化导致本站数据过期" \
+            --color D93F0B --force
+
+          title="上游漂移：溯源审计失败 $(date +%F)"
+          {
+            echo "定时审计（workflow run ${GITHUB_RUN_ID}）发现本站数据与上游不一致："
+            echo
+            echo '```'
+            cat audit.log
+            echo '```'
+            echo "处理步骤："
+            echo "1. 按日志中的「修复提示」更新 \`data/engine-args.yaml\`（或相应 flags YAML）"
+            echo "2. 本地跑 \`python scripts/audit_engine_args.py\` 确认通过"
+            echo "3. 提交并推送 main，站点自动重新发布"
+            echo
+            echo "修复后，下一次定时审计通过时会自动关闭本 issue。"
+            echo
+            echo "> 本 issue 由 \`.github/workflows/upstream-watch.yml\` 自动生成，重复漂移会追加评论而非重复开 issue。"
+          } > issue-body.md
+
+          number=$(gh issue list --state open --json number,title \
+            -q '.[] | select(.title | startswith("上游漂移")) | .number' | head -1)
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file issue-body.md
+          else
+            gh issue create --title "$title" --body-file issue-body.md --label upstream-drift
+          fi
+
+      - name: Close resolved drift issue
+        if: steps.audit.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for number in $(gh issue list --state open --json number,title \
+            -q '.[] | select(.title | startswith("上游漂移")) | .number'); do
+            gh issue close "$number" --comment "本次定时审计已通过，上游漂移已修复。"
+          done

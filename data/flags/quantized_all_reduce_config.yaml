@@ -1,0 +1,32 @@
+key: quantized_all_reduce_config
+name:
+  zh: 量化 AllReduce
+  en: Quantized all-reduce
+type: dict
+default: {}
+status: active
+hardware:
+- A2
+- A5
+models: []
+requires:
+- A2 支持 INT8；950DT（A5）支持 INT8 与 MXFP8
+- 所有 worker 使用同一份配置
+conflicts:
+- FlashComm1 / 序列并行（源码互斥：同时开启会关闭本项并告警）
+desc:
+  zh: 对大 BF16 集合通信启用有损量化 AllReduce。子键：enable（默认 false）、quant_dtype（int8 / mxfp8；A2 默认 int8，950DT 默认 mxfp8，mxfp8 仅 A5 可用）、min_numel（默认 16777216，量化门槛，按每 rank 原始 BF16 张量元素数计，量化通信要求 numel ≥ min_numel）。A3 不支持。量化通信有损，可能降低模型精度，不是无损加速。
+  en: Enable lossy quantized all-reduce for large BF16 collectives. Sub-keys enable (default false), quant_dtype (int8 / mxfp8; default int8 on A2 and mxfp8 on 950DT, mxfp8 requires A5) and min_numel (default 16777216, the quantization threshold counted in each rank's original full BF16 elements; quantized communication requires numel >= min_numel). A3 is unsupported. Quantized communication is lossy and may reduce accuracy; it is not a lossless speedup.
+source: docs.vllm.ai user_guide/configuration/additional_config (Quantized all-reduce)
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；要求所有 worker 配置一致，实践上可按全节点统一配置处理，欢迎补充实测结论。
+    en: No official guidance found for colocated or PD-disaggregated deployment; the configuration must match on every worker, so configure uniformly across nodes. Field reports welcome.

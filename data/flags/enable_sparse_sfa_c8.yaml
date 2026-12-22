@@ -1,0 +1,34 @@
+key: enable_sparse_sfa_c8
+name:
+  zh: SFA-C8 稀疏缓存
+  en: SFA-C8 sparse cache
+type: bool
+default: false
+status: removed
+hardware: []
+models:
+- GLM-5 / GLM-5.2 等 SFA 模型
+requires: []
+conflicts: []
+removed_in:
+- v0.30.0（被 derive_and_validate 无条件覆盖，additional-config 传入无效）
+desc:
+  zh: 为 SFA（Sparse Flash Attention）稀疏注意力启用 C8 KV cache 布局。v0.23.0 可经 additional-config 设置；v0.30.0 起改为派生量：由 --kv-cache-dtype ∈ {fp8, int8} 自动决定（且要求模型为 SFA 稀疏注意力模型），传本键不再生效。
+  en: C8 KV cache layout for SFA (Sparse Flash Attention). Settable via additional-config on v0.23.0; derived since v0.30.0 — automatically decided by --kv-cache-dtype ∈ {fp8, int8} (requires an SFA sparse-attention model); passing this key has no effect.
+source: vllm_ascend/ascend_config.py @ v0.23.0（v0.30.0 起派生）
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: v0.30.0 起由 --kv-cache-dtype fp8/int8 派生
+  en: derived from --kv-cache-dtype fp8/int8 since v0.30.0
+deployment:
+  pd: D
+  colocated: unknown
+  note:
+    zh: "GLM5.2 PD 配方中配在 D 节点；GLM5 优化表：面向长上下文 prefill 的 A3 (w8a8c8) 场景，参考配置中高吞吐与 PD 场景开启、低延迟场景关闭。v0.30.0 起由 --kv-cache-dtype 派生。"
+    en: "Set on the D node in the GLM5.2 PD recipe; GLM5 table: A3 (w8a8c8) long-context prefill, on for high-throughput/PD, off for low-latency. Derived from --kv-cache-dtype since v0.30.0."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html"

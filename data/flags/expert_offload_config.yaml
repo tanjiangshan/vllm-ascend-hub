@@ -1,0 +1,39 @@
+key: expert_offload_config
+name:
+  zh: 单机专家卸载与 DSpark 专家池
+  en: Single-device expert offload & DSpark expert pool
+type: dict
+default: {}
+status: active
+hardware:
+- A5
+models:
+- MoE
+requires:
+- Model Runner V2
+- Ascend 950 硬件
+- 兼容的量化专家层
+- 张量/数据/流水线/专家/上下文并行均为 1
+conflicts:
+- 张量并行
+- 数据并行
+- 流水线并行
+- 专家并行
+- 上下文并行
+desc:
+  zh: 把部分 MoE 专家权重放在 CPU 内存，按需把被选中的专家加载上卡，显存不足时可服务更大的 MoE。子键：enabled（默认 false）、num_device_experts（启用时必填，常驻专家槽数，需满足 top_k ≤ num_device_experts < num_experts）、protected_positions 与 suffix_experts（两者同时设置才开启 DSpark 专家池路由；该池是有损优化，可能改变生成文本与精度）。
+  en: Keep part of the MoE expert weights in CPU memory and load selected experts onto the device on demand, so a larger MoE fits. Sub-keys enabled (default false), num_device_experts (required when enabled; resident expert slots per layer, top_k <= num_device_experts < num_experts), and protected_positions plus suffix_experts (set both to enable DSpark expert-pool routing; the pool is a lossy optimization that can change generated text and accuracy).
+source: docs.vllm.ai user_guide/configuration/additional_config#expert_offload_config
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: n/a
+  colocated: n/a
+  note:
+    zh: 单机专家卸载要求 TP/DP/PP/EP/CP 均为 1，PD 分离与同机混部形态都不适用（并行度不满足前置条件）。
+    en: Single-device expert offload requires TP/DP/PP/EP/CP all equal to 1, so neither P/D disaggregation nor colocated multi-instance deployment applies.
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"

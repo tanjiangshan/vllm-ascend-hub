@@ -1,0 +1,32 @@
+key: scheduler_config
+name:
+  zh: 调度器扩展配置
+  en: Scheduler extensions
+type: dict
+default: {}
+status: active
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 调度器扩展配置的规范层级，包含均衡调度、重计算调度、DyntraLB、ShortRequestFirst 等子键（动态分块流水线并行仅 v0.30.0 有，main 已移除）。过渡期旧顶层键仍兼容但已弃用。
+  en: 'Canonical nesting for scheduler extensions: balance scheduling, recompute scheduling, DyntraLB, ShortRequestFirst,
+    etc. (dynamic chunked pipeline parallel exists only in v0.30.0; removed on main). Legacy top-level keys still parse but are deprecated.'
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: v0.30.0 新增
+  en: New in v0.30.0
+deployment:
+  pd: both
+  colocated: ok
+  note:
+    zh: "聚合键，放置由子键决定：recompute_scheduler_enable 仅 D、short_request_first_config 仅 P/混部、dyntra_lb_config 仅 D、enable_balance_scheduling 仅混部、profiling_chunk_config 见 P 侧实证。详见各子键详情页。"
+    en: "Aggregate key; placement follows sub-keys: recompute_scheduler_enable D-only, short_request_first_config P/mixed-only, dyntra_lb_config D-only, enable_balance_scheduling mixed-only, profiling_chunk_config evidenced on P. See sub-key pages."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"

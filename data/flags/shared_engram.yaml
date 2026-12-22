@@ -1,0 +1,36 @@
+key: shared_engram
+name:
+  zh: 共享 Engram 主机表池
+  en: Shared Engram host-table pool
+type: dict
+default: null
+status: active
+hardware:
+- A2
+- A3
+- A5
+models: []
+requires:
+- Engram cpu_offload 已启用
+- --shutdown-timeout > 0（回收 reader 租约）
+- pipeline-parallel-size=1
+- 禁用 sleep mode 与 dummy 加载
+conflicts:
+- 同一时间只能配置一个共享池（embedded_pool / standalone_pool / shared_engram 三选一）
+desc:
+  zh: 把 Engram 主机表在 P/D 多个引擎实例间共享，避免每个实例各存一份。子键：store_url（tcp://host:port，端口 1–65535）、world_size（池内模型 worker 总数，不是引擎数）、contribute（是否贡献并加载等分表分片，至少一个 worker 必须贡献）、timeout_seconds（默认 1800）。经 RDMA / ConfigStore 汇聚；backend 取 a2/a3/a5。
+  en: Share Engram host tables across multiple P/D engine instances instead of keeping a copy per instance. Sub-keys store_url (tcp://host:port, port 1-65535), world_size (total model workers in the pool, not engine count), contribute (whether to contribute and load an equal shard; at least one worker must contribute) and timeout_seconds (default 1800). Aggregated over RDMA / ConfigStore; backend is a2/a3/a5.
+source: vllm_ascend/ascend_config.py + docs.vllm.ai user_guide/feature_guide/shared_engram
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: both
+  colocated: unknown
+  note:
+    zh: 该键的设计目标就是跨 P/D 引擎实例共享 Engram 主机表（RDMA/ConfigStore 汇聚），因此 P、D 两侧都可配置；同机混部未见官方专门说明。
+    en: The key exists specifically to share Engram host tables across P/D engine instances (RDMA/ConfigStore aggregation), so both P and D sides configure it; no dedicated official guidance for colocated deployment.
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/shared_engram.html"

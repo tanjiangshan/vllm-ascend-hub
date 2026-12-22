@@ -1,0 +1,30 @@
+key: runtime_config_hot_reload
+name:
+  zh: 运行时配置热重载
+  en: Runtime config hot reload
+type: bool
+default: false
+status: active
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 启用 runtime_config.json 热重载（仅启动时生效；不是 JSON 字段）。
+  en: Enable hot-reload of runtime_config.json (startup-only; not a JSON field).
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: main 分支新增，下一版本发布
+  en: New on main; ships in the next release
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
