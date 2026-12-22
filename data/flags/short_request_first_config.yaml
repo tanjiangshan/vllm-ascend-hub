@@ -1,0 +1,31 @@
+key: short_request_first_config
+name:
+  zh: 短请求优先调度
+  en: Short-request-first scheduling
+type: dict
+default: {}
+status: deprecated
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: ShortRequestFirst prefill 调度配置，用于 FCFS 同步/异步、PD-prefill（P）或 PD-mixed 节点。v0.30.0 起顶层键废弃，请改用 scheduler_config.short_request_first_config。
+  en: ShortRequestFirst prefill scheduling config for FCFS sync/async, PD-prefill (P) or PD-mixed nodes. Top-level key deprecated since v0.30.0; use scheduler_config.short_request_first_config instead.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: v0.30.0 起顶层键废弃（仍可用，发 deprecation 警告），规范写法 scheduler_config.short_request_first_config
+  en: top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.short_request_first_config
+deployment:
+  pd: P
+  colocated: ok
+  note:
+    zh: "官方 ShortRequestFirst 指南：支持普通部署、PD 分离 P 节点与 PD 混部；「not supported … on PD-disaggregated D nodes」；不依赖 recompute_scheduler_enable。"
+    en: "Official ShortRequestFirst guide: ordinary deployments, PD-disaggregated P nodes and PD-mixed; \"not supported on PD-disaggregated D nodes\"; does not require recompute_scheduler_enable."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/short_request_first.html"

@@ -1,0 +1,28 @@
+key: npu_op_timeout_seconds
+name:
+  zh: NPU 算子执行超时
+  en: NPU operator execution timeout
+type: int
+default: 60
+status: active
+hardware: []
+models: []
+requires:
+- --enable-fault-tolerance
+conflicts: []
+desc:
+  zh: NPU 算子执行超时秒数，必须 ≥1。会派生 HCCL_EXEC_TIMEOUT=T 与 HCCL_EVENT_TIMEOUT=T+1；仅在开启 --enable-fault-tolerance 时生效。
+  en: NPU operator execution timeout in seconds; must be at least 1. It derives HCCL_EXEC_TIMEOUT=T and HCCL_EVENT_TIMEOUT=T+1, and only applies with --enable-fault-tolerance.
+source: docs.vllm.ai user_guide/configuration/additional_config (npu_op_timeout_seconds)
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。
+    en: No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome.

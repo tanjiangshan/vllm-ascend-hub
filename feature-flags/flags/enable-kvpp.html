@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enable_kvpp · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="启用 KVPP（KV 流水线并行），把 MLA/SFA 非混合模型在 TP 各 rank 间冗余的 KV cache 按层分摊，同等显存容纳更多上下文 token 或并发请求。Experimental；仅支持 eager 或 PIECEWISE 图模式；PD 分离时只能在 prefill 节点开启。">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="active">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>enable_kvpp</code></h1><span class="status active">active</span></div><p>启用 KVPP（KV 流水线并行），把 MLA/SFA 非混合模型在 TP 各 rank 间冗余的 KV cache 按层分摊，同等显存容纳更多上下文 token 或并发请求。Experimental；仅支持 eager 或 PIECEWISE 图模式；PD 分离时只能在 prefill 节点开启。</p><div class="fact-grid"><div><small>类型</small><code>bool</code></div><div><small>默认值</small><code>false</code></div><div><small>硬件</small><strong>All</strong></div><div><small>旧环境变量</small><code>—</code></div></div><div class="version-strip"><span class="version-chip no"><small>v0.23.0</small>—</span><span class="version-chip yes"><small>v0.30.0</small>✓</span><span class="version-chip yes"><small>v0.32.0rc1</small>✓</span><span class="version-chip yes"><small>v0.34.0rc1</small>✓</span><span class="version-chip yes"><small>main</small>✓</span></div></header><article class="doc-content"><blockquote>
+<p>KVPP（KV 流水线并行）总开关：把 MLA/SFA 非混合模型在 TP 各 rank 间冗余的 KV cache 按层分摊，同等显存容纳更多上下文 token 或并发请求。
+📚 所属专题：<a href="../topics/kv-reuse-pooling.html">6. KV 复用与池化</a></p>
+</blockquote>
+
+<h2 id="_1">用法</h2>
+<pre><code class="language-bash">vllm serve deepseek-ai/DeepSeek-V3 \
+  --additional-config='{&quot;enable_kvpp&quot;: true}'
+</code></pre>
+<h2 id="_2">机制</h2>
+<ul>
+<li>KVPP 将 KV cache 的所有权按层划分到 TP 各 rank，而非每 rank 存全量副本，显存容量随 TP 数近似线性放大。</li>
+<li>官方 GLM-5.2-W4A8C8 实测：单机 8 卡 TP8+EP 时 KV 容量 <strong>6.25×</strong>；两机 TP8+PP2+EP（38/40 层）时 <strong>5.35×</strong>（该数字仅对文中配置成立，非吞吐倍数）。</li>
+<li>可与 TP/EP/PP/PCP 组合；PCP 时按 <code>TP × PCP</code> 的层分摊域划分。</li>
+<li>可与前缀缓存、<strong>KV 池化</strong>组合（<a href="../engine-args/kv-transfer-config.html"><code>--kv-transfer-config</code></a> 的 <code>AscendStoreConnector</code> + <code>kv_producer</code>/<code>kv_both</code> + 整块加载；Mooncake 分层池化为 Experimental）。</li>
+<li>派生的 <code>kvpp_config</code> 不是用户可设的顶层键，而是 <code>enable_kvpp=true</code> 后由 <code>KVPPConfig.from_vllm_config</code> 自动注入（<code>size = TP × PCP</code>），启动时校验通过即生效。</li>
+</ul>
+<h2 id="_3">注意事项</h2>
+<ul>
+<li><strong>与 DCP 互斥</strong>：<code>decode_context_parallel_size != 1</code> 时启动报错。</li>
+<li><strong>仅非混合 MLA/SFA 模型</strong>：GQA/MHA 或混合注意力模型启用会报 <code>KVPP currently supports only non-hybrid MLA models.</code>。</li>
+<li><strong>图模式受限</strong>：仅支持 eager 或 <code>PIECEWISE</code>；<code>FULL</code> 图启动报错。</li>
+<li><strong>PD 分离仅在 prefill 节点开启</strong>；decode（kv_consumer）节点必须关闭。</li>
+<li><strong>连接器受限</strong>：PD 时 <code>kv_connector</code> 必须是 <code>MultiConnector</code>（且 <code>connectors</code> 列表非空），且不得为 <code>MooncakeConnectorV2</code> 的 <code>kv_consumer</code> 角色。</li>
+<li>派生校验未通过会直接 <code>raise</code>，配置错误不会静默跳过。</li>
+</ul>
+<h2 id="_4">部署形态</h2>
+<blockquote>
+<p>混部 = PD 共置（colocated）或同机多实例共享 NPU；PD 分离 = P/D 节点经 KV 传输分离部署。「未见官方说明」≠ 不能开，仅表示官方文档未给出专门约束。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混部（colocated）</td>
+<td>✅ 可开</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>✅ P 节点</td>
+</tr>
+</tbody>
+</table>
+<p>KVPP 官方指南：「Enable KVPP only on the prefill node」；PD 分离经 MooncakeConnectorV2（实验性），D-only 节点由源码校验强制禁用。</p>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/kvpp.html">出处</a></p>
+<h2 id="_5">相关开关</h2>
+<ul>
+<li><a href="enable-pcp-embedding-lmhead-weight-sharding.html"><code>enable_pcp_embedding_lmhead_weight_sharding</code></a> — PCP 相关的层分摊域</li>
+<li><a href="kv-pool-range-debug.html"><code>kv_pool_range_debug</code></a> — KV pool 审计日志（配合 KVPP 调试用）</li>
+<li><a href="sparse-kv-offload-config.html"><code>sparse_kv_offload_config</code></a> — 稀疏 KV 卸载（同为显存扩容手段）</li>
+</ul></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/ascend_config.py + docs.vllm.ai user_guide/feature_guide/kvpp</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

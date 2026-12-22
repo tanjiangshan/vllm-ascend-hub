@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enable_matmul_allreduce · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="启用 Matmul 与 AllReduce 融合优化。">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="active">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>enable_matmul_allreduce</code></h1><span class="status removed">removed</span></div><p>启用 Matmul 与 AllReduce 融合优化。</p><div class="fact-grid"><div><small>类型</small><code>bool</code></div><div><small>默认值</small><code>false</code></div><div><small>硬件</small><strong>All</strong></div><div><small>旧环境变量</small><code>VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE</code></div></div><div class="version-strip"><span class="version-chip yes"><small>v0.23.0</small>✓</span><span class="version-chip no"><small>v0.30.0</small>—</span><span class="version-chip no"><small>v0.32.0rc1</small>—</span><span class="version-chip no"><small>v0.34.0rc1</small>—</span><span class="version-chip no"><small>main</small>—</span></div></header><div class="callout danger"><strong>已退出当前主线。</strong><p>本页用于理解旧配置与迁移，不建议新部署直接照搬。请先核对下方版本支持。</p></div><article class="doc-content"><blockquote>
+<p>Matmul + AllReduce 融合优化。<strong>已在 v0.30.0 移除</strong>。
+📚 所属专题：<a href="../topics/moe-communication.html">1. MoE 通信与计算重叠</a></p>
+</blockquote>
+
+<h2 id="_1">生命周期</h2>
+<ul>
+<li><strong>v0.23.0</strong>：以环境变量形式存在（<code>VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE</code>）；</li>
+<li><strong>v0.30.0 起</strong>：源码与文档中均已移除，无直接替代开关。</li>
+</ul>
+<h2 id="_2">升级指引</h2>
+<p>升级到 v0.30.0+ 时，请从部署配置中删除该环境变量，否则可能触发未知配置告警。相关的 TP 通信优化可关注 <code>ascend_fusion_config</code>（融合算子配置）的后续演进。</p>
+<h2 id="_3">部署形态</h2>
+<blockquote>
+<p>混部 = PD 共置（colocated）或同机多实例共享 NPU；PD 分离 = P/D 节点经 KV 传输分离部署。「未见官方说明」≠ 不能开，仅表示官方文档未给出专门约束。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混部（colocated）</td>
+<td>◻️ 未见官方说明</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>◻️ 未见官方说明</td>
+</tr>
+</tbody>
+</table>
+<p>未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。</p></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/config.py</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

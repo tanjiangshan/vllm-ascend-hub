@@ -1,0 +1,29 @@
+key: enable_kv_nz
+name:
+  zh: KV NZ 布局
+  en: KV NZ layout
+type: bool
+default: false
+status: active
+hardware: []
+models:
+- DeepSeek
+- MLA
+requires: []
+conflicts: []
+desc:
+  zh: 启用 KV cache 的 NZ 布局，仅对使用 MLA 的模型（如 DeepSeek）生效。
+  en: Enable NZ layout for KV cache; only effective for MLA models such as DeepSeek.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

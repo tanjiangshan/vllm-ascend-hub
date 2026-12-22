@@ -1,0 +1,37 @@
+key: dynamic_eplb
+name:
+  zh: 动态专家负载均衡
+  en: Dynamic expert load balancing
+type: bool
+default: false
+status: removed
+legacy_env: DYNAMIC_EPLB
+hardware:
+- A2
+- A3
+models:
+- MoE
+requires:
+- 'eplb_config 中需设置 dynamic_eplb: true 且需环境变量 DYNAMIC_EPLB=true 作为安全防护'
+conflicts:
+- enable_force_eplb
+desc:
+  zh: 启用动态专家并行负载均衡（Dynamic EPLB）。属于 eplb_config 子配置；旧版需配合环境变量 DYNAMIC_EPLB=true。
+  en: Enable dynamic Expert Parallelism Load Balancer. Part of eplb_config; legacy mode also requires the DYNAMIC_EPLB=true
+    env var as a safety guard.
+source: vllm_ascend/eplb/
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: false
+  main: false
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
+version_note:
+  zh: 上游已于 v0.34.0rc1 移除（d1108b2f8 Remove remaining MRV1 EPLB）；在更早版本仍可用，新部署请改用替代配置。
+  en: Removed upstream in v0.34.0rc1 (d1108b2f8 Remove remaining MRV1 EPLB); still usable on older releases, migrate to the replacement for new deployments.

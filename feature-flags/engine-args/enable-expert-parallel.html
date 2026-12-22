@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--enable-expert-parallel · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--enable-expert-parallel">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--enable-expert-parallel</code></h1><p>MoE 专家用专家并行（而非 TP）切分。vLLM-Ascend 官方 MoE 教程的标配。</p><div class="fact-grid"><div><small>类型</small><code>bool</code></div><div><small>默认值</small><code>false</code></div><div><small>分类</small><strong>并行策略</strong></div></div></header><article class="doc-content"><blockquote>
+<p>MoE 层改用专家并行（EP）切分：每层专家分到多卡，替代默认的张量并行切分。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>False</code></td>
+</tr>
+<tr>
+<td>分类</td>
+<td>并行策略</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Use expert parallelism instead of tensor parallelism for MoE layers.</p>
+</blockquote>
+<p>（vLLM 源码：<code>ParallelConfig.enable_expert_parallel</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/parallel.py">parallel.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>为什么 MoE 需要它</strong>：大 MoE 模型的权重主体在专家 FFN 里（专家数多、单层参数量大）。默认 TP 切法会把<strong>每个专家</strong>都横切到所有 TP 卡上——显存按 1/TP 省，但每个 token 的专家计算都要跨卡 all-reduce，且 TP 超过 KV 头数后 attention 侧不再省显存（见 <a href="../engine-args/tensor-parallel-size.html"><code>tensor-parallel-size</code></a>）。</p>
+<p>EP 换成另一种切法：<strong>专家整体分给不同卡</strong>（配合 DP 的 TP×PCP×DP 乘积分片），每个 token 只路由到本卡的少数专家。跨卡通信从"每层两次 all-reduce"变成"按路由的 dispatch/combine"。</p>
+<p><strong>源码硬约束</strong>（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/model.py">model.py <code>_verify_with_expert_parallelism</code></a>）：</p>
+<pre><code>enable_expert_parallel 时模型必须 is_moe（专家数 &gt; 0），否则 ValueError
+</code></pre>
+<p>对 Dense 模型开这个参数会直接启动失败。</p>
+<h2 id="_3">参数联动</h2>
+<table>
+<thead>
+<tr>
+<th>联动对象</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../engine-args/data-parallel-size.html"><code>--data-parallel-size</code></a></td>
+<td>专家按 <strong>TP × PCP × DP</strong> 乘积分片——DP 是 EP 规模的主调节量</td>
+</tr>
+<tr>
+<td><a href="../engine-args/tensor-parallel-size.html"><code>--tensor-parallel-size</code></a></td>
+<td>与 DP 相乘决定每 rank 专家数</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/enable-fused-mc2.html"><code>enable_fused_mc2</code></a> / <a href="../flags/mc2-comm-alg.html"><code>mc2_comm_alg</code></a></td>
+<td>MoE dispatch/combine 通信的融合与算法选择</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/dynamic-eplb.html"><code>dynamic_eplb</code></a> / <a href="../flags/enable-force-eplb.html"><code>enable_force_eplb</code></a></td>
+<td>专家负载均衡（EPLB）</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/index.html"><code>mega_moe_max_tokens</code></a></td>
+<td>融合 MC2/MegaMoe 路径的每 rank token 容量上限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代价要说清</strong>：EP 把通信模式从"每层固定 all-reduce"变成"按 token 路由的 all-to-all"，负载不均是天然风险——路由热点卡会先顶到算力上限，这就是 EPLB 系列开关存在的原因。</p>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方 MoE 教程（DeepSeek-V4 全系、Kimi-K3 系、GLM5.2、Qwen3.5-397B、MiniMax-M3 等）<strong>默认开启</strong>，与 <code>--data-parallel-size N --tensor-parallel-size M</code> 组合（M×DP 决定每 rank 专家数）。</li>
+<li>官方教程的 MoE 通信优化多走 <a href="../flags/enable-fused-mc2.html"><code>enable_fused_mc2</code></a>（dispatch-FFN-combine 融合）与 <code>mc2_comm_alg</code>。</li>
+</ul>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --enable-expert-parallel --data-parallel-size 4
+</code></pre>
+<h2 id="_5">相关参数</h2>
+<ul>
+<li><a href="../engine-args/data-parallel-size.html"><code>--data-parallel-size</code></a> — EP 的规模来源（专家分片乘积因子）</li>
+<li><a href="../engine-args/tensor-parallel-size.html"><code>--tensor-parallel-size</code></a> — 与 DP 相乘决定每 rank 专家数</li>
+<li><a href="../flags/enable-fused-mc2.html"><code>enable_fused_mc2</code></a> — MoE 通信融合（Ascend 特性开关）</li>
+</ul></article></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

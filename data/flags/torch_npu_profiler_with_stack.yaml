@@ -1,0 +1,28 @@
+key: torch_npu_profiler_with_stack
+name:
+  zh: torch_npu profiler 采集调用栈
+  en: torch_npu profiler call stacks
+type: bool
+default: false
+status: active
+hardware: []
+models: []
+requires:
+- --profiler-config 中 torch_profiler_with_stack=true
+conflicts: []
+desc:
+  zh: 当 --profiler-config 的 torch_profiler_with_stack 为 true 时，默认采集算子级调用栈。单次会话可在 /start_profile 请求里用 profiler_kwargs.with_stack 覆盖。采集调用栈有额外时间开销，故默认关闭。
+  en: When torch_profiler_with_stack is true in --profiler-config, operator-level call stacks are collected by default. For a single session, override with profiler_kwargs.with_stack in the /start_profile request. Call-stack collection adds time overhead, hence off by default.
+source: docs.vllm.ai user_guide/configuration/additional_config (torch_npu_profiler_with_stack)
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 纯 profiler 行为开关，未见官方对混部或 PD 分离的专门说明；按需在需要采集调用栈的节点开启即可。
+    en: A pure profiler-behavior switch; no official colocated or P/D-specific guidance. Enable it only on the nodes where call stacks are needed.

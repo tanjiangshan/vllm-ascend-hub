@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Start · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="Quick Start">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="zh">中文</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">Learning path</a>
+<a href="../topics/index.html" class="">Topics</a>
+<a href="../flags/index.html" class="">Feature flags</a>
+<a href="../engine-args/index.html" class="">Engine args</a>
+<a href="../guide/acceptance.html" class="">Acceptance</a>
+<a href="../reference/version-matrix.html" class="">Versions</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE communication &amp; overlap</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>Load balancing &amp; scheduling</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV cache quantization &amp; memory formats</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>Graphs &amp; compilation</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>P/D disaggregation &amp; parallelism</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV reuse &amp; pooling</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>Speculative decoding</a>
+<a href="../topics/runtime-guard.html"><span>08</span>Runtime guard &amp; observability</a>
+<a href="../topics/training-rl.html"><span>09</span>Training &amp; RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="page-hero"><span class="section-label">English reference</span><h1>Quick Start</h1><p>This is the preserved English reference. The interactive learning path is currently Chinese-first; structured defaults and versions are shared with the Chinese pages.</p></header><article class="doc-content"><p>vLLM-Ascend feature flags are passed through vLLM's <code>--additional-config</code> argument as a JSON object.</p>
+<div class="admonition warning">
+<p class="admonition-title">Transition period</p>
+<p>Since PR #9064, environment variables are migrating to <code>--additional-config</code>. Both work during the transition, but <strong>use <code>--additional-config</code> for new deployments</strong> — env vars will be removed in a future release. See the <a href="../reference/migration.html">migration table</a>.</p>
+</div>
+<h2 id="online-serving-vllm-serve">Online serving (<code>vllm serve</code>)</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --additional-config='{&quot;enable_fused_mc2&quot;: 1, &quot;weight_nz_mode&quot;: 2}'
+</code></pre>
+<h2 id="offline-inference-python-api">Offline inference (Python API)</h2>
+<pre><code class="language-python">from vllm import LLM
+
+llm = LLM(
+    model=&quot;Qwen/Qwen3-8B&quot;,
+    additional_config={
+        &quot;enable_fused_mc2&quot;: 1,
+        &quot;weight_nz_mode&quot;: 2,
+    },
+)
+</code></pre>
+<h2 id="nested-configs">Nested configs</h2>
+<p>Some flags are dict-typed, e.g. scheduler and EPLB configs:</p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --additional-config='{
+    &quot;scheduler_config&quot;: {&quot;enable_balance_scheduling&quot;: true},
+    &quot;eplb_config&quot;: {&quot;dynamic_eplb&quot;: true}
+  }'
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Dynamic EPLB requirement</p>
+<p>Besides <code>eplb_config.dynamic_eplb: true</code>, the env var <code>DYNAMIC_EPLB=true</code> must also be set as a safety guard, or startup fails an assertion. See <a href="../flags/dynamic-eplb.html"><code>dynamic_eplb</code></a>.</p>
+</div>
+<h2 id="common-engine-args-graph-capture-mode">Common engine args: graph capture mode</h2>
+<p><code>--additional-config</code> is the star of this handbook, but in real deployments it is most often paired with the vLLM engine arg <code>--compilation-config</code> for graph capture mode. The canonical recipe for a PD-disaggregated decode node:</p>
+<pre><code class="language-bash">vllm serve &lt;model&gt; \
+  --compilation-config '{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;}'
+</code></pre>
+<ul>
+<li>Semantics: full graphs for decode batches only; prefill and mixed batches run ungraphed — protects TPOT on the D node. This is the mainstream recipe in official PD tutorials.</li>
+<li>Upstream default when unset: <code>FULL_AND_PIECEWISE</code> — full graphs for decode, piecewise graphs for prefill and mixed batches.</li>
+<li>Deep dive: <a href="../engine-args/compilation-config.html"><code>--compilation-config</code> detail page</a> (values, default resolution, auto capture sizes, official recipe index).</li>
+</ul>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>must be either '0' or '1'</code></td>
+<td>A strict-binary flag received an unexpected string</td>
+<td>Use JSON <code>true</code>/<code>false</code> for bool flags</td>
+</tr>
+<tr>
+<td>Flag has no effect</td>
+<td>Misspelled key or wrong nesting</td>
+<td>Check the key and nesting against the <a href="../flags/index.html">overview</a></td>
+</tr>
+<tr>
+<td>Startup config conflict</td>
+<td>Mutually exclusive flags both set (e.g. <code>enable_force_eplb</code> + <code>eplb_config.dynamic_eplb</code>)</td>
+<td>See the <code>conflicts</code> field on each detail page</td>
+</tr>
+<tr>
+<td><code>enable_flashcomm1</code> errors on MRv2</td>
+<td>FlashComm1 only supports Model Runner V1</td>
+<td>Use PCP on MRv2; see version notes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../flags/index.html">Feature flags overview</a>: the full quick-reference table</li>
+<li><a href="../engine-args/index.html">Engine args overview</a>: top-level vLLM engine args (incl. <code>--compilation-config</code>)</li>
+<li><a href="../reference/migration.html">Migration table</a>: env var → config key mapping</li>
+<li><a href="../reference/env-vars.html">Environment variables</a>: standalone env vars that remain active</li>
+</ul></article></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

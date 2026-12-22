@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--prefill-context-parallel-size · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--prefill-context-parallel-size">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--prefill-context-parallel-size</code></h1><p>Prefill 上下文并行（PCP）。长上下文场景的 prefill 加速。A2/A3 官方教程常用。</p><div class="fact-grid"><div><small>类型</small><code>int</code></div><div><small>默认值</small><code>1</code></div><div><small>分类</small><strong>并行策略</strong></div></div></header><article class="doc-content"><blockquote>
+<p>Prefill 上下文并行（PCP）：把长请求的 prefill token 切到多卡并行计算，降低 TTFT。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>分类</td>
+<td>并行策略</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Prefill Context Parallel (PCP) splits the prefill tokens of a long prefill request across additional ranks. Each rank computes a different part of the sequence, reducing time to first token (TTFT).</p>
+</blockquote>
+<p>（vLLM-Ascend <a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/context_parallel.html">官方上下文并行指南</a>；上游概念见 vLLM <a href="https://docs.vllm.ai/en/latest/serving/context_parallel_deployment/">Context Parallel Deployment</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>与 TP 的区别</strong>：TP 把"每层的矩阵"切开（所有 token 都过每卡的一部分）；PCP 把"一条序列"切开（不同卡算这条序列的不同<strong>片段</strong>，attention 层做跨卡交换）。TP 降的是单层计算量，PCP 降的是单条 prefill 的<strong>时延</strong>——长请求本来要一张卡串行算完，现在 N 张卡各算 1/N。</p>
+<p><strong>与 DCP 的分工</strong>：PCP 加速 prefill；<a href="../flags/index.html"><code>--decode-context-parallel-size</code></a>（DCP）把 KV 按 decode 组切分，降重复 KV 存储、提 decode 吞吐。两者可叠加复用同一批卡。</p>
+<p><strong>当前状态</strong>：<strong>PCP 在 vLLM-Ascend 上是 experimental</strong>（官方指南原文）。</p>
+<h2 id="_3">参数联动</h2>
+<p><strong>官方兼容性矩阵</strong>（<a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/context_parallel.html">Ascend 上下文并行指南</a>，A2/A3 MLA 全兼容）：</p>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th>兼容性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MLA / GQA 基本 PCP</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>前缀缓存 / 分块 prefill / PD 分离（MooncakeConnectorV1/V2）+ PCP</td>
+<td>✅ 全兼容</td>
+</tr>
+<tr>
+<td>图模式 + PCP</td>
+<td>部分（FULL 模式不支持）</td>
+</tr>
+<tr>
+<td>投机解码 + PCP</td>
+<td>部分：MLA 仅 MTP，GQA 仅 Eagle3</td>
+</tr>
+<tr>
+<td>序列并行（SP）+ PCP</td>
+<td>✅（即 DSA-PCP，MRv2 推荐路径）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>源码硬约束</strong>（DCP 侧，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/model.py">model.py</a>）：</p>
+<pre><code>DCP &gt; 1 且非 MLA（GQA/MQA）时：tensor_parallel_size 必须 &gt; KV 头总数，
+且 dcp_size ≤ TP // KV头数，且 每 KV 头的 Q 头数 % dcp_size == 0
+</code></pre>
+<p><strong>专家分片</strong>：PCP 是 MoE 专家切分乘积 TP × <strong>PCP</strong> × DP 的第二个因子——开 PCP 同样会改变每 rank 专家数。</p>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程取值 <strong>1 / 2 / 8</strong>，常与 <code>--decode-context-parallel-size</code> 叠加。</li>
+<li><strong>DSA-PCP</strong>（PCP + 序列并行）是 Ascend MRv2 的推荐长上下文路径，替代旧的环境变量开关 <code>enable_context_parallel</code>。</li>
+<li>experimental 状态下，升级 vllm-ascend 版本后应重新核对上表兼容性。</li>
+</ul>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --prefill-context-parallel-size 2 --tensor-parallel-size 4
+</code></pre>
+<h2 id="_5">相关参数</h2>
+<ul>
+<li><a href="../flags/index.html"><code>--decode-context-parallel-size</code></a> — decode 阶段 KV 分片</li>
+<li><a href="../flags/index.html"><code>--cp-kv-cache-interleave-size</code></a> — CP 的 KV 交错粒度</li>
+<li><a href="../engine-args/tensor-parallel-size.html"><code>--tensor-parallel-size</code></a> — DCP 的上界约束</li>
+<li><a href="../engine-args/data-parallel-size.html"><code>--data-parallel-size</code></a> — 专家分片的第三个因子</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>1</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li><li><code>2</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/context_parallel.html">官方示例</a></li><li><code>4</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

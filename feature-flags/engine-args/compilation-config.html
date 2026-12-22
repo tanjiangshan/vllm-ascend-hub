@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--compilation-config · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--compilation-config">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--compilation-config</code></h1><p>torch.compile 与 CUDA Graph 捕获配置。Ascend 官方教程常配 cudagraph_mode（如 FULL_DECODE_ONLY）或 cudagraph_capture_sizes 提升首 token 延迟。</p><div class="fact-grid"><div><small>类型</small><code>CompilationConfig</code></div><div><small>默认值</small><code>&quot;CompilationConfig()&quot;</code></div><div><small>分类</small><strong>编译与图</strong></div></div></header><article class="doc-content"><blockquote>
+<p>torch.compile 与 CUDA Graph 捕获配置——生产性能的核心旋钮，控制"哪些步录图、录哪些尺寸"。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>CompilationConfig</code>（JSON 或 <code>-cc.key=value</code> 点号覆盖）</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>CompilationConfig()</code>（各子项自带默认值，如 <code>cudagraph_mode</code>）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>编译与图</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p><code>torch.compile</code> and cudagraph capture configuration for the model. As a shorthand, one can append compilation arguments via <code>-cc.parameter=argument</code>.</p>
+</blockquote>
+<p>（vLLM 源码：<code>EngineArgs.compilation_config</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py">arg_utils.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>它管什么</strong>：两大子系统——torch.compile（把模型编译成更优的 kernel 序列）和 CUDA Graph（整图重放）。核心子项：</p>
+<table>
+<thead>
+<tr>
+<th>子项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cudagraph_mode</code></td>
+<td>录图范围，共 5 个取值（见下表）</td>
+</tr>
+<tr>
+<td><code>cudagraph_capture_sizes</code></td>
+<td>显式枚举要捕获的 batch 尺寸列表</td>
+</tr>
+<tr>
+<td><code>max_cudagraph_capture_size</code></td>
+<td>捕获尺寸上界</td>
+</tr>
+</tbody>
+</table>
+<p><code>cudagraph_mode</code> 完整取值（vLLM 源码 <a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/compilation.py"><code>CUDAGraphMode</code></a> 枚举）：</p>
+<table>
+<thead>
+<tr>
+<th>取值</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NONE</code></td>
+<td>不录图（<code>--enforce-eager</code> 会强制落为此值）</td>
+</tr>
+<tr>
+<td><code>PIECEWISE</code></td>
+<td>只录分段图，图不兼容算子（如部分 attention）留在图外</td>
+</tr>
+<tr>
+<td><code>FULL</code></td>
+<td>所有 batch 整图录制（部分后端不支持）</td>
+</tr>
+<tr>
+<td><code>FULL_DECODE_ONLY</code></td>
+<td>仅 decode batch 录整图，prefill / 混合批不录</td>
+</tr>
+<tr>
+<td><code>FULL_AND_PIECEWISE</code></td>
+<td>decode 录整图，prefill 与混合批录分段图——<strong>v1 引擎默认值</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>decode 步为什么最需要图</strong>：每步只做一次前向（每序列 1 个 token），kernel launch 和 CPU 调度占比最高；录图后整步回放，TPOT 收益最大。prefill 步计算量大、形状多变，录图收益小还容易 miss——这是官方教程偏爱 <code>FULL_DECODE_ONLY</code> 的原因。</p>
+<p><strong>两种传法</strong>（源码 docstring 原文确认）：</p>
+<pre><code class="language-bash">--compilation-config '{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;}'   # 整 JSON
+-cc.cudagraph_mode=FULL_DECODE_ONLY                            # 点号简写
+</code></pre>
+<h2 id="_3">参数联动</h2>
+<p><strong>与 <code>--enforce-eager</code> 互斥</strong>：eager 开 = 本参数全部失效（见 <a href="../engine-args/enforce-eager.html"><code>enforce-eager</code></a>）。</p>
+<p><strong>与调度参数的捕获尺寸公式</strong>（Ascend 细粒度 TP，<a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/Fine_grained_TP.html">Fine_grained_TP 指南</a>）：</p>
+<pre><code>最大捕获尺寸必须覆盖 min(max_num_batched_tokens, max_num_seqs × (1 + num_speculative_tokens))
+</code></pre>
+<p>否则 oproj/mlp 细粒度 TP 启动时自动禁用并告警。vLLM 侧 <code>max_cudagraph_capture_size</code> 也会被 Ascend 平台层按可用显存截断（vllm-ascend <code>platform.py</code>）。</p>
+<p><strong>与投机解码的联动</strong>：<code>num_speculative_tokens &gt; 0</code> 时 decode 步的 token 数变成 <code>1 + n</code> 的倍数，捕获尺寸枚举需覆盖这些形状（同上公式）。</p>
+<h2 id="_4">调优思路</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生产默认（官方教程主流）</td>
+<td><code>{"cudagraph_mode":"FULL_DECODE_ONLY"}</code>——decode 录图、prefill 自由</td>
+</tr>
+<tr>
+<td>batch 形状固定</td>
+<td>显式枚举 <code>cudagraph_capture_sizes</code>（官方 Qwen3-Dense 配方），省自动探测</td>
+</tr>
+<tr>
+<td>显存紧张</td>
+<td>缩小捕获尺寸枚举 / 降 <code>max_cudagraph_capture_size</code>；再不行上 <code>--enforce-eager</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程高频取值：</li>
+<li><code>--compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY"}'</code>（<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.html">Kimi-K3</a>、DeepSeek-V4 系）</li>
+<li><code>--compilation-config '{"cudagraph_capture_sizes":[4,8,12,16,20,...]}'</code>（Qwen3-Dense 等）</li>
+<li>注意与 Ascend 侧图开关（<a href="../flags/ascend-compilation-config.html"><code>ascend_compilation_config</code></a> 的 <code>enable_npugraph_ex</code>、<a href="../flags/xlite-graph-config.html"><code>xlite_graph_config</code></a>）的层次：本参数是 vLLM 层，那些是 Ascend 平台层，最终图模式由 platform 代码裁决。</li>
+</ul>
+<h2 id="_5">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --compilation-config '{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;}'
+# 或点号覆盖
+vllm serve Qwen/Qwen3-8B -cc.cudagraph_mode=FULL_DECODE_ONLY
+</code></pre>
+<h2 id="_6">相关参数</h2>
+<ul>
+<li><a href="../engine-args/enforce-eager.html"><code>--enforce-eager</code></a> — 互斥的总开关</li>
+<li><a href="../engine-args/max-num-seqs.html"><code>--max-num-seqs</code></a> — 捕获尺寸公式的输入</li>
+<li><a href="../engine-args/speculative-config.html"><code>--speculative-config</code></a> — 影响 decode 步的形状</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>{&quot;cudagraph_capture_sizes&quot;:</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3-Dense.html">官方示例</a></li><li><code>{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;}</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html">官方示例</a></li><li><code>{&quot;cudagraph_mode&quot;:</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

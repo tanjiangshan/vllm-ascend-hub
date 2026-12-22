@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--block-size · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--block-size">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--block-size</code></h1><p>KV cache block 大小。默认 None（自动，通常 16）；DeepSeek-V4-Pro 教程显式设 32，KVPP 等特性另有取值。</p><div class="fact-grid"><div><small>类型</small><code>int</code></div><div><small>默认值</small><code>null</code></div><div><small>分类</small><strong>KV 缓存与内存</strong></div></div></header><article class="doc-content"><blockquote>
+<p>KV cache 的物理块大小（token 数）——前缀缓存的命中粒度、碎片率都受它影响。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>None</code>（"use default"，由引擎按注意力后端页大小解析，源码注释：<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">cache.py</a>）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>调度与内存</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Size of a contiguous cache block in number of tokens.</p>
+</blockquote>
+<p>（vLLM 源码：<code>CacheConfig.block_size</code>，<code>Field(default=None, gt=0)</code>，注释 "Accepts None (meaning 'use default'). After construction, always int."，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">cache.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>块是 KV cache 的分配单位</strong>：vLLM 不按 token 逐段分配 KV，而是按固定大小的块（block）整段申请/释放。请求来了按块数要显存，结束按块归还。</p>
+<p><strong>两个直接后果</strong>：</p>
+<ol>
+<li><strong>碎片</strong>：一条长度 L 的序列占 <code>ceil(L / block_size)</code> 个块，最后一个块平均浪费一半——块越大，内部碎片越大；</li>
+<li><strong>前缀缓存粒度</strong>：前缀缓存以块为命中单位。块越大，命中粒度越粗（共享边界必须对齐到块），但管理开销越小。</li>
+</ol>
+<p>源码中 <code>prefix_match_unit</code>（前缀命中的最细 token 边界）有整除校验："prefix-cacheable KV cache group block sizes must be divisible by prefix_match_unit"（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/kv_cache_utils.py">kv_cache_utils.py</a>）——块大小与命中粒度的耦合在源码里就是硬约束。</p>
+<h2 id="_3">参数联动</h2>
+<table>
+<thead>
+<tr>
+<th>联动对象</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../engine-args/enable-prefix-caching.html"><code>--enable-prefix-caching</code></a></td>
+<td>命中粒度 = 块边界；细粒度命中需两者配合</td>
+</tr>
+<tr>
+<td><a href="../engine-args/kv-cache-dtype.html"><code>--kv-cache-dtype</code></a></td>
+<td>KV 量化改变每 token 字节数，与块大小共同决定单块显存</td>
+</tr>
+<tr>
+<td>Ascend KV 布局开关（<a href="../flags/enable-kv-nz.html"><code>enable_kv_nz</code></a>、KVPP）</td>
+<td>布局特性对块大小/对齐另有要求，以特性文档为准</td>
+</tr>
+</tbody>
+</table>
+<p>经验判断：块小 → 碎片少、命中细，但元数据开销大；块大 → 管理省，但碎片和命中粒度粗。默认值（引擎按后端页大小解析）对大多数场景已合适，<strong>官方教程显式改它都有明确原因</strong>（见下）。</p>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程显式取值及语境：</li>
+<li><strong>32</strong>——<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html">DeepSeek-V4-Pro</a>，配合 <code>--kv-cache-dtype fp8</code>（fp8 KV 的块布局）</li>
+<li><strong>128</strong> / <strong>1536</strong>——KVPP 等 KV 池化特性场景</li>
+<li>不要照搬异构值：128/1536 属于特定特性组合，常规部署用解析默认值即可。</li>
+</ul>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash">vllm serve deepseek-ai/DeepSeek-V3.2 --block-size 32 --kv-cache-dtype fp8
+</code></pre>
+<h2 id="_5">相关参数</h2>
+<ul>
+<li><a href="../engine-args/kv-cache-dtype.html"><code>--kv-cache-dtype</code></a> — 官方教程常与之组合</li>
+<li><a href="../engine-args/enable-prefix-caching.html"><code>--enable-prefix-caching</code></a> — 命中粒度依赖块边界</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>128</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li><li><code>1536</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.1-Pro.html">官方示例</a></li><li><code>32</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

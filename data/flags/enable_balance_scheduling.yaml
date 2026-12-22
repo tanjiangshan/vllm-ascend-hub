@@ -1,0 +1,36 @@
+key: enable_balance_scheduling
+name:
+  zh: 均衡调度
+  en: Balanced scheduling
+type: bool
+default: false
+status: deprecated
+legacy_env: VLLM_ASCEND_BALANCE_SCHEDULING
+deprecated_in:
+- 'PR #9064 起迁移至 scheduler_config.enable_balance_scheduling'
+removed_in:
+- '下一版本（见 issue #10381）'
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 启用均衡调度。v0.30.0 起顶层键废弃（发 deprecation 警告），请改用 scheduler_config.enable_balance_scheduling。
+  en: Enable balance scheduling. Top-level key deprecated since v0.30.0 (deprecation warning); use scheduler_config.enable_balance_scheduling instead.
+source: vllm_ascend/config.py
+version_note:
+  zh: 顶层键废弃
+  en: top-level key deprecated
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: mixed
+  colocated: ok
+  note:
+    zh: "设计文档注明「supports PD-mixed mode only」；GLM5 优化表：适用 A3 单节点/共置/非 PD 场景，「not recommended when Prefill-Decode is separated」。"
+    en: "Design doc: \"supports PD-mixed mode only\"; GLM5 tuning table: A3 single-node / co-located / non-PD scenarios, \"not recommended when Prefill-Decode is separated\"."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.html"

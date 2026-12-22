@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--data-parallel-size · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--data-parallel-size">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--data-parallel-size</code></h1><p>数据并行组数。MoE 专家按 TP×PCP×DP 的乘积分片。多节点 EP 部署的必备参数。</p><div class="fact-grid"><div><small>类型</small><code>int</code></div><div><small>默认值</small><code>1</code></div><div><small>分类</small><strong>并行策略</strong></div></div></header><article class="doc-content"><blockquote>
+<p>数据并行（DP）组数——在副本维度扩并发；<strong>MoE 专家并行（EP）的规模来源</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>分类</td>
+<td>并行策略</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Number of data parallel groups. <strong>MoE layers will be sharded according to the product of the tensor, prefill-context, and data parallel sizes.</strong></p>
+</blockquote>
+<p>（vLLM 源码：<code>ParallelConfig.data_parallel_size</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/parallel.py">parallel.py</a>；加粗为源码原文强调）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>切什么</strong>：请求。每个 DP 副本是完整独立的一套"TP×PP worker + scheduler"，各自服务各自的请求队列。副本间用 RPC 同步元信息（调度、负载均衡等），head 节点对 API 层统一接流。</p>
+<p><strong>对 MoE 的额外含义</strong>（源码 docstring 原文）：开启 <a href="../engine-args/enable-expert-parallel.html"><code>--enable-expert-parallel</code></a> 后，MoE 层专家按 <strong>TP × PCP × DP 的乘积分片</strong>——DP 每加 1，每 rank 承载的专家就少一份。这就是为什么大 MoE 模型的"EP 规模"主要不是调 TP 而是调 DP。</p>
+<p><strong>多节点 DP 的配套参数（缺一不可）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data-parallel-size-local</code></td>
+<td>本节点副本数（源码校验：必须 ≤ <code>data_parallel_size</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/parallel.py">parallel.py</a>）</td>
+</tr>
+<tr>
+<td><code>--data-parallel-start-rank</code></td>
+<td>本节点起始 rank</td>
+</tr>
+<tr>
+<td><code>--data-parallel-address</code></td>
+<td>head 节点地址</td>
+</tr>
+<tr>
+<td><code>--data-parallel-rpc-port</code></td>
+<td>RPC 固定端口</td>
+</tr>
+</tbody>
+</table>
+<p>非头节点再加 <code>--headless</code>（只跑推理不开 API）。</p>
+<p><strong>另一个源码校验</strong>：<code>data_parallel_size_external_lb</code> 仅在 <code>data_parallel_size &gt; 1</code> 时可用（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/parallel.py">parallel.py</a>）。</p>
+<h2 id="_3">参数联动</h2>
+<table>
+<thead>
+<tr>
+<th>联动对象</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../engine-args/enable-expert-parallel.html"><code>--enable-expert-parallel</code></a></td>
+<td>DP 是 EP 规模的主要调节量（专家按 TP×PCP×DP 切分）</td>
+</tr>
+<tr>
+<td><a href="../engine-args/tensor-parallel-size.html"><code>--tensor-parallel-size</code></a></td>
+<td>与 DP 相乘决定 MoE 每 rank 专家数</td>
+</tr>
+<tr>
+<td><a href="../engine-args/prefill-context-parallel-size.html"><code>--prefill-context-parallel-size</code></a></td>
+<td>专家分片的第三个因子</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/enable-balance-scheduling.html"><code>enable_balance_scheduling</code></a></td>
+<td>DP 副本间的请求均衡调度</td>
+</tr>
+</tbody>
+</table>
+<p><strong>类比</strong>：DP 像多开几家分店——每家店完整复制（完整 worker 栈），分店数 = 并发接待能力；对 MoE 而言，分店多了后"总部的稀缺人才（专家）可以分得更细"。</p>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方 MoE 教程标配：<code>--enable-expert-parallel --data-parallel-size N --tensor-parallel-size M</code>（<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html">DeepSeek-V4-Pro</a>、<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.html">Kimi-K3</a>、<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html">GLM5.2</a> 等）。</li>
+<li>官方多节点教程通过 <code>--data-parallel-*</code> 系列参数做节点寻址；非头节点 <code>--headless</code>。</li>
+<li>Ascend 专属：DP 副本间均衡调度见 <a href="../flags/enable-balance-scheduling.html"><code>enable_balance_scheduling</code></a>。</li>
+</ul>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash"># 双节点 DP=8，每节点 4 副本（第二个节点示例）
+vllm serve Qwen/Qwen3-8B \
+  --enable-expert-parallel --data-parallel-size 8 \
+  --data-parallel-size-local 4 --data-parallel-start-rank 4 \
+  --data-parallel-address $HEAD_IP --data-parallel-rpc-port 29500 \
+  --tensor-parallel-size 8
+</code></pre>
+<h2 id="_5">相关参数</h2>
+<ul>
+<li><a href="../engine-args/enable-expert-parallel.html"><code>--enable-expert-parallel</code></a> — DP 是 EP 的规模来源</li>
+<li><a href="../engine-args/tensor-parallel-size.html"><code>--tensor-parallel-size</code></a> — 与 DP 相乘决定每 rank 专家数</li>
+<li><a href="../flags/index.html"><code>--headless</code></a> / <a href="../engine-args/distributed-executor-backend.html"><code>--distributed-executor-backend</code></a> — 多节点部署配套</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>1</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li><li><code>2</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html">官方示例</a></li><li><code>4</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

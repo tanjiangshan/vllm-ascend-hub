@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>环境变量迁移 · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="环境变量迁移">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="active">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="page-hero"><h1>环境变量迁移</h1></header><article class="doc-content"><p>自 <a href="https://github.com/vllm-project/vllm-ascend/pull/9064">PR #9064</a>（2026-05）起，vLLM-Ascend 将环境变量统一迁移至 <code>--additional-config</code>。</p>
+<ul>
+<li><strong>当前</strong>：迁移<strong>已完成</strong>——旧环境变量已从运行时移除，不再生效；只有 <code>--additional-config</code> 会被读取；</li>
+<li><strong>建议</strong>：把仍在用旧环境变量的启动脚本改写成对应配置键，否则配置会被静默忽略；</li>
+<li><strong>注意</strong>：极少数只有环境变量形态的配置（如 <code>VLLM_ASCEND_ENABLE_BATCH_MEMCPY</code>、<code>HCCL_SO_PATH</code>）不在迁移范围内，见<a href="../reference/env-vars.html">环境变量</a>。</li>
+</ul>
+<h2 id="_1">迁移速查表</h2>
+<table>
+<thead>
+<tr>
+<th>环境变量</th>
+<th>配置键</th>
+<th>类型转换</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VLLM_ASCEND_BALANCE_SCHEDULING</code></td>
+<td><code>scheduler_config.enable_balance_scheduling</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_FLASHCOMM1</code></td>
+<td><code>enable_flashcomm1</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE</code></td>
+<td><code>enable_matmul_allreduce</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_FLASHCOMM2_PARALLEL_SIZE</code></td>
+<td><code>enable_flashcomm2_parallel_size</code></td>
+<td>整数（不变）</td>
+</tr>
+<tr>
+<td><code>MSMONITOR_USE_DAEMON</code></td>
+<td><code>msmonitor_use_daemon</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_MLAPO</code></td>
+<td><code>enable_mlapo</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_NZ</code></td>
+<td><code>weight_nz_mode</code></td>
+<td>整数（不变，<strong>字段名已更改</strong>）</td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_CONTEXT_PARALLEL</code></td>
+<td><code>enable_context_parallel</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_ENABLE_FUSED_MC2</code></td>
+<td><code>enable_fused_mc2</code></td>
+<td>整数（不变）</td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_FUSION_OP_TRANSPOSE_KV_CACHE_BY_BLOCK</code></td>
+<td><code>enable_transpose_kv_cache_by_block</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>VLLM_ASCEND_KVPOOL_RANGE_DEBUG</code></td>
+<td><code>kv_pool_range_debug</code></td>
+<td><code>"1"</code> → <code>true</code>，<code>"0"</code> → <code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">迁移示例</h2>
+<p><strong>迁移前（环境变量）：</strong></p>
+<pre><code class="language-bash">export VLLM_ASCEND_ENABLE_MLAPO=1
+vllm serve Qwen/Qwen3-8B
+</code></pre>
+<p><strong>迁移后（<code>--additional-config</code>）：</strong></p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --additional-config='{&quot;enable_mlapo&quot;: true}'
+</code></pre>
+<p><strong>含嵌套键的迁移（以均衡调度为例）：</strong></p>
+<pre><code class="language-bash"># 迁移前
+export VLLM_ASCEND_BALANCE_SCHEDULING=1
+
+# 迁移后
+vllm serve Qwen/Qwen3-8B \
+  --additional-config='{&quot;scheduler_config&quot;: {&quot;enable_balance_scheduling&quot;: true}}'
+</code></pre>
+<h2 id="_3">注意事项</h2>
+<ol>
+<li><strong><code>weight_nz_mode</code> 字段名已更改</strong>：旧环境变量名是 <code>VLLM_ASCEND_ENABLE_NZ</code>，新键名为 <code>weight_nz_mode</code>，且语义从"是否启用"扩展为三档模式（见 <a href="../flags/weight-nz-mode.html"><code>weight_nz_mode</code></a>）。</li>
+<li><strong>嵌套键注意层级</strong>：<code>enable_balance_scheduling</code>、<code>recompute_scheduler_enable</code> 等迁移后位于 <code>scheduler_config</code> 之下。</li>
+<li><strong>优先级</strong>：过渡期若同一字段两种格式都提供，以 <code>scheduler_config</code> 中的值为准。</li>
+<li><strong>迁移期顶部旧键仍可用</strong>：<code>enable_balance_scheduling</code>、<code>recompute_scheduler_enable</code>、<code>short_request_first_config</code>、<code>profiling_chunk_config</code> 作为顶层键仍被兼容，但均已标记弃用。</li>
+<li><strong>部分迁移目标键后来被移除</strong>：<code>VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE</code>、<code>VLLM_ASCEND_FLASHCOMM2_PARALLEL_SIZE</code> 等迁移后不久即在 v0.30.0 移除，升级前请核对<a href="../reference/version-matrix.html">版本支持矩阵</a>。</li>
+</ol></article></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

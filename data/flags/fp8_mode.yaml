@@ -1,0 +1,31 @@
+key: fp8_mode
+name:
+  zh: 块状 FP8 执行模式
+  en: Block-wise FP8 execution mode
+type: str
+default: mxfp8
+status: active
+hardware:
+- A5
+models: []
+requires:
+- '模型使用块状 FP8 权重（quant_method: "fp8"）'
+- native 模式要求 128×128 权重块
+conflicts:
+- 动态 EPLB（native 模式不支持每专家权重列表）
+desc:
+  zh: '决定块状 FP8 权重（quant_method: "fp8"）如何执行。mxfp8（默认）把权重重化成 MXFP8，每 32 元素一个 E8M0 缩放；native 保留 checkpoint 的 float8 权重与其 128×128 块缩放，直接走块状 FP8 matmul。native 要求 128×128 块、关闭动态 EPLB，且为 950（A5）硬件，否则启动报错。当前 mxfp8 更快故为默认；官方称两者与 MXFP8 实现都会在 native 路径优化后弃用。'
+  en: 'How a block-wise FP8 checkpoint (quant_method "fp8") executes. mxfp8 (default) re-quantizes weights to MXFP8 with one E8M0 scale per 32 elements; native keeps the checkpoint float8 weights and their 128x128 block scales for the block-wise FP8 matmul. native requires 128x128 blocks, dynamic EPLB off and Ascend 950 (A5) hardware, otherwise startup fails. mxfp8 is the default because it is currently faster; the official docs state both this option and the MXFP8 implementation will be removed once the native path is optimized.'
+source: docs.vllm.ai user_guide/configuration/additional_config (fp8_mode) + user_guide/feature_guide/quantization
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；它跟随权重格式与硬件，实践上可按全节点统一配置处理，欢迎补充实测结论。
+    en: No official guidance found for colocated or PD-disaggregated deployment; the option follows the weight format and hardware, so configure uniformly across nodes in practice. Field reports welcome.

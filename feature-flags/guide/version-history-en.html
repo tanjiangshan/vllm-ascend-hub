@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version History · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="Version History">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="zh">中文</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">Learning path</a>
+<a href="../topics/index.html" class="">Topics</a>
+<a href="../flags/index.html" class="">Feature flags</a>
+<a href="../engine-args/index.html" class="">Engine args</a>
+<a href="../guide/acceptance.html" class="">Acceptance</a>
+<a href="../reference/version-matrix.html" class="">Versions</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE communication &amp; overlap</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>Load balancing &amp; scheduling</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV cache quantization &amp; memory formats</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>Graphs &amp; compilation</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>P/D disaggregation &amp; parallelism</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV reuse &amp; pooling</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>Speculative decoding</a>
+<a href="../topics/runtime-guard.html"><span>08</span>Runtime guard &amp; observability</a>
+<a href="../topics/training-rl.html"><span>09</span>Training &amp; RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="page-hero"><span class="section-label">English reference</span><h1>Version History</h1><p>This is the preserved English reference. The interactive learning path is currently Chinese-first; structured defaults and versions are shared with the Chinese pages.</p></header><article class="doc-content"><p>Tracks flag introductions, default changes, deprecations and removals. The per-flag data lives in <code>data/flags/*.yaml</code> (<code>status</code> / <code>version_support</code> / <code>version_note</code>); this page summarizes version-level events.</p>
+<blockquote>
+<p>Verified by diffing <code>vllm_ascend/envs.py</code> and <code>vllm_ascend/ascend_config.py</code> at each release tag. See the <a href="../reference/version-matrix.html">version support matrix</a>.</p>
+</blockquote>
+<h2 id="v0230-earlier-stable-release">v0.23.0 (earlier stable release)</h2>
+<ul>
+<li>Many flags existed only as env vars or top-level keys (e.g. <code>VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE</code>, <code>enable_flashcomm2_parallel_size</code>);</li>
+<li>The <code>scheduler_config</code> canonical nesting did not exist yet; scheduler flags were top-level keys or env vars.</li>
+</ul>
+<h2 id="v0300-current-stable-release-biggest-delta">v0.30.0 (current stable release, biggest delta)</h2>
+<p><strong>14 flags added</strong>:</p>
+<ul>
+<li>Scheduler family: <code>scheduler_config</code> (canonical nesting), <code>short_request_first_config</code>, <code>batch_job_sched_config</code>, <code>dyntra_lb_config</code></li>
+<li>MoE communication: <code>mc2_comm_alg</code> (replaces <code>enable_mc2_hierarchy_comm</code>), <code>combine_quant_mode</code></li>
+<li>RL: <code>rl_config</code>, rejection-sampling capabilities</li>
+<li>Others: <code>ascend_warmup_config</code>, <code>dynamic_spec_config</code>, <code>enable_force_eplb</code>, <code>enable_pcp_o_proj_weight_sharding</code>, <code>enable_pcp_embedding_lmhead_weight_sharding</code>, <code>kv_pool_range_debug</code>, <code>mlapo_keep_prefill_weights</code></li>
+</ul>
+<p><strong>4 flags removed</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Removed flag</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enable_matmul_allreduce</code></td>
+<td>Env var only in v0.23.0; no direct replacement</td>
+</tr>
+<tr>
+<td><code>enable_flashcomm2_parallel_size</code></td>
+<td>FlashComm2 config; no direct replacement</td>
+</tr>
+<tr>
+<td><code>multistream_overlap_gate</code></td>
+<td>Gate multi-stream overlap; see <code>multistream_overlap_shared_expert</code> for shared-expert overlap</td>
+</tr>
+<tr>
+<td><code>weight_prefetch_config</code></td>
+<td>Weight prefetch; see <code>ascend_warmup_config</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Superseded</strong>:</p>
+<ul>
+<li><code>enable_context_parallel</code> (env var up to v0.18) → <code>enable_dsa_cp</code> / PCP.</li>
+</ul>
+<h2 id="main-development-branch-next-release">main (development branch, next release)</h2>
+<ul>
+<li>Adds Runtime Guard boot config: <code>runtime_config</code>, <code>runtime_config_path</code>, <code>runtime_config_hot_reload</code>;</li>
+<li>Env-var cleanup continues: PR #9064 transition env vars are largely gone from <code>envs.py</code> on main (see the <a href="../reference/version-matrix.html">version support matrix</a>).</li>
+</ul>
+<h2 id="historical-events">Historical events</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05</td>
+<td><a href="https://github.com/vllm-project/vllm-ascend/pull/9064">PR #9064</a> started migrating 10+ env vars to <code>--additional-config</code> (dual support during transition)</td>
+</tr>
+<tr>
+<td>After</td>
+<td><code>scheduler_config</code> became the canonical nesting for scheduler options; <code>VLLM_ASCEND_KVPOOL_RANGE_DEBUG</code> migrated to <code>kv_pool_range_debug</code></td>
+</tr>
+<tr>
+<td>Planned</td>
+<td>Per <a href="https://github.com/vllm-project/vllm-ascend/issues/10381">issue #10381</a>, transition env vars will be fully removed (largely done on main)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-update-this-page">How to update this page</h2>
+<ol>
+<li>Update <code>status</code> / <code>version_support</code> / <code>version_note</code> in <code>data/flags/&lt;key&gt;.yaml</code>;</li>
+<li>Add a version-level row above with a source (tag diff or PR number);</li>
+<li>If a default or semantics changed, add a "Change history" section to the flag's detail page.</li>
+</ol></article></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

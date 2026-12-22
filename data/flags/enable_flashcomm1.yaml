@@ -1,0 +1,30 @@
+key: enable_flashcomm1
+name:
+  zh: FlashComm1 通信优化
+  en: FlashComm1 comm optimization
+type: bool
+default: false
+status: active
+legacy_env: VLLM_ASCEND_ENABLE_FLASHCOMM1
+hardware: []
+models:
+- MoE
+requires: []
+conflicts: []
+desc:
+  zh: 启用 SP MoE 的 FlashComm1 通信优化。仅 Model Runner V1 支持且需序列并行；MRv2 下启用会报配置错误，请改用 PCP。
+  en: Enable FlashComm1 for SP MoE. Model Runner V1 only and requires sequence parallelism; errors on MRv2 — use PCP instead.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: both
+  colocated: ok
+  note:
+    zh: "GLM5 优化表与教程模板标注适用「A3 prefill nodes / co-located nodes」；实际 PD 配方中 P/D 两侧均出现（GLM5.2/GLM5.3 D 侧亦开启），按模型配方配置。"
+    en: "GLM5 tuning table and tutorial template mark it for \"A3 prefill nodes / co-located nodes\"; in PD recipes it appears on both sides (GLM5.2/GLM5.3 enable it on D too). Follow the model recipe."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.html"

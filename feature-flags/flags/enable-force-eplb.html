@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enable_force_eplb · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="强制使用确定性轮询专家路由，仅用于性能分析。会替换真实 MoE 路由，导致模型结果与精度无效，切勿用于生产。">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="active">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>enable_force_eplb</code></h1><span class="status active">active</span></div><p>强制使用确定性轮询专家路由，仅用于性能分析。会替换真实 MoE 路由，导致模型结果与精度无效，切勿用于生产。</p><div class="fact-grid"><div><small>类型</small><code>bool</code></div><div><small>默认值</small><code>false</code></div><div><small>硬件</small><strong>All</strong></div><div><small>旧环境变量</small><code>—</code></div></div><div class="version-strip"><span class="version-chip no"><small>v0.23.0</small>—</span><span class="version-chip yes"><small>v0.30.0</small>✓</span><span class="version-chip yes"><small>v0.32.0rc1</small>✓</span><span class="version-chip yes"><small>v0.34.0rc1</small>✓</span><span class="version-chip yes"><small>main</small>✓</span></div></header><article class="doc-content"><blockquote>
+<p>强制确定性轮询专家路由，用于测量 EPLB 性能上限。
+📚 所属专题：<a href="../topics/scheduling-eplb.html">2. 负载均衡与调度</a></p>
+</blockquote>
+
+<div class="admonition danger">
+<p class="admonition-title">切勿用于生产</p>
+<p>本开关会<strong>替换真实的 MoE 路由输出</strong>，模型结果与精度<strong>完全无效</strong>。它仅用于测量 EPLB 的性能上限（理想负载均衡下的吞吐），是性能分析工具，不是功能开关。</p>
+</div>
+<h2 id="_1">互斥关系</h2>
+<ul>
+<li>不可与 <code>eplb_config.dynamic_eplb</code> 同时启用（启动会报错）。</li>
+</ul>
+<h2 id="_2">用法（仅性能分析场景）</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --additional-config='{&quot;enable_force_eplb&quot;: true}'
+</code></pre>
+<p>测量得到的吞吐可视为 EPLB 优化的目标上限，用于评估 <a href="dynamic-eplb.html"><code>dynamic_eplb</code></a> 的实际收益。</p>
+<h2 id="_3">部署形态</h2>
+<blockquote>
+<p>混部 = PD 共置（colocated）或同机多实例共享 NPU；PD 分离 = P/D 节点经 KV 传输分离部署。「未见官方说明」≠ 不能开，仅表示官方文档未给出专门约束。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混部（colocated）</td>
+<td>◻️ 未见官方说明</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>◻️ 未见官方说明</td>
+</tr>
+</tbody>
+</table>
+<p>未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。</p>
+<h2 id="_4">相关开关</h2>
+<ul>
+<li><a href="dynamic-eplb.html"><code>dynamic_eplb</code></a> — 真正可用的动态负载均衡</li>
+</ul></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/config.py</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--quantization · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--quantization">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--quantization</code></h1><p>权重量化方法。Ascend 教程用 &#x27;ascend&#x27;、&#x27;deepseek_v4_fp8&#x27;、&#x27;mxfp8&#x27; 等；None 则从模型 config 推断。</p><div class="fact-grid"><div><small>类型</small><code>QuantizationMethods</code></div><div><small>默认值</small><code>null</code></div><div><small>分类</small><strong>模型与加载</strong></div></div></header><article class="doc-content"><blockquote>
+<p>权重量化方法——决定权重占显存多少、用什么 kernel 计算。Ascend 模型仓库有专用量化格式命名。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>str</code>（QuantizationMethods）</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>None</code>（从模型 config 推断）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>模型与加载</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Method used to quantize the weights. If <code>None</code>, we first check the <code>quantization_config</code> attribute in the model config file. If that is <code>None</code>, we assume the model weights are not quantized and use <code>dtype</code> to determine the data type of the weights.</p>
+</blockquote>
+<p>（vLLM 源码：<code>ModelConfig.quantization</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/model.py">model.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>推断链</strong>（源码 docstring 直译）：</p>
+<pre><code>显式设置 → 用显式值
+None     → 模型 config 的 quantization_config 有值 → 用它
+           也没有 → 权重未量化，dtype 决定权重类型
+</code></pre>
+<p>即大部分场景<strong>不用手动设</strong>——模型仓库自带量化信息时自动识别。需要显式设置的两个场景：模型 config 缺量化信息但你用的是量化 checkpoint；或强制走某条量化 kernel 路径。</p>
+<p><strong>它决定的不只是显存</strong>：不同量化方法对应不同的权重 kernel（计算路径），精度、速度、支持硬件各不相同。Ascend 上可用的方法与芯片代际强相关——以模型教程为准。</p>
+<h2 id="_3">参数联动</h2>
+<table>
+<thead>
+<tr>
+<th>联动对象</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../flags/index.html"><code>--dtype</code></a></td>
+<td>未量化路径的权重 dtype；量化路径下由量化方法接管</td>
+</tr>
+<tr>
+<td><a href="../engine-args/kv-cache-dtype.html"><code>--kv-cache-dtype</code></a></td>
+<td>权重量化 ≠ KV 量化，两者独立但常组合（DeepSeek-V4-Pro：ascend 权重 + fp8 KV）</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/weight-nz-mode.html"><code>weight_nz_mode</code></a></td>
+<td>权重 NZ 格式模式，量化权重的配套布局开关</td>
+</tr>
+<tr>
+<td>Ascend <a href="../flags/ascend-compilation-config.html"><code>ascend_compilation_config</code></a></td>
+<td>部分量化格式对图模式有要求</td>
+</tr>
+</tbody>
+</table>
+<p><strong>显存账</strong>：权重量化直接改"分子"——<code>KV 池 ≈ 总显存 × 占比 − 权重</code>。W8A8 权重相对 bf16 省一半，省下的全归 KV 池，等效扩容。</p>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程显式取值：</li>
+<li><strong>ascend</strong>——<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html">GLM5.2</a> / DeepSeek-V4 系（Ascend 专用量化格式）</li>
+<li><strong>deepseek_v4_fp8</strong>、<strong>mxfp8</strong>——对应各自的量化 checkpoint</li>
+<li>Ascend 模型仓库量化命名规律（以 GLM5.2 教程为例）：<code>GLM-5.2-w4a4c8-mxfp4</code>（950 系列，W4A4 MXFP4 混合精度）。<strong>A3 与 950 系列的量化格式不通用</strong>，下载 checkpoint 时必须对应硬件。</li>
+<li>量化模型需配套关注 KV dtype 与权重 NZ（上表）。</li>
+</ul>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --quantization ascend
+</code></pre>
+<h2 id="_5">相关参数</h2>
+<ul>
+<li><a href="../flags/index.html"><code>--dtype</code></a> — 非量化路径的 dtype 选择</li>
+<li><a href="../engine-args/kv-cache-dtype.html"><code>--kv-cache-dtype</code></a> — KV 量化（与本参数独立）</li>
+<li><a href="../flags/weight-nz-mode.html"><code>weight_nz_mode</code></a> — Ascend 权重 NZ 格式</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>ascend</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">官方示例</a></li><li><code>deepseek_v4_fp8</code> <a href="https://docs.vllm.ai/projects/ascend/en/v0.30.0/tutorials/models/DeepSeek-V4.1-Flash.html">官方示例</a></li><li><code>mxfp8</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/MiniMax-M3.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

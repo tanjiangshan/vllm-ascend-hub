@@ -1,0 +1,31 @@
+key: batch_job_sched_config
+name:
+  zh: 批作业调度配置
+  en: Batch-job scheduler config
+type: dict
+default: {}
+status: deprecated
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 面向 batch-job-aware 调度器的配置。v0.30.0 起顶层键废弃，请改用 scheduler_config.batch_job_sched_config。
+  en: Config for the batch-job-aware scheduler. Top-level key deprecated since v0.30.0; use scheduler_config.batch_job_sched_config instead.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: v0.30.0 起顶层键废弃（仍可用，发 deprecation 警告），规范写法 scheduler_config.batch_job_sched_config
+  en: top-level key deprecated since v0.30.0 (still works with a warning); canonical form scheduler_config.batch_job_sched_config
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见混部/PD 分离说明；已知约束：与 ShortRequestFirst 不可组合（batch-job-aware 调度下不安装 ShortRequestFirst 等待队列）。"
+    en: "No colocated/PD guidance found; known constraint: cannot be combined with ShortRequestFirst."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/short_request_first.html"

@@ -1,0 +1,27 @@
+key: ascend_fusion_config
+name:
+  zh: 融合算子配置
+  en: Fused-operator config
+type: dict
+default: {}
+status: active
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 融合算子配置。子键 fusion_ops_gmmswigluquant（默认 true）控制是否使用 GmmSwigluQuant 融合算子。pydantic 校验会拒绝未知子键。
+  en: Fused-operator config. Sub-key fusion_ops_gmmswigluquant (default true) controls the GmmSwigluQuant fused operator. Pydantic validation rejects unknown sub-keys.
+source: vllm_ascend/ascend_config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

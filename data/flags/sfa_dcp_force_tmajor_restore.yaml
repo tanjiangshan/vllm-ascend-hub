@@ -1,0 +1,28 @@
+key: sfa_dcp_force_tmajor_restore
+name:
+  zh: SFA DCP T-major 恢复
+  en: SFA DCP T-major restore
+type: bool
+default: false
+status: active
+hardware: []
+models:
+- SFA 模型 + DCP
+requires: []
+conflicts: []
+desc:
+  zh: SFA 注意力在 DCP（Decode Context Parallel）下强制 T-major 布局恢复，仅调试/兼容用途，正常部署无需设置。
+  en: Force T-major layout restore for SFA attention under DCP (Decode Context Parallel). Debug/compatibility only — no need to set in normal deployments.
+source: vllm_ascend/ascend_config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

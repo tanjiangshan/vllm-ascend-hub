@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ascend_compilation_config · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="Ascend 图编译配置（typed 为 AscendCompilationConfig）。子键：enable_npugraph_ex（默认 true）、enable_static_kernel（默认 false，静态形状场景按 batch_size 预编译算子）、enable_super_kernel（v0.30.0 新增，缺省时跟随 enable_static_kernel）、fuse_norm_quant / fuse_qknorm_rope / fuse_muls_add（v0.30.0 新增，默认均 true）；v0.23.0 另有 fuse_allreduce_rms。依赖链 super_kernel → static_kernel → npugraph_ex，硬件不支持时自动降级。">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="active">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>ascend_compilation_config</code></h1><span class="status active">active</span></div><p>Ascend 图编译配置（typed 为 AscendCompilationConfig）。子键：enable_npugraph_ex（默认 true）、enable_static_kernel（默认 false，静态形状场景按 batch_size 预编译算子）、enable_super_kernel（v0.30.0 新增，缺省时跟随 enable_static_kernel）、fuse_norm_quant / fuse_qknorm_rope / fuse_muls_add（v0.30.0 新增，默认均 true）；v0.23.0 另有 fuse_allreduce_rms。依赖链 super_kernel → static_kernel → npugraph_ex，硬件不支持时自动降级。</p><div class="fact-grid"><div><small>类型</small><code>dict</code></div><div><small>默认值</small><code>{}</code></div><div><small>硬件</small><strong>All</strong></div><div><small>旧环境变量</small><code>—</code></div></div><div class="version-strip"><span class="version-chip yes"><small>v0.23.0</small>✓</span><span class="version-chip yes"><small>v0.30.0</small>✓</span><span class="version-chip yes"><small>v0.32.0rc1</small>✓</span><span class="version-chip yes"><small>v0.34.0rc1</small>✓</span><span class="version-chip yes"><small>main</small>✓</span></div></header><article class="doc-content"><blockquote>
+<p>Ascend 图编译配置。typed 为 <code>AscendCompilationConfig</code>（pydantic dataclass，<code>extra="forbid"</code>），控制 npugraph_ex 后端、static/super kernel 与编译期融合 pass。
+📚 所属专题：<a href="../topics/graphs-compilation.html">4. 图与编译</a></p>
+</blockquote>
+
+<h2 id="_1">子键</h2>
+<table>
+<thead>
+<tr>
+<th>子键</th>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+<th>版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enable_npugraph_ex</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>npugraph_ex 后端：Dynamo 产出的 Fx 图交由 npugraph_ex 优化编译</td>
+<td>全版本</td>
+</tr>
+<tr>
+<td><code>enable_static_kernel</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>静态 kernel：图捕获期按当前 batch_size 编译对应形状的算子二进制，<strong>编译耗时增加</strong>；适合形状纯静态或变化小的场景，可提升网络性能</td>
+<td>全版本</td>
+</tr>
+<tr>
+<td><code>enable_super_kernel</code></td>
+<td>bool</td>
+<td>跟随 <code>enable_static_kernel</code></td>
+<td>Super Kernel 优化；缺省时继承 <code>enable_static_kernel</code>，可显式设置覆盖。<strong>要求 static kernel 开启</strong></td>
+<td>v0.30.0 起</td>
+</tr>
+<tr>
+<td><code>fuse_norm_quant</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>norm + quant 融合 pass</td>
+<td>全版本</td>
+</tr>
+<tr>
+<td><code>fuse_qknorm_rope</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>qknorm + rope 融合 pass。环境无 Triton 时置 <code>false</code></td>
+<td>全版本</td>
+</tr>
+<tr>
+<td><code>fuse_muls_add</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>muls + add 融合 pass</td>
+<td>v0.30.0 起</td>
+</tr>
+<tr>
+<td><code>fuse_allreduce_rms</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>allreduce + addrmsnorm 融合 pass</td>
+<td>仅 v0.23.0</td>
+</tr>
+</tbody>
+</table>
+<p>子键表语义综合自 <a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html">官方 additional_config 文档</a>与五个版本 tag 的 <code>AscendCompilationConfig</code> 类体。</p>
+<h2 id="_2">依赖链与降级</h2>
+<pre><code>enable_super_kernel → 要求 enable_static_kernel → 要求 enable_npugraph_ex
+</code></pre>
+<ul>
+<li>v0.30.0 起为硬断言（<code>assert</code>）：只开 <code>enable_super_kernel</code> 不开 <code>enable_static_kernel</code> 会启动失败。</li>
+<li><strong>缺省继承</strong>：只设 <code>enable_static_kernel: true</code> 时，<code>enable_super_kernel</code> 自动跟随为 <code>true</code>（model_validator 在 pydantic 校验前补齐）；想只开 static 不开 super 要显式写 <code>"enable_super_kernel": false</code>。</li>
+<li><strong>硬件降级</strong>：硬件 profile 不支持 NPUGRAPH_EX 时（如 v0.23.0 的 310P），三个 kernel 开关全部自动置 <code>false</code> 并打 warning，不会报错。</li>
+</ul>
+<h2 id="_3">官方用法</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html">Qwen3.8-Flash-Next 教程</a>的推荐配置（多处方出现）：</p>
+<pre><code class="language-json">&quot;ascend_compilation_config&quot;: {
+  &quot;fuse_norm_quant&quot;: false,
+  &quot;enable_npugraph_ex&quot;: true,
+  &quot;enable_static_kernel&quot;: true,
+  &quot;enable_super_kernel&quot;: false
+}
+</code></pre>
+<p>注意该配方显式关掉 super kernel——static 已按 batch_size 编译，super 的额外优化对这些模型未必划算，以官方教程为准。</p>
+<h2 id="_4">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --additional-config='{&quot;ascend_compilation_config&quot;: {&quot;enable_static_kernel&quot;: true, &quot;enable_super_kernel&quot;: false}}'
+</code></pre>
+<h2 id="_5">部署形态</h2>
+<blockquote>
+<p>混部 = PD 共置（colocated）或同机多实例共享 NPU；PD 分离 = P/D 节点经 KV 传输分离部署。「未见官方说明」≠ 不能开，仅表示官方文档未给出专门约束。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混部（colocated）</td>
+<td>✅ 可开</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>✅ 双端</td>
+</tr>
+</tbody>
+</table>
+<p>官方 PD 教程两侧都配但配方不同：P 侧常以 --enforce-eager 跑 eager（如 Qwen3.5-397B 显式 enable_npugraph_ex: false），D 侧典型开 enable_npugraph_ex——DeepSeek-V4-Flash 原文「enables the extended NPU graph mode on Decode … Prefill runs in eager mode」；static/super kernel 在 Qwen3.8-Flash-Next 等配方中仅 D 侧开启。</p>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">出处</a></p>
+<h2 id="_6">相关开关</h2>
+<ul>
+<li><a href="ascend-fusion-config.html"><code>ascend_fusion_config</code></a> — 融合算子开关（GMMSwiGLUQuant 等，与编译 pass 不同层）</li>
+<li><a href="../engine-args/compilation-config.html"><code>compilation-config</code></a> — vLLM 顶层的 torch.compile / cudagraph 参数（<code>--compilation-config</code>），与本开关互补</li>
+</ul></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/ascend_config.py</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

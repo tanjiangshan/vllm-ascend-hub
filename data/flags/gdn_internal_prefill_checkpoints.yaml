@@ -1,0 +1,32 @@
+key: gdn_internal_prefill_checkpoints
+name:
+  zh: GDN 内部 prefill 检查点
+  en: GDN internal prefill checkpoints
+type: bool
+default: false
+status: active
+hardware: []
+models: []
+requires:
+- align 模式前缀缓存
+- BF16
+- K=V=128
+- PCP=1
+- 无 ubatching
+conflicts: []
+desc:
+  zh: 启用 GDN 的内部 prefill 检查点复用（实验性）。默认关闭，等待受支持 NPU 上的数值与性能验证。要求 align 模式前缀缓存、BF16、K=V=128、PCP=1 且无 ubatching；KV 传输配置或缺少 lookahead 哈希的旧 EAGLE/MTP 丢块会回退到既有 prefill 调度。
+  en: Enable GDN internal prefill checkpoint reuse (experimental). Off by default pending numerical and performance qualification on supported NPUs. Requires prefix caching in align mode, BF16, K=V=128, PCP=1 and no ubatching; KV transfer configurations, or legacy EAGLE/MTP block dropping without lookahead hashes, fall back to the existing prefill scheduling.
+source: docs.vllm.ai user_guide/configuration/additional_config (GDN internal prefill checkpoints)
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: KV 传输配置存在时会回退到既有 prefill 调度，故 PD 分离场景下该优化不一定生效；官方未给出混部专门说明。
+    en: When a KV transfer configuration is present it falls back to the existing prefill scheduling, so the optimization may not take effect under P/D disaggregation; no official guidance for colocated deployment.

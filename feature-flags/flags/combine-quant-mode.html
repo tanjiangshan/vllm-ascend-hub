@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>combine_quant_mode · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="融合 combine 算子的通信量化模式，作为 comm_quant_mode 传给 npu_moe_distribute_combine_v2。有效范围见算子文档。">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="active">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>combine_quant_mode</code></h1><span class="status active">active</span></div><p>融合 combine 算子的通信量化模式，作为 comm_quant_mode 传给 npu_moe_distribute_combine_v2。有效范围见算子文档。</p><div class="fact-grid"><div><small>类型</small><code>int</code></div><div><small>默认值</small><code>0</code></div><div><small>硬件</small><strong>All</strong></div><div><small>旧环境变量</small><code>—</code></div></div><div class="version-strip"><span class="version-chip no"><small>v0.23.0</small>—</span><span class="version-chip yes"><small>v0.30.0</small>✓</span><span class="version-chip yes"><small>v0.32.0rc1</small>✓</span><span class="version-chip yes"><small>v0.34.0rc1</small>✓</span><span class="version-chip yes"><small>main</small>✓</span></div></header><article class="doc-content"><blockquote>
+<p>融合 combine 算子的通信量化模式（v0.30.0 新增）。
+📚 所属专题：<a href="../topics/moe-communication.html">1. MoE 通信与计算重叠</a></p>
+</blockquote>
+
+<h2 id="_1">作用</h2>
+<p>作为 <code>comm_quant_mode</code> 参数传给 <code>torch_npu.npu_moe_distribute_combine_v2</code> 算子，控制融合 combine 阶段的通信量化方式。</p>
+<h2 id="_2">取值</h2>
+<p>源码类型 <code>Literal[0, 2, 3, 4]</code>，默认 <code>0</code>：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>语义</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>禁用强制量化，沿用模型自身 quant_type</td>
+<td>源码注释 + 官方配置文档</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>MXFP float8_e4m3 通信量化</td>
+<td>源码注释 + DeepSeek-V4 官方配方（D 节点）</td>
+</tr>
+<tr>
+<td><code>2</code> / <code>3</code></td>
+<td>源码 Literal 允许，<strong>官方文档未说明语义</strong>（原文指向算子文档）</td>
+<td>官方配置文档</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">有效值范围</p>
+<p>有效取值范围以算子文档为准，不同 CANN 版本支持情况可能不同。</p>
+</div>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --additional-config='{&quot;enable_fused_mc2&quot;: 1, &quot;combine_quant_mode&quot;: 2}'
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">有效值范围</p>
+<p>有效取值范围以算子文档为准，不同 CANN 版本支持情况可能不同。</p>
+</div>
+<h2 id="_3">部署形态</h2>
+<blockquote>
+<p>混部 = PD 共置（colocated）或同机多实例共享 NPU；PD 分离 = P/D 节点经 KV 传输分离部署。「未见官方说明」≠ 不能开，仅表示官方文档未给出专门约束。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混部（colocated）</td>
+<td>◻️ 未见官方说明</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>✅ D 节点</td>
+</tr>
+</tbody>
+</table>
+<p>DeepSeek-V4-Pro/Flash 教程原文：combine_quant_mode: 4「forces the MoE MC2 combine stage on Decode nodes to use FP8 … communication quantization」；官方配方中该键配在 D 节点。</p>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html">出处</a></p>
+<h2 id="_4">相关开关</h2>
+<ul>
+<li><a href="enable-fused-mc2.html">enable_fused_mc2</a> — 融合 MC2 总开关</li>
+<li><a href="mc2-comm-alg.html">mc2_comm_alg</a> — 通信算法选择</li>
+</ul></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/config.py</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

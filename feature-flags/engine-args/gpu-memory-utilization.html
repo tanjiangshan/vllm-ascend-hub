@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--gpu-memory-utilization · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--gpu-memory-utilization">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--gpu-memory-utilization</code></h1><p>模型执行器显存占比（0–1）。默认 None → 可扩展 KV cache 时解析为 1.0，否则 0.92（vLLM main 源码）；官方教程多显式设 0.80–0.90。</p><div class="fact-grid"><div><small>类型</small><code>float</code></div><div><small>默认值</small><code>null</code></div><div><small>分类</small><strong>调度与内存</strong></div></div></header><article class="doc-content"><blockquote>
+<p>模型执行器可占用的设备显存比例（0–1）——<strong>KV cache 池总容量的来源</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>float</code>（0–1）</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>None</code> → 解析为 <strong>1.0</strong>（可扩展 KV cache）或 <strong>0.92</strong>（否则）（vLLM main 源码 <code>resolved_gpu_memory_utilization</code>）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>调度与内存</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>The fraction of GPU memory to be used for the model executor, which can range from 0 to 1. For example, a value of 0.5 would imply 50% GPU memory utilization. This is a per-instance limit, and only applies to the current vLLM instance... On non-GPU installs, this value controls the corresponding device memory utilization.</p>
+</blockquote>
+<p>（vLLM 源码：<code>CacheConfig.gpu_memory_utilization</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">cache.py</a>）</p>
+<p>两个要点：</p>
+<ol>
+<li><strong>单实例限制</strong>：只约束当前 vLLM 实例。同卡多实例部署时按各自比例分配，互不影响；</li>
+<li><strong>NPU 同样生效</strong>："On non-GPU installs, this value controls the corresponding device memory utilization"——Ascend NPU 上控制的就是 NPU 显存（HBM）。</li>
+</ol>
+<h2 id="_2">机制详解</h2>
+<p><strong>默认值的精确语义</strong>（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py"><code>resolved_gpu_memory_utilization</code></a>，property）：</p>
+<pre><code>显式设置  → 用显式值
+未设置    → enable_extensible_kv_cache ? 1.0 : DEFAULT_GPU_MEMORY_UTILIZATION(0.92)
+</code></pre>
+<p>即 main 分支上"不设"不等于一个固定数：启用可扩展 KV cache（按实测内存定池）时给 1.0，传统路径给 0.92（<code>DEFAULT_GPU_MEMORY_UTILIZATION</code> 常量）。</p>
+<p><strong>显存都去哪了</strong>：这个比例覆盖模型执行器的全部占用——模型权重、KV cache、激活。vLLM 启动时先加载权重并 profiling，<strong>剩余部分划给 KV cache 池</strong>。因此：</p>
+<pre><code>KV 池可用量 ≈ 设备总显存 × 本参数 − 模型权重 − 激活/工作区预留
+</code></pre>
+<p>权重越大（或量化后越小），同样的比例下 KV 池差异巨大——这就是为什么量化权重的官方教程敢把比例开到 0.9 甚至更高。</p>
+<h2 id="_3">参数联动</h2>
+<p><strong>与有效并发的关系</strong>（承接 <a href="../engine-args/max-num-seqs.html"><code>--max-num-seqs</code></a> 页的公式）：</p>
+<pre><code>实际并发 ≈ min(max_num_seqs, KV 池容量 ÷ 平均上下文长度)
+                  ↑
+        本参数决定这一项
+</code></pre>
+<p>想提高并发但 <code>max_num_seqs</code> 已到顶？只有两条路：调大本参数（池子更大），或缩小单请求占用（<code>max_model_len</code>、<code>kv-cache-dtype</code> 量化）。</p>
+<p><strong>与抢占的关系</strong>：池子被占满即触发 preemption（<code>vllm:num_preemptions</code> 上升）。池子大小的第一旋钮就是它——但注意别顶到 1.0 导致运行时 OOM：非可扩展 KV 路径的默认 0.92 就是给运行时波动留的余量。</p>
+<p><strong>更精细的替代</strong>：若不想按比例、想按字节精确控制 KV cache，用 <code>kv_cache_memory_bytes</code>（比比例更精细的硬上限）。</p>
+<h2 id="_4">调优思路</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>独占单卡生产部署</td>
+<td>0.85–0.90 起步（官方教程实测区间），观察无 OOM 后再微调</td>
+</tr>
+<tr>
+<td>同卡多实例</td>
+<td>各实例按比例瓜分，总和 ≤ 1 减去系统预留</td>
+</tr>
+<tr>
+<td>权重已量化</td>
+<td>权重占比小，可适当上调给 KV 池腾地方</td>
+</tr>
+<tr>
+<td>OOM/启动 profiling 失败</td>
+<td>先降本参数；或换量化权重、缩小 <code>max_model_len</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程几乎全部显式设置，实测范围 <strong>0.80–0.90</strong>：</li>
+<li>0.80：<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.html">Kimi-K3</a></li>
+<li>0.85：<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.3-Flash.html">GLM5.3-Flash</a>、<a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.html">Qwen3.5-27B</a></li>
+<li>0.90：大量 A2/A3 教程（如 <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Flash.html">DeepSeek-V4-Flash</a>）</li>
+<li>Ascend 量化模型（W8A8 等）权重占比小，是官方教程敢用 0.9 的原因之一——但具体以启动 profiling 输出为准。</li>
+</ul>
+<h2 id="_5">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --gpu-memory-utilization 0.9
+</code></pre>
+<h2 id="_6">相关参数</h2>
+<ul>
+<li><a href="../flags/index.html"><code>--kv-cache-memory-bytes</code></a> — 按字节精确限制 KV cache</li>
+<li><a href="../engine-args/max-num-seqs.html"><code>--max-num-seqs</code></a> — 并发上限，受本参数间接约束</li>
+<li><a href="../engine-args/kv-cache-dtype.html"><code>--kv-cache-dtype</code></a> — KV 量化，等效扩大池容量</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>0.80</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.html">官方示例</a></li><li><code>0.85</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.3-Flash.html">官方示例</a></li><li><code>0.87</code> <a href="https://docs.vllm.ai/projects/ascend/en/v0.30.0/tutorials/models/Kimi-K2.6.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

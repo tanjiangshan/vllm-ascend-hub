@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--max-num-seqs · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--max-num-seqs">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--max-num-seqs</code></h1><p>单次迭代最大处理序列数（并发上限）。默认 None（自动）；官方教程实测取值 12–128，按显存与延迟权衡。</p><div class="fact-grid"><div><small>类型</small><code>int</code></div><div><small>默认值</small><code>null</code></div><div><small>分类</small><strong>调度与内存</strong></div></div></header><article class="doc-content"><blockquote>
+<p>单次迭代最大处理的序列数——推理引擎的<strong>并发闸门</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>None</code>（自动，按设备显存分档解析，见下）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>调度与内存</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Maximum number of sequences to be processed in a single iteration.</p>
+</blockquote>
+<p>（vLLM 源码：<code>EngineArgs.max_num_seqs</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py">arg_utils.py</a> / <code>SchedulerConfig.max_num_seqs</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/scheduler.py">scheduler.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>它在调度流水线中的位置</strong>：每个调度步（scheduler step），调度器从 RUNNING 队列中挑选序列组成 batch，<code>max_num_seqs</code> 就是这个 batch 的<strong>条数上限</strong>。它是硬上限——即使 KV cache 还装得下，调度器也不会超过这个数放请求。</p>
+<p><strong>它不只影响调度，还影响运行时的资源预分配</strong>。vLLM 源码对相邻参数 <code>max_num_active_seqs</code> 的说明写得很直白：</p>
+<blockquote>
+<p><code>max_num_seqs</code> sizes the model runner (per-request buffers and CUDA graph capture) and is also the default admission limit.</p>
+</blockquote>
+<p>即：<code>max_num_seqs</code> 决定了 model runner 的<strong>每请求缓冲区大小</strong>和 <strong>CUDA Graph 捕获尺寸</strong>。所以调大它不是"免费的"——图捕获内存和运行时 buffer 都会随之增长；这也解释了为什么捕获尺寸公式里会出现它（见下文细粒度 TP 联动）。</p>
+<p><strong>默认值到底是多少</strong>（CLI 不传时，<code>EngineArgs.max_num_seqs = None</code>，由 <a href="https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py"><code>get_batch_defaults()</code></a> 按设备显存分档解析）：</p>
+<table>
+<thead>
+<tr>
+<th>设备显存</th>
+<th>解析结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≥ 160 GB（B200/B300 等）</td>
+<td><strong>1024</strong></td>
+</tr>
+<tr>
+<td>≥ 70 GB 且非 A100（H100/H200 等）</td>
+<td><strong>1024</strong></td>
+</tr>
+<tr>
+<td>其他（含 A100、小显存卡、设备查询失败）</td>
+<td><strong>256</strong></td>
+</tr>
+</tbody>
+</table>
+<p>解析后还有两步修正（同函数内，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py">arg_utils.py <code>_set_default_max_num_seqs_and_batched_tokens_args</code></a>）：</p>
+<ol>
+<li><code>performance_mode = "throughput"</code> 时，用户未显式设置的两项默认值<strong>翻倍</strong>（吞吐模式专用）；</li>
+<li>最终钳制：<code>max_num_seqs = min(max_num_seqs, max_num_batched_tokens)</code>——每迭代条数不可能超过每迭代 token 数。</li>
+</ol>
+<h2 id="_3">参数联动</h2>
+<p>把推理引擎想象成一个工厂：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>工厂类比</th>
+<th>控制维度</th>
+<th>默认值（vLLM main）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--max-num-seqs</code></td>
+<td>流水线上同时放的工件数</td>
+<td><strong>条数</strong>：每步并发序列上限</td>
+<td>256 / 1024（按显存分档，见上）</td>
+</tr>
+<tr>
+<td><a href="../engine-args/max-num-batched-tokens.html"><code>--max-num-batched-tokens</code></a></td>
+<td>每个节拍加工的材料量</td>
+<td><strong>token 数</strong>：每步计算量上限</td>
+<td>2048–16384（按显存与用途分档）</td>
+</tr>
+<tr>
+<td><a href="../engine-args/gpu-memory-utilization.html"><code>--gpu-memory-utilization</code></a></td>
+<td>厂房面积</td>
+<td><strong>显存</strong>：KV cache 池的大小来源</td>
+<td>0.92 / 1.0（可扩展 KV 时）</td>
+</tr>
+<tr>
+<td><a href="../engine-args/max-model-len.html"><code>--max-model-len</code></a></td>
+<td>单件工件的最大尺寸</td>
+<td><strong>长度</strong>：单序列上下文上限</td>
+<td>从模型 config 自动推断</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心公式</strong>——实际可达并发数：</p>
+<pre><code>实际并发 ≈ min(max_num_seqs, KV cache 池容量 ÷ 平均上下文长度)
+</code></pre>
+<p>KV cache 池容量由 <code>gpu-memory-utilization</code> 决定（显存减去权重与激活后的剩余）。即使把 <code>max_num_seqs</code> 调得很大，KV 池放不下时并发照样上不去——多余的请求会在队列里等待，或触发抢占。</p>
+<p><strong>源码强制的两条启动校验</strong>（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/scheduler.py"><code>SchedulerConfig.verify_max_model_len</code></a>，不满足直接拒绝启动）：</p>
+<ol>
+<li><code>max_num_batched_tokens &lt; max_num_seqs</code> → 报错：<em>"max_num_batched_tokens must be greater than or equal to max_num_seqs"</em>。每步 token 数不可能比条数还少（每条至少 1 个 token）；</li>
+<li>未开启 chunked prefill 时 <code>max_num_batched_tokens &lt; max_model_len</code> → 报错，提示增大前者或减小后者。</li>
+</ol>
+<p><strong>与抢占（preemption）的关系</strong>：当 KV 池被占满、新 token 无处安放时，调度器会暂停（换出）部分 RUNNING 请求——这就是抢占。它是上面公式失衡的运行时表现：并发 × 平均上下文长度持续超过 KV 池容量。vLLM 暴露 <strong><code>vllm:num_preemptions</code></strong> 指标（<a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py">v1/metrics/loggers.py</a>），压测和调优时应观察它——<strong>不为 0 就说明系统过载</strong>，此时应降并发或扩 KV 池，而不是继续加压力。</p>
+<p><strong>细粒度 TP 联动</strong>（Ascend 特有，<a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/Fine_grained_TP.html">Fine_grained_TP 指南</a>）：最大 cudagraph 捕获尺寸必须覆盖</p>
+<pre><code>min(max_num_batched_tokens, max_num_seqs × (1 + num_speculative_tokens))
+</code></pre>
+<p>否则 <code>oproj</code>/<code>mlp</code> 细粒度 TP 会在启动时被<strong>自动禁用并告警</strong>（<code>max_cudagraph_capture_size</code> 也会截断该值）。</p>
+<h2 id="_4">调优思路</h2>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>怎么调</th>
+<th>观察指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>追吞吐</strong></td>
+<td>调高 <code>max_num-seqs</code>（同时保证 <code>max_num_batched_tokens ≥ max_num_seqs</code>），显存给足</td>
+<td><code>vllm:num_preemptions</code> 应为 0；不为 0 即过载</td>
+</tr>
+<tr>
+<td><strong>降延迟</strong></td>
+<td>调低 <code>max_num_seqs</code> 减少排队；<code>max_num_batched_tokens</code> 设为略大于典型 prompt 长度</td>
+<td>TTFT / TPOT</td>
+</tr>
+<tr>
+<td><strong>显存不足 / OOM</strong></td>
+<td>调低本参数或减少 <code>gpu_memory_utilization</code> 压力；或换量化权重、缩小 <code>max_model_len</code></td>
+<td>启动 profiling 日志</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>官方教程取值跨度大：<strong>12 / 16 / 32 / 64 / 128</strong> 均有出现，取决于芯片显存、模型大小和 TTFT/TPOT 目标。</li>
+<li><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.html">Kimi-K3</a>：12</li>
+<li><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.5-397B-A17B.html">Qwen3.5-397B-A17B</a>：64（配 <code>--max-num-batched-tokens 20480</code>）</li>
+<li><a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html">GLM5.2</a> / Qwen3.5-27B 系列：128</li>
+<li>注意 Ascend 官方教程普遍显式设置该值（12–128），普遍<strong>低于</strong> vLLM 按大显存硬件解析的 1024 默认值——NPU 部署不要迷信默认值，按官方教程起点实测调整。</li>
+<li>开启动态 EPLB / 均衡调度时，该值影响均衡粒度。</li>
+</ul>
+<h2 id="_5">用法</h2>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --max-num-seqs 32
+</code></pre>
+<h2 id="_6">相关参数</h2>
+<ul>
+<li><a href="../engine-args/max-num-batched-tokens.html"><code>--max-num-batched-tokens</code></a> — 共同决定每迭代计算量，且必须 ≥ 本参数</li>
+<li><a href="../engine-args/gpu-memory-utilization.html"><code>--gpu-memory-utilization</code></a> — 决定 KV 池大小，间接约束实际并发</li>
+<li><a href="../engine-args/max-model-len.html"><code>--max-model-len</code></a> — 单序列长度上限，与抢占直接相关</li>
+<li><a href="../engine-args/compilation-config.html"><code>--compilation-config</code></a> — 图捕获尺寸公式包含本参数</li>
+</ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>32</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K3.1-Pro.html">官方示例</a></li><li><code>128</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/GLM5.2.html">官方示例</a></li><li><code>16</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html">官方示例</a></li></ul></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

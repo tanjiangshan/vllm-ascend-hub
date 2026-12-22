@@ -221,23 +221,23 @@ footer a:hover { color: var(--ink); }
         <span class="go">进入图鉴</span>
       </a>
 
-      <a class="card" href="https://tanjiangshan.github.io/vllm-ascend-feature-flag-handbook/">
+      <a class="card" href="./feature-flags/">
         <div class="card-head">
           <span class="card-idx">02</span>
-          <h2>特性开关手册</h2>
-          <span class="tag ext">独立站</span>
+          <h2>特性开关图鉴</h2>
+          <span class="tag">站内</span>
         </div>
-        <p>additional-config 全量配置、环境变量、迁移对照与版本历史。社区维护，中英双语，支持全文搜索。</p>
+        <p>74 个特性开关与 111 个引擎参数，按推理链路重新组织。含机制图、配置决策、KVPP / EPLB 交互演示与验收排障。</p>
         <div class="meta">
-          <span>MkDocs Material</span><span>中 / EN</span><span>独立部署</span>
+          <span>9 个专题</span><span>交互演示</span><span>中 / EN</span><span>离线搜索</span>
         </div>
-        <span class="go">打开手册</span>
+        <span class="go">进入图鉴</span>
       </a>
 
     </section>
 
     <div class="note">
-      <strong>关于更新：</strong>本站只做入口聚合。投机推理图鉴从本仓库的 <code>speculative-decoding/</code> 直接发布；特性开关手册由 <a href="https://github.com/tanjiangshan/vllm-ascend-feature-flag-handbook">独立仓库</a> 构建部署，保持中英双语与搜索索引的原始路径不变。
+      <strong>关于更新：</strong>两个子站均在本仓库维护并直接发布。<code>speculative-decoding/</code> 是手写单页图鉴；<code>feature-flags/</code> 由 <code>data/</code> 中的 YAML 与原手册内容生成，保留搜索、双语参考和 JSON 导出。原独立手册仓库已并入本站，旧域名会跳转到新路径。
     </div>
   </main>
 
@@ -245,6 +245,7 @@ footer a:hover { color: var(--ink); }
     <span>静态托管于 GitHub Pages</span>
     <a href="https://github.com/tanjiangshan/vllm-ascend-hub">仓库源码</a>
     <a href="./speculative-decoding/">投机推理图鉴</a>
+    <a href="./feature-flags/">特性开关图鉴</a>
     <span class="foot-end">vllm-ascend-hub</span>
   </footer>
 

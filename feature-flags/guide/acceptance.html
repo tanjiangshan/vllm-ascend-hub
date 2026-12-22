@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>验收与排障 · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="验收与排障">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="">引擎参数</a>
+<a href="../guide/acceptance.html" class="active">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="page-hero"><span class="section-label">Acceptance, not just startup</span><h1>验收与排障</h1><p>启动成功只证明配置通过了校验。是否值得开启，要用相同负载下的时延、吞吐、显存和质量共同回答。</p></header>
+<section class="chapter"><div class="chapter-head"><span>01</span><div><h2>六步验收法</h2><p>任何性能开关都按同一口径比较，避免把拓扑、缓存或并发变化误认为开关收益。</p></div></div><ol class="acceptance-steps"><li><strong>固定基线</strong><p>模型、checkpoint、软件版本、NPU、TP/EP/PP、并发、输入输出长度、采样与缓存全部一致。</p></li><li><strong>先跑普通路径</strong><p>记录关闭特性的 TTFT、TPOT、mean/P99 ITL、E2EL、输出吞吐、显存和质量。</p></li><li><strong>只改一个变量</strong><p>单个开关，或一组有明确源码联动关系的开关。不要同时改 K、TP、图模式和模型。</p></li><li><strong>分开冷启动与稳态</strong><p>图捕获、预热和权重加载不能混入稳态 decode 结论。</p></li><li><strong>看完整指标</strong><p>TPOT 下降但吞吐下降并不矛盾；ITL 下降也可能只是每个输出事件携带的 Token 更少。</p></li><li><strong>保留回退</strong><p>记录最终配置、日志与质量结果；异常时只关闭本次变量，回到已验证基线。</p></li></ol></section>
+<section class="chapter"><div class="section-heading"><h2>指标异常怎么读</h2></div><div class="table-wrap"><table><thead><tr><th>现象</th><th>优先怀疑</th><th>下一步</th></tr></thead><tbody><tr><td>AL 上升，TPOT 也上升</td><td>候选或验证成本增长快于有效推进</td><td>减小 K，检查 draft/verify profiler，保留质量门</td></tr><tr><td>TPOT 下降，输出吞吐下降</td><td>有效 batch 或显存容量下降</td><td>记录实际并发、抢占、draft 权重与图占用</td></tr><tr><td>TPOT 下降，P99 ITL 上升</td><td>输出更成簇，验证或调度存在长尾</td><td>同时看 mean/P99 ITL、输出事件 Token 数与前端聚合</td></tr><tr><td>配置被接受但无效果</td><td>派生覆盖、版本不支持、节点角色不符或静默回退</td><td>查启动日志、版本矩阵和当前版本源码读取点</td></tr><tr><td>升级后报未知键</td><td>键已移除、改名或收编到嵌套配置</td><td>查版本历史与迁移表，不要强行保留旧键</td></tr></tbody></table></div></section>
+<section class="chapter"><div class="section-heading"><h2>验收指标计算器</h2><p>输入同一次流式请求的事件时间与 Token 数，区分输出事件间隔和每 Token 成本。</p></div><div class="metric-calculator"><label>TTFT（ms）<input type="number" id="metric-ttft" value="100"></label><label>后续输出事件（ms / Token 数）<textarea id="metric-events" rows="4">140 / 3
+180 / 1</textarea></label><button id="metric-run">计算</button><div id="metric-output" class="decision-result" aria-live="polite"></div><p class="small muted">首个事件视为 TTFT 时的 1 个 Token；后续每行是“相对请求开始的时间 / 本次事件 Token 数”。TPOT = (E2EL − TTFT) / (N−1)，mean ITL 只除以事件间隔数。</p></div></section>
+<section class="chapter"><div class="section-heading"><h2>排障入口</h2></div><div class="topic-grid"><a class="topic-card" href="../topics/graphs-compilation.html"><div><h3>图模式与回退</h3><p>启动慢、capture 失败、首轮慢或图未命中。</p></div></a><a class="topic-card" href="../topics/pd-parallelism.html"><div><h3>PD 节点角色</h3><p>只在 P 或 D 一端报错，先核对部署形态。</p></div></a><a class="topic-card" href="../topics/runtime-guard.html"><div><h3>保留异常现场</h3><p>先报告，再 dump；不要一开始打开所有调试。</p></div></a><a class="topic-card" href="../../speculative-decoding/index.html"><div><h3>投机收益归因</h3><p>进入图鉴第 8–10 章，按 AL、ITL 与 profiler 排查。</p></div></a></div></section></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

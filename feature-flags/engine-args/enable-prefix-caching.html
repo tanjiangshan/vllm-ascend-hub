@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--enable-prefix-caching · vLLM Ascend 特性开关图鉴</title>
+<meta name="description" content="--enable-prefix-caching">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <div class="top-actions">
+    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="tool" type="button" data-lang-toggle data-lang="en">English</button>
+    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
+    <button class="tool print-tool" type="button" data-print>打印</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="shell">
+<aside class="sidebar" data-sidebar>
+  <nav class="main-nav" aria-label="主导航"><a href="../index.html" class="">学习路径</a>
+<a href="../topics/index.html" class="">专题图鉴</a>
+<a href="../flags/index.html" class="">特性开关</a>
+<a href="../engine-args/index.html" class="active">引擎参数</a>
+<a href="../guide/acceptance.html" class="">验收排障</a>
+<a href="../reference/version-matrix.html" class="">版本与迁移</a></nav>
+  <div class="side-label">按问题学习</div>
+  <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE 通信与计算重叠</a>
+<a href="../topics/scheduling-eplb.html"><span>02</span>负载均衡与调度</a>
+<a href="../topics/kv-memory-format.html"><span>03</span>KV Cache 量化与内存格式</a>
+<a href="../topics/graphs-compilation.html"><span>04</span>图与编译</a>
+<a href="../topics/pd-parallelism.html"><span>05</span>PD 分离与并行</a>
+<a href="../topics/kv-reuse-pooling.html"><span>06</span>KV 复用与池化</a>
+<a href="../topics/speculative-decoding.html"><span>07</span>投机解码</a>
+<a href="../topics/runtime-guard.html"><span>08</span>稳定性与监控</a>
+<a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+</aside>
+<main id="main" class="main"><header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--enable-prefix-caching</code></h1><p>前缀缓存。默认 None（按模型自动判断）；PD 分离教程中 decode 节点显式用 --no-enable-prefix-caching。</p><div class="fact-grid"><div><small>类型</small><code>bool</code></div><div><small>默认值</small><code>null</code></div><div><small>分类</small><strong>KV 缓存与内存</strong></div></div></header><article class="doc-content"><blockquote>
+<p>前缀缓存：复用相同前缀的 KV block，多轮对话/共享 system prompt 场景的 TTFT 利器。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>None</code>（按模型/后端自动判断，见下）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>调度与内存</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">官方定义</h2>
+<blockquote>
+<p>Whether to enable prefix caching.</p>
+</blockquote>
+<p>（vLLM 源码：<code>CacheConfig.enable_prefix_caching</code>，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">cache.py</a>）</p>
+<h2 id="_2">机制详解</h2>
+<p><strong>原理</strong>：请求 1 的 prompt 和请求 2 的 prompt 共享一段前缀（比如相同的 system prompt 或多轮对话历史）时，这段前缀的 KV block 完全相同。开启后，调度器对块内容做哈希，相同内容的块直接复用——请求 2 跳过整段前缀的 prefill 计算，TTFT 直接砍掉这部分。</p>
+<p><strong>默认值的自动解析</strong>（CLI 不传时，<code>EngineArgs</code> 按模型能力自动判断，<a href="https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py">arg_utils.py <code>_set_default_chunked_prefill_and_prefix_caching_args</code></a>）：</p>
+<pre><code>None → model_config.is_prefix_caching_supported（模型/后端支持则自动开启）
+</code></pre>
+<p>也就是说 main 上"不设"通常等于"开"——除非模型或后端明确不支持。</p>
+<h2 id="_3">参数联动</h2>
+<table>
+<thead>
+<tr>
+<th>联动对象</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../engine-args/block-size.html"><code>--block-size</code></a></td>
+<td>命中粒度 = 块边界；<code>prefix_match_unit</code> 须整除块大小（源码硬校验）</td>
+</tr>
+<tr>
+<td><a href="../engine-args/kv-transfer-config.html"><code>--kv-transfer-config</code></a></td>
+<td><strong>PD 分离时显式关闭</strong>（见下）</td>
+</tr>
+<tr>
+<td>Ascend KV 布局开关（<a href="../flags/enable-kv-nz.html"><code>enable_kv_nz</code></a>）</td>
+<td>影响前缀缓存的底层块布局</td>
+</tr>
+</tbody>
+</table>
+<p><strong>与 PD 分离的冲突</strong>（重要）：官方 <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/features/pd_disaggregation_mooncake_single_node.html">PD 分离（Mooncake）教程</a>中，prefill 和 decode 节点都显式传 <strong><code>--no-enable-prefix-caching</code></strong>。原因：PD 架构下 KV 在节点间传输，前缀复用语义已由 KV 传输层接管，再开本地前缀缓存会造成语义重复/冲突。记住口诀：<strong>走 PD 关本地前缀缓存</strong>。</p>
+<h2 id="_4">调优思路</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多轮对话 / 共享 system prompt</td>
+<td><strong>开启</strong>（默认自动开启一般已够），TTFT 收益显著</td>
+</tr>
+<tr>
+<td>PD 分离部署</td>
+<td><strong>关闭</strong>（<code>--no-enable-prefix-caching</code>，官方教程做法）</td>
+</tr>
+<tr>
+<td>单轮短 prompt、无共享前缀</td>
+<td>收益为零，开不开无所谓</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ascend">Ascend 语境与官方用法</h2>
+<ul>
+<li>PD 分离教程（Mooncake 单节点/多节点）：prefill、decode 节点均 <code>--no-enable-prefix-caching</code>。</li>
+<li>常规在线服务：依赖自动解析即可（默认开）。</li>
+</ul>
+<h2 id="_5">用法</h2>
+<pre><code class="language-bash"># 常规服务（显式开）
+vllm serve Qwen/Qwen3-8B --enable-prefix-caching
+
+# PD 分离节点（按官方教程关）
+vllm serve Qwen/Qwen3-8B --no-enable-prefix-caching --kv-transfer-config '{...}'
+</code></pre>
+<h2 id="_6">相关参数</h2>
+<ul>
+<li><a href="../engine-args/block-size.html"><code>--block-size</code></a> — 命中粒度</li>
+<li><a href="../engine-args/kv-transfer-config.html"><code>--kv-transfer-config</code></a> — PD 分离时二者联动</li>
+</ul></article></main>
+</div>
+<dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-results" data-search-results></div>
+</dialog>
+<script src="../js/data.js"></script><script src="../js/atlas.js"></script>
+</body></html>

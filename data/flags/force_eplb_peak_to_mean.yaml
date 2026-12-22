@@ -1,0 +1,33 @@
+key: force_eplb_peak_to_mean
+name:
+  zh: 强制 EPLB 峰值均值比
+  en: Forced EPLB peak-to-mean ratio
+type: float
+default: 1.0
+status: active
+hardware: []
+models:
+- MoE
+requires:
+- enable_force_eplb=true（当取值 >1 时）
+- 专家并行 + MoE 模型
+- 固定线性专家放置（无 EPLB、无 mix_placement）
+conflicts:
+- 动态 EPLB
+- mix_placement
+desc:
+  zh: 配合 enable_force_eplb 的合成路由，指定每个 EP rank 最大路由分配数与均值之比的目标值（默认 1.0）。取值 >1 时必须同时开启 enable_force_eplb，且要求专家并行 + MoE 模型、固定线性专家放置（未开 EPLB、未用 mix_placement）。用于性能上限分析，此时模型输出不可用于精度评估，禁止用于生产。
+  en: "Target ratio of maximum to mean routed assignments per EP rank, used with the synthetic routing of enable_force_eplb (default 1.0). Values greater than 1 require enable_force_eplb=true plus expert parallelism on a MoE model with fixed linear expert placement (EPLB off, mix_placement unused). Intended for performance-ceiling analysis only: model outputs are invalid for accuracy evaluation and must not be used in production."
+source: docs.vllm.ai user_guide/configuration/additional_config (force_eplb_peak_to_mean)
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 该键只服务于性能上限分析（合成路由），不是可用于生产的功能开关；混部与 PD 分离场景下没有实际意义，欢迎补充实测结论。
+    en: The key only serves performance-ceiling analysis (synthetic routing) and is not a production feature switch; it is meaningless under colocated or P/D-disaggregated serving. Field reports welcome.
