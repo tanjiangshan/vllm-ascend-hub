@@ -325,6 +325,42 @@ def build_flags(flags):
         (OUT / "flags" / f"{f['slug']}.html").write_text(page(f["key"], body, section="flags", description=f["desc"]["zh"]), encoding="utf-8")
 
 
+def source_label(url: str) -> str:
+    """Turn a docs URL into a useful, short provenance label."""
+    from urllib.parse import unquote, urlsplit
+    path = unquote(urlsplit(url).path)
+    if "/tutorials/models/" in path:
+        return path.split("/tutorials/models/", 1)[1].removesuffix(".html")
+    if "/tutorials/features/" in path:
+        return path.split("/tutorials/features/", 1)[1].removesuffix(".html").replace("_", " ")
+    if "/user_guide/feature_guide/" in path:
+        return path.split("/user_guide/feature_guide/", 1)[1].removesuffix(".html").replace("_", " ")
+    if "/user_guide/configuration/" in path:
+        return path.split("/user_guide/configuration/", 1)[1].removesuffix(".html").replace("_", " ")
+    if "/getting_started/" in path:
+        return "Quick start"
+    if path.endswith("/faqs.html"):
+        return "FAQ"
+    return "Official docs"
+
+
+def evidence_cell(arg: dict) -> str:
+    """Show the evidence itself, not a generic 'official source' link."""
+    examples = arg.get("examples", [])
+    if examples:
+        example = examples[0]
+        value = str(example["value"])
+        if len(value) > 34:
+            value = value[:31] + "…"
+        label = source_label(example["source"])
+        extra = f'<span class="evidence-more">+{len(examples) - 1}</span>' if len(examples) > 1 else ""
+        return (f'<div class="evidence"><code class="evidence-value">{esc(value)}</code>'
+                f'<a href="{esc(example["source"])}" target="_blank" rel="noopener">{esc(label)}</a>{extra}</div>')
+    url = arg["sources"][0]
+    return (f'<div class="evidence muted-evidence"><span>文档用法 · 源码定义</span>'
+            f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(source_label(url))}</a></div>')
+
+
 def build_engine_args(args):
     groups = {}
     for a in args:
@@ -335,9 +371,9 @@ def build_engine_args(args):
         rows = []
         for a in items:
             label = f'<a href="{a["arg"]}.html"><code>--{esc(a["arg"])}</code></a>' if a.get("detail_page") else f'<code>--{esc(a["arg"])}</code>'
-            rows.append(f'<tr data-search-row><td>{label}</td><td><code>{esc(a["type"])}</code></td><td><code>{esc(default_value(a["default"]))}</code></td><td>{esc(a["desc"]["zh"])}</td><td><a href="{esc(a["sources"][0])}" target="_blank" rel="noopener">官方出处</a></td></tr>')
-        sections.append(f'<section class="arg-category"><h2>{esc(zh)}</h2><div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认</th><th>Ascend 语境</th><th>证据</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
-    body = f'''<header class="page-hero"><span class="section-label">111 evidenced CLI arguments</span><h1>引擎参数</h1><p>只收录官方 vllm-ascend 文档真实出现、且 vLLM 源码中存在的参数。类型与默认值来自源码，示例来自官方文档。</p></header><div class="filter-bar"><input type="search" data-table-filter placeholder="筛选 --参数、说明或类型…"><button data-search-open>全站搜索</button></div>{''.join(sections)}'''
+            rows.append(f'<tr data-search-row><td>{label}</td><td><code>{esc(a["type"])}</code></td><td><code>{esc(default_value(a["default"]))}</code></td><td>{esc(a["desc"]["zh"])}</td><td>{evidence_cell(a)}</td></tr>')
+        sections.append(f'<section class="arg-category"><h2>{esc(zh)}</h2><div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认</th><th>Ascend 语境</th><th>官方示例 / 来源</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+    body = f'''<header class="page-hero"><span class="section-label">111 evidenced CLI arguments</span><h1>引擎参数</h1><p>只收录官方 vllm-ascend 文档真实出现、且 vLLM 源码中存在的参数。类型与默认值来自源码，示例来自官方文档。</p><details class="evidence-explainer"><summary>如何读“官方示例 / 来源”</summary><p>示例值是官方教程在特定模型和部署场景中的用法，不是推荐默认值。点击来源模型可回到对应教程核验；有多个示例时，+N 表示当前参数还收录了其他场景。标记“文档用法 · 源码定义”表示该参数有官方使用证据，但未摘录具体示例值。</p></details></header><div class="filter-bar"><input type="search" data-table-filter placeholder="筛选 --参数、说明或类型…"><button data-search-open>全站搜索</button></div>{''.join(sections)}'''
     (OUT / "engine-args" / "index.html").write_text(page("引擎参数", body, section="engine"), encoding="utf-8")
     for a in args:
         if not a.get("detail_page"):
@@ -346,7 +382,7 @@ def build_engine_args(args):
         if not source.exists():
             continue
         content = convert_markdown(source.read_text(encoding="utf-8"), doc_type="engine")
-        examples = "".join(f'<li><code>{esc(e["value"])}</code> <a href="{esc(e["source"])}">官方示例</a></li>' for e in a.get("examples", []))
+        examples = "".join(f'<li><code>{esc(e["value"])}</code> <a href="{esc(e["source"])}" target="_blank" rel="noopener">{esc(source_label(e["source"]))}</a></li>' for e in a.get("examples", []))
         example_html = f'<section class="example-values"><h2>官方文档中的取值</h2><ul>{examples}</ul></section>' if examples else ""
         body = f'''<header class="flag-hero"><div class="breadcrumbs"><a href="index.html">引擎参数</a></div><h1><code>--{esc(a['arg'])}</code></h1><p>{esc(a['desc']['zh'])}</p><div class="fact-grid"><div><small>类型</small><code>{esc(a['type'])}</code></div><div><small>默认值</small><code>{esc(default_value(a['default']))}</code></div><div><small>分类</small><strong>{esc(CATEGORY_LABELS.get(a['category'], (a['category'],))[0])}</strong></div></div></header><article class="doc-content">{content}</article>{example_html}'''
         (OUT / "engine-args" / f"{a['arg']}.html").write_text(page(f"--{a['arg']}", body, section="engine"), encoding="utf-8")
