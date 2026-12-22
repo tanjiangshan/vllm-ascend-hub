@@ -19,6 +19,46 @@ title: Ascend 配置入口总览
 
 六类入口并非互斥：同一个参数可能同时是 #1 和 #3（补丁扩了它的值域），`runtime_config` 的启动键走 #2、内容走 #6。下文在每个交叉处标明。
 
+## 先分清：引擎参数与特性开关
+
+> **引擎参数决定 vLLM 引擎“怎么运行”；特性开关决定 vLLM-Ascend“额外启用哪些昇腾专属能力”。**
+
+**引擎参数**是 `vllm serve` 直接接收的命令行参数，由 **vLLM 主仓**定义，很多是 CUDA、ROCm、Ascend 的通用参数，控制并行、显存与 KV cache、调度批处理、模型加载量化、图执行和分布式服务。在 Ascend 上，支持范围、默认值或推荐取值可能不同。
+
+```bash
+vllm serve Qwen/Qwen3-8B \
+  --tensor-parallel-size 8 \
+  --max-model-len 131072 \
+  --gpu-memory-utilization 0.9
+```
+
+**特性开关**通过 `--additional-config` 传入，由 **vllm-ascend 插件**读取和校验，控制 MC2/MegaMoe 融合算子、KVPP、KV NZ、稀疏 KV 卸载、Ascend 图编译与预热、EPLB、调度扩展、Runtime Guard 和 RL 模式等昇腾专属能力。
+
+```bash
+vllm serve Qwen/Qwen3-8B \
+  --additional-config='{
+    "enable_fused_mc2": 1,
+    "enable_kvpp": true,
+    "ascend_compilation_config": {
+      "enable_npugraph_ex": true
+    }
+  }'
+```
+
+| 想做什么 | 通常用哪个 |
+|---|---|
+| 设置 TP=8 | 引擎参数 `--tensor-parallel-size 8` |
+| 限制上下文长度 | 引擎参数 `--max-model-len` |
+| 设置显存利用率 | 引擎参数 `--gpu-memory-utilization` |
+| 开启 KVPP | 特性开关 `enable_kvpp` |
+| 开启 MC2 融合 | 特性开关 `enable_fused_mc2` |
+| 配置 Ascend 图编译 | 特性开关 `ascend_compilation_config` |
+| 配置通用 `cudagraph_mode` | 引擎参数 `--compilation-config` |
+
+最容易混淆的是图配置：`--compilation-config='{"cudagraph_mode":"PIECEWISE"}'` 是 **vLLM 通用图配置**；`--additional-config='{"ascend_compilation_config":{"enable_npugraph_ex":true}}'` 是 **Ascend 平台图配置**。两层共同影响最终执行方式，不能只改一层就断定图模式已经生效。
+
+一句话记忆：**引擎参数是 vLLM 的“通用驾驶台”，特性开关是 Ascend 的“平台扩展面板”。**
+
 ## 1. vLLM 顶层 CLI 参数（跨平台引擎参数）
 
 `vllm serve --max-num-seqs 256 --kv-cache-dtype fp8 ...`——vLLM 主仓定义的命令行参数，CUDA/ROCm/NPU 通用，由 vLLM 引擎本体校验和消费。

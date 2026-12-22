@@ -102,6 +102,66 @@
 </tbody>
 </table>
 <p>The six entries are not disjoint: one arg can be both #1 and #3 (a patch widened its value domain), and <code>runtime_config</code>'s startup keys go through #2 while its content lives in the #6 file. Crossings are flagged below.</p>
+<h2 id="engine-args-vs-feature-flags">Engine args vs. feature flags</h2>
+<blockquote>
+<p><strong>Engine args determine how the vLLM engine runs; feature flags determine which Ascend-specific capabilities are enabled.</strong></p>
+</blockquote>
+<p><strong>Engine args</strong> are command-line arguments passed directly to <code>vllm serve</code>. They are defined in the <strong>upstream vLLM repository</strong>, and many are shared across CUDA, ROCm and Ascend. They control parallelism, memory and KV cache, scheduling and batching, model loading and quantization, graph execution, and distributed serving. Their supported values, defaults or recommended settings may differ on Ascend.</p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --tensor-parallel-size 8 \
+  --max-model-len 131072 \
+  --gpu-memory-utilization 0.9
+</code></pre>
+<p><strong>Feature flags</strong> are passed through <code>--additional-config</code>. They are read and validated by the <strong>vllm-ascend plugin</strong>, and control Ascend-specific capabilities such as MC2/MegaMoe fused operators, KVPP, KV NZ, sparse KV offload, Ascend graph compilation and warmup, EPLB, scheduling extensions, Runtime Guard and RL mode.</p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --additional-config='{
+    &quot;enable_fused_mc2&quot;: 1,
+    &quot;enable_kvpp&quot;: true,
+    &quot;ascend_compilation_config&quot;: {
+      &quot;enable_npugraph_ex&quot;: true
+    }
+  }'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Usually use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set TP=8</td>
+<td>Engine arg <code>--tensor-parallel-size 8</code></td>
+</tr>
+<tr>
+<td>Limit context length</td>
+<td>Engine arg <code>--max-model-len</code></td>
+</tr>
+<tr>
+<td>Set memory utilization</td>
+<td>Engine arg <code>--gpu-memory-utilization</code></td>
+</tr>
+<tr>
+<td>Enable KVPP</td>
+<td>Feature flag <code>enable_kvpp</code></td>
+</tr>
+<tr>
+<td>Enable MC2 fusion</td>
+<td>Feature flag <code>enable_fused_mc2</code></td>
+</tr>
+<tr>
+<td>Configure Ascend graph compilation</td>
+<td>Feature flag <code>ascend_compilation_config</code></td>
+</tr>
+<tr>
+<td>Configure generic <code>cudagraph_mode</code></td>
+<td>Engine arg <code>--compilation-config</code></td>
+</tr>
+</tbody>
+</table>
+<p>The graph settings are the easiest to confuse: <code>--compilation-config='{"cudagraph_mode":"PIECEWISE"}'</code> is the <strong>generic vLLM graph configuration</strong>, while <code>--additional-config='{"ascend_compilation_config":{"enable_npugraph_ex":true}}'</code> is the <strong>Ascend platform graph configuration</strong>. Both affect the final execution mode; changing only one layer does not prove that graph mode is active.</p>
+<p>In short: <strong>engine args are vLLM's general control panel; feature flags are Ascend's platform extension panel.</strong></p>
 <h2 id="1-top-level-vllm-cli-args-cross-platform-engine-args">1. Top-level vLLM CLI args (cross-platform engine args)</h2>
 <p><code>vllm serve --max-num-seqs 256 --kv-cache-dtype fp8 ...</code> — args defined by upstream vLLM, shared across CUDA/ROCm/NPU, validated and consumed by the vLLM engine itself.</p>
 <ul>
@@ -112,7 +172,7 @@
 <h2 id="2-additional-config-json-ascendconfig-feature-flags">2. <code>--additional-config</code> JSON (AscendConfig feature flags)</h2>
 <p><code>vllm serve --additional-config '{"enable_kvpp": true, "eplb_config": {...}}'</code> — the Ascend plugin's own config keys, defined in <code>AscendConfig</code> (<code>vllm_ascend/ascend_config.py</code>), <strong>Ascend-only</strong>, pydantic-validated (<code>extra="forbid"</code> — a typo'd key fails startup).</p>
 <ul>
-<li>The handbook covers 64, organized by status (active/deprecated/removed/planned) and version support (v0.23.0/v0.30.0/v0.32.0rc1/v0.34.0rc1/main).</li>
+<li>The handbook covers 74, organized by status (active/deprecated/removed/planned) and version support (v0.23.0/v0.30.0/v0.32.0rc1/v0.34.0rc1/main).</li>
 <li>The three Runtime Guard startup keys (<code>runtime_config</code> / <code>runtime_config_path</code> / <code>runtime_config_hot_reload</code>) also go here, but their <strong>content</strong> lives in the #6 file.</li>
 </ul>
 <h2 id="3-ascend-patches-to-cli-value-domains">3. Ascend patches to CLI value domains</h2>

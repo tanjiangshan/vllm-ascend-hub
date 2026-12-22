@@ -19,6 +19,46 @@ title: Ascend Configuration Entry Points
 
 The six entries are not disjoint: one arg can be both #1 and #3 (a patch widened its value domain), and `runtime_config`'s startup keys go through #2 while its content lives in the #6 file. Crossings are flagged below.
 
+## Engine args vs. feature flags
+
+> **Engine args determine how the vLLM engine runs; feature flags determine which Ascend-specific capabilities are enabled.**
+
+**Engine args** are command-line arguments passed directly to `vllm serve`. They are defined in the **upstream vLLM repository**, and many are shared across CUDA, ROCm and Ascend. They control parallelism, memory and KV cache, scheduling and batching, model loading and quantization, graph execution, and distributed serving. Their supported values, defaults or recommended settings may differ on Ascend.
+
+```bash
+vllm serve Qwen/Qwen3-8B \
+  --tensor-parallel-size 8 \
+  --max-model-len 131072 \
+  --gpu-memory-utilization 0.9
+```
+
+**Feature flags** are passed through `--additional-config`. They are read and validated by the **vllm-ascend plugin**, and control Ascend-specific capabilities such as MC2/MegaMoe fused operators, KVPP, KV NZ, sparse KV offload, Ascend graph compilation and warmup, EPLB, scheduling extensions, Runtime Guard and RL mode.
+
+```bash
+vllm serve Qwen/Qwen3-8B \
+  --additional-config='{
+    "enable_fused_mc2": 1,
+    "enable_kvpp": true,
+    "ascend_compilation_config": {
+      "enable_npugraph_ex": true
+    }
+  }'
+```
+
+| Goal | Usually use |
+|---|---|
+| Set TP=8 | Engine arg `--tensor-parallel-size 8` |
+| Limit context length | Engine arg `--max-model-len` |
+| Set memory utilization | Engine arg `--gpu-memory-utilization` |
+| Enable KVPP | Feature flag `enable_kvpp` |
+| Enable MC2 fusion | Feature flag `enable_fused_mc2` |
+| Configure Ascend graph compilation | Feature flag `ascend_compilation_config` |
+| Configure generic `cudagraph_mode` | Engine arg `--compilation-config` |
+
+The graph settings are the easiest to confuse: `--compilation-config='{"cudagraph_mode":"PIECEWISE"}'` is the **generic vLLM graph configuration**, while `--additional-config='{"ascend_compilation_config":{"enable_npugraph_ex":true}}'` is the **Ascend platform graph configuration**. Both affect the final execution mode; changing only one layer does not prove that graph mode is active.
+
+In short: **engine args are vLLM's general control panel; feature flags are Ascend's platform extension panel.**
+
 ## 1. Top-level vLLM CLI args (cross-platform engine args)
 
 `vllm serve --max-num-seqs 256 --kv-cache-dtype fp8 ...` — args defined by upstream vLLM, shared across CUDA/ROCm/NPU, validated and consumed by the vLLM engine itself.
@@ -31,7 +71,7 @@ The six entries are not disjoint: one arg can be both #1 and #3 (a patch widened
 
 `vllm serve --additional-config '{"enable_kvpp": true, "eplb_config": {...}}'` — the Ascend plugin's own config keys, defined in `AscendConfig` (`vllm_ascend/ascend_config.py`), **Ascend-only**, pydantic-validated (`extra="forbid"` — a typo'd key fails startup).
 
-- The handbook covers 64, organized by status (active/deprecated/removed/planned) and version support (v0.23.0/v0.30.0/v0.32.0rc1/v0.34.0rc1/main).
+- The handbook covers 74, organized by status (active/deprecated/removed/planned) and version support (v0.23.0/v0.30.0/v0.32.0rc1/v0.34.0rc1/main).
 - The three Runtime Guard startup keys (`runtime_config` / `runtime_config_path` / `runtime_config_hot_reload`) also go here, but their **content** lives in the #6 file.
 
 ## 3. Ascend patches to CLI value domains
