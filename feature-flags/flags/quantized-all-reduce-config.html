@@ -5,6 +5,7 @@
 <title>quantized_all_reduce_config · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="对大 BF16 集合通信启用有损量化 AllReduce。子键：enable（默认 false）、quant_dtype（int8 / mxfp8；A2 默认 int8，950DT 默认 mxfp8，mxfp8 仅 A5 可用）、min_numel（默认 16777216，量化门槛，按每 rank 原始 BF16 张量元素数计，量化通信要求 numel ≥ min_numel）。A3 不支持。量化通信有损，可能降低模型精度，不是无损加速。">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
 </head>

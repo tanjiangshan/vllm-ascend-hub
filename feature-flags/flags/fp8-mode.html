@@ -5,6 +5,7 @@
 <title>fp8_mode · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="决定块状 FP8 权重（quant_method: &quot;fp8&quot;）如何执行。mxfp8（默认）把权重重化成 MXFP8，每 32 元素一个 E8M0 缩放；native 保留 checkpoint 的 float8 权重与其 128×128 块缩放，直接走块状 FP8 matmul。native 要求 128×128 块、关闭动态 EPLB，且为 950（A5）硬件，否则启动报错。当前 mxfp8 更快故为默认；官方称两者与 MXFP8 实现都会在 native 路径优化后弃用。">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
 </head>

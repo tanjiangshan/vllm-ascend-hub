@@ -181,6 +181,7 @@ def page(title: str, body: str, *, depth=1, lang="zh", description="", section="
 <title>{esc(title)} · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="{esc(description or title)}">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{p}assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="{p}css/atlas.css">
 {extra_head}
 </head>

@@ -5,6 +5,7 @@
 <title>expert_offload_config · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="把部分 MoE 专家权重放在 CPU 内存，按需把被选中的专家加载上卡，显存不足时可服务更大的 MoE。子键：enabled（默认 false）、num_device_experts（启用时必填，常驻专家槽数，需满足 top_k ≤ num_device_experts &lt; num_experts）、protected_positions 与 suffix_experts（两者同时设置才开启 DSpark 专家池路由；该池是有损优化，可能改变生成文本与精度）。">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
 </head>
