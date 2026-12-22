@@ -1903,13 +1903,13 @@ args:
   - value: '128'
     source: https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html
     note: from tutorials/models/Qwen3.8-Flash-Next.md
-  - value: '128'
-    source: https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen4-35B-A3B.html
-    note: from tutorials/models/Qwen4-35B-A3B.md
+  - value: '16'
+    source: https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-27B.html
+    note: from tutorials/models/Qwen3.8-27B.md
   sources:
   - https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.5-397B-A17B.html
   - https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html
-  - https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen4-35B-A3B.html
+  - https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-27B.html
 - arg: renderer-num-workers
   category: multimodal
   type: int
