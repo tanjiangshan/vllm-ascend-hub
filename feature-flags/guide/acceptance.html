@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>验收与排障 · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="验收与排障">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -50,7 +51,7 @@
 <section class="chapter"><div class="section-heading"><h2>排障入口</h2></div><div class="topic-grid"><a class="topic-card" href="../topics/graphs-compilation.html"><div><h3>图模式与回退</h3><p>启动慢、capture 失败、首轮慢或图未命中。</p></div></a><a class="topic-card" href="../topics/pd-parallelism.html"><div><h3>PD 节点角色</h3><p>只在 P 或 D 一端报错，先核对部署形态。</p></div></a><a class="topic-card" href="../topics/runtime-guard.html"><div><h3>保留异常现场</h3><p>先报告，再 dump；不要一开始打开所有调试。</p></div></a><a class="topic-card" href="../../speculative-decoding/index.html"><div><h3>投机收益归因</h3><p>进入图鉴第 8–10 章，按 AL、ITL 与 profiler 排查。</p></div></a></div></section></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

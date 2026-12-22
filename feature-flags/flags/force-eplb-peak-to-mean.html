@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>force_eplb_peak_to_mean · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="配合 enable_force_eplb 的合成路由，指定每个 EP rank 最大路由分配数与均值之比的目标值（默认 1.0）。取值 &gt;1 时必须同时开启 enable_force_eplb，且要求专家并行 + MoE 模型、固定线性专家放置（未开 EPLB、未用 mix_placement）。用于性能上限分析，此时模型输出不可用于精度评估，禁止用于生产。">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -96,7 +97,7 @@
 </ul></article><footer class="source-note"><strong>数据出处</strong><p>docs.vllm.ai user_guide/configuration/additional_config (force_eplb_peak_to_mean)</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

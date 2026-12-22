@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shared_engram · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="把 Engram 主机表在 P/D 多个引擎实例间共享，避免每个实例各存一份。子键：store_url（tcp://host:port，端口 1–65535）、world_size（池内模型 worker 总数，不是引擎数）、contribute（是否贡献并加载等分表分片，至少一个 worker 必须贡献）、timeout_seconds（默认 1800）。经 RDMA / ConfigStore 汇聚；backend 取 a2/a3/a5。">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -132,7 +133,7 @@
 </ul></article><footer class="source-note"><strong>数据出处</strong><p>vllm_ascend/ascend_config.py + docs.vllm.ai user_guide/feature_guide/shared_engram</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

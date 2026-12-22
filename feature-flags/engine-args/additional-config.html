@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>--additional-config · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="--additional-config">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -135,7 +136,7 @@ vllm serve Qwen/Qwen3-8B \
 </ul></article><section class="example-values"><h2>官方文档中的取值</h2><ul><li><code>{&quot;ascend_compilation_config&quot;:{&quot;enable_npugraph_ex&quot;:false}}</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen-VL-Dense.html" target="_blank" rel="noopener">Qwen-VL-Dense</a></li><li><code>{&quot;ascend_compilation_config&quot;:{&quot;enable_npugraph_ex&quot;:false}}</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/getting_started/quick_start/online/qwen3-0.6b-310p.inc.html" target="_blank" rel="noopener">Quick start</a></li><li><code>{&quot;ascend_compilation_config&quot;:{&quot;enable_npugraph_ex&quot;:true,&quot;enable_static_kernel&quot;:false},&quot;enable_cpu_binding&quot;:true,&quot;enable_fused_mc2&quot;:0,&quot;enable_shared_expert_dp&quot;:true,&quot;multistream_overlap_shared_expert&quot;:true}</code> <a href="https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html" target="_blank" rel="noopener">DeepSeek-V4-Pro</a></li></ul></section></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

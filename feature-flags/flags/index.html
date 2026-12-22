@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>特性开关总览 · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="特性开关总览">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -42,7 +43,7 @@
 <a href="../topics/training-rl.html"><span>09</span>训练与 RL</a></nav>
   <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
 </aside>
-<main id="main" class="main"><header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list><a class="flag-row" href="ascend-compilation-config.html" data-status="active">
+<main id="main" class="main"><header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter aria-label="筛选特性开关" placeholder="在当前列表筛选…"><select data-status-filter aria-label="按状态筛选"><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button><output class="filter-count" data-filter-count aria-live="polite"></output></div><div class="flag-list" data-filter-list><a class="flag-row" href="ascend-compilation-config.html" data-status="active">
 <span class="flag-key"><code>ascend_compilation_config</code><small>Ascend 编译配置</small></span>
 <span class="flag-default"><small>默认</small><code>{}</code></span>
 <span><span class="status active">active</span></span>
@@ -341,7 +342,7 @@
 <span class="flag-desc">Xlite 图模式配置。</span></a></div><p class="empty-state" data-empty hidden>当前筛选没有结果。清空筛选或改用全站搜索。</p></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

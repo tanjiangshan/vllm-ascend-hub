@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fp8_mode · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="决定块状 FP8 权重（quant_method: &quot;fp8&quot;）如何执行。mxfp8（默认）把权重重化成 MXFP8，每 32 元素一个 E8M0 缩放；native 保留 checkpoint 的 float8 权重与其 128×128 块缩放，直接走块状 FP8 matmul。native 要求 128×128 块、关闭动态 EPLB，且为 950（A5）硬件，否则启动报错。当前 mxfp8 更快故为默认；官方称两者与 MXFP8 实现都会在 native 路径优化后弃用。">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -105,7 +106,7 @@
 </ul></article><footer class="source-note"><strong>数据出处</strong><p>docs.vllm.ai user_guide/configuration/additional_config (fp8_mode) + user_guide/feature_guide/quantization</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>

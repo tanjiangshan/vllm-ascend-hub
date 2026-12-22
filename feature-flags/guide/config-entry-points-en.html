@@ -5,20 +5,21 @@
 <title>Ascend Configuration Entry Points · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="Ascend Configuration Entry Points">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
 </head>
 <body>
-<a class="skip-link" href="#main">跳到正文</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
-  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">Menu</button>
   <div class="top-actions">
-    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="search-open" type="button" data-search-open aria-label="Search"><span>Search</span><kbd>/</kbd></button>
     <button class="tool" type="button" data-lang-toggle data-lang="zh">中文</button>
-    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
-    <button class="tool print-tool" type="button" data-print>打印</button>
+    <button class="tool" type="button" data-theme-toggle>Light theme</button>
+    <button class="tool print-tool" type="button" data-print>Print</button>
   </div>
   <div class="progress" aria-hidden="true"><span></span></div>
 </header>
@@ -30,7 +31,7 @@
 <a href="../engine-args/index.html" class="">Engine args</a>
 <a href="../guide/acceptance.html" class="">Acceptance</a>
 <a href="../reference/version-matrix.html" class="">Versions</a></nav>
-  <div class="side-label">按问题学习</div>
+  <div class="side-label">Learn by problem</div>
   <nav class="topic-nav"><a href="../topics/moe-communication.html"><span>01</span>MoE communication &amp; overlap</a>
 <a href="../topics/scheduling-eplb.html"><span>02</span>Load balancing &amp; scheduling</a>
 <a href="../topics/kv-memory-format.html"><span>03</span>KV cache quantization &amp; memory formats</a>
@@ -40,7 +41,7 @@
 <a href="../topics/speculative-decoding.html"><span>07</span>Speculative decoding</a>
 <a href="../topics/runtime-guard.html"><span>08</span>Runtime guard &amp; observability</a>
 <a href="../topics/training-rl.html"><span>09</span>Training &amp; RL</a></nav>
-  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+  <div class="sidebar-foot"><a href="../../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>Static · Offline · No CDN</div>
 </aside>
 <main id="main" class="main"><header class="page-hero"><span class="section-label">English reference</span><h1>Ascend Configuration Entry Points</h1><p>This is the preserved English reference. The interactive learning path is currently Chinese-first; structured defaults and versions are shared with the Chinese pages.</p></header><article class="doc-content"><blockquote>
 <p>vLLM-Ascend configuration lives in <strong>more places than <code>--additional-config</code></strong>. This page is the map of all 6 entry points: what each is, who reads it, typical keys, and the traps — with links to the deep-dives.</p>
@@ -263,8 +264,8 @@
 </table></article></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
-  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-head"><input type="search" data-search-input placeholder="Search flags, --args, topics or versions…" aria-label="Search" autocomplete="off"><button type="button" data-search-close aria-label="Close search">×</button></div>
+  <div class="search-hint">Search flags, --args and versions; ↑↓ to select, Enter to open.</div>
   <div class="search-results" data-search-results></div>
 </dialog>
 <script src="../js/data.js"></script><script src="../js/atlas.js"></script>

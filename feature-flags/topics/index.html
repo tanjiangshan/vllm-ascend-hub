@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh" data-theme="dark">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>专题图鉴 · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="专题图鉴">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="../css/atlas.css">
 
@@ -45,7 +46,7 @@
 <main id="main" class="main"><header class="page-hero"><span class="section-label">Learning paths</span><h1>按问题进入专题</h1><p>机制图解释“为什么”，配置决策解释“怎么选”，验收清单解释“是否值得开”。</p></header><div class="topic-grid"><a class="topic-card" href="moe-communication.html"><span class="topic-no">01</span><div><h3>MoE 通信与计算重叠</h3><p>EP 越大，dispatch / combine 越容易盖过专家计算。先分清融合、重叠和通信量化，再决定开哪个。</p></div></a><a class="topic-card" href="scheduling-eplb.html"><span class="topic-no">02</span><div><h3>负载均衡与调度</h3><p>热点专家排队、冷点专家闲置，和 PD 节点角色，是两类不同问题。先判断瓶颈在专家权重还是请求调度。</p></div></a><a class="topic-card" href="kv-memory-format.html"><span class="topic-no">03</span><div><h3>KV Cache 量化与内存格式</h3><p>布局、量化和卸载都省显存，但精度与算子约束不同。先确定你要省的是权重、KV，还是激活。</p></div></a><a class="topic-card" href="graphs-compilation.html"><span class="topic-no">04</span><div><h3>图与编译</h3><p>图重放减少 launch 与 CPU 调度开销，但 capture 形状、模型和前后端都有约束。vLLM 与 Ascend 两层配置必须一起读。</p></div></a><a class="topic-card" href="pd-parallelism.html"><span class="topic-no">05</span><div><h3>PD 分离与并行</h3><p>P 与 D 的资源瓶颈不同，同一个键不能机械地双端照抄。先标节点角色，再选并行与权重分片。</p></div></a><a class="topic-card" href="kv-reuse-pooling.html"><span class="topic-no">06</span><div><h3>KV 复用与池化</h3><p>KVPP 在 TP/PCP 域内分摊冗余 KV；KV 池化跨实例复用 KV。前者是 additional-config，后者入口在 kv-transfer-config。</p></div></a><a class="topic-card" href="speculative-decoding.html"><span class="topic-no">07</span><div><h3>投机解码</h3><p>手册负责配置边界；算法结构、接受长度与收益归因请配合投机推理图鉴阅读。旧动态投机键已在 v0.34.0rc1 退出。</p></div></a><a class="topic-card" href="runtime-guard.html"><span class="topic-no">08</span><div><h3>稳定性与监控</h3><p>Runtime Guard 负责发现异常和保留现场，不负责让模型更快。按“先报告、再转储、最后热更新”的顺序开启。</p></div></a><a class="topic-card" href="training-rl.html"><span class="topic-no">09</span><div><h3>训练与 RL</h3><p>RL rollout 需要权重同步、配置重置和采样证据，不是把 serving 最优配置原样搬进训练循环。</p></div></a></div></main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
+  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" aria-label="搜索" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
   <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
   <div class="search-results" data-search-results></div>
 </dialog>
