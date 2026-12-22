@@ -3,6 +3,18 @@
   "use strict";
   var DATA = window.ATLAS_DATA || { documents: [] };
   var root = document.documentElement;
+  var isEnglish = root.lang === "en";
+  var TEXT = isEnglish ? {
+    empty: "No results for “{q}”. Try removing --, using a config key, or searching by topic.",
+    more: "Showing first 30 results. Refine your search to narrow them down.",
+    themeDark: "Light theme", themeLight: "Dark theme",
+    nav: "Menu", closeNav: "Close menu"
+  } : {
+    empty: "没有找到“{q}”。试试去掉前导 --、改用配置键，或按问题搜索。",
+    more: "仅显示前 30 条结果，请继续输入以缩小范围。",
+    themeDark: "切换浅色", themeLight: "切换暗色",
+    nav: "导航", closeNav: "关闭导航"
+  };
   var searchDialog = document.querySelector("[data-search-dialog]");
   var searchInput = document.querySelector("[data-search-input]");
   var searchResults = document.querySelector("[data-search-results]");
@@ -44,20 +56,20 @@
   function setupTheme() {
     var button = document.querySelector("[data-theme-toggle]");
     var stored = null;
-    try { stored = localStorage.getItem("atlas-theme"); } catch (e) {}
-    var initial = stored || "dark";
+    try { stored = localStorage.getItem("hub-theme") || localStorage.getItem("atlas-theme"); } catch (e) {}
+    var initial = stored || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     function apply(theme) {
       root.setAttribute("data-theme", theme);
       if (button) {
-        button.textContent = theme === "dark" ? "切换浅色" : "切换暗色";
-        button.setAttribute("aria-label", theme === "dark" ? "切换到浅色主题" : "切换到暗色主题");
+        button.textContent = theme === "dark" ? TEXT.themeDark : TEXT.themeLight;
+        button.setAttribute("aria-label", theme === "dark" ? TEXT.themeDark : TEXT.themeLight);
       }
     }
     apply(initial);
     if (button) button.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       apply(next);
-      try { localStorage.setItem("atlas-theme", next); } catch (e) {}
+      try { localStorage.setItem("hub-theme", next); localStorage.setItem("atlas-theme", next); } catch (e) {}
     });
   }
 
@@ -111,7 +123,7 @@
       else sidebar.removeAttribute("inert");
       if (toggle) {
         toggle.setAttribute("aria-expanded", String(mobile && open));
-        toggle.textContent = mobile && open ? "关闭导航" : "导航";
+        toggle.textContent = mobile && open ? TEXT.closeNav : TEXT.nav;
       }
       document.body.style.overflow = mobile && open ? "hidden" : "";
     }
@@ -190,10 +202,12 @@
       return { doc: doc, score: query ? scoreDocument(doc, query) : (doc.type === "topic" ? 5 : 1) };
     }).filter(function (item) { return item.score > 0; }).sort(function (a, b) {
       return b.score - a.score || a.doc.title.localeCompare(b.doc.title);
-    }).slice(0, 30);
+    });
+    var totalMatches = matches.length;
+    matches = matches.slice(0, 30);
     selectedResult = Math.min(selectedResult, Math.max(0, matches.length - 1));
     if (!matches.length) {
-      searchResults.innerHTML = '<div class="search-empty">没有找到“' + esc(value) + '”。试试去掉前导 --、改用配置键，或按问题搜索。</div>';
+      searchResults.innerHTML = '<div class="search-empty">' + esc(TEXT.empty.replace("{q}", value)) + "</div>";
       return;
     }
     searchResults.innerHTML = matches.map(function (item, index) {
@@ -203,6 +217,12 @@
     searchResults.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", closeSearch);
     });
+    if (totalMatches > matches.length) {
+      var more = document.createElement("div");
+      more.className = "search-hint";
+      more.textContent = TEXT.more;
+      searchResults.appendChild(more);
+    }
   }
   function setupSearch() {
     document.querySelectorAll("[data-search-open]").forEach(function (button) { button.addEventListener("click", openSearch); });
@@ -248,15 +268,40 @@
       });
       var empty = document.querySelector("[data-empty]");
       if (empty) empty.hidden = visible > 0;
+      var count = document.querySelector("[data-filter-count]");
+      if (count) count.textContent = visible + " / " + document.querySelectorAll(".flag-row").length + " 个开关";
     }
     if (listInput) listInput.addEventListener("input", filterList);
     if (status) status.addEventListener("change", filterList);
+    if (listInput || status) filterList();
     document.querySelectorAll("[data-table-filter]").forEach(function (input) {
       input.addEventListener("input", function () {
-        var query = normalize(input.value);
+        var query = normalizeText(input.value);
+        var visible = 0;
+        var total = 0;
         document.querySelectorAll("[data-search-row]").forEach(function (row) {
-          row.hidden = query && normalize(row.textContent).indexOf(query) < 0;
+          var show = !query || normalizeText(row.textContent).indexOf(query) >= 0;
+          row.hidden = !show;
+          total += 1;
+          if (show) visible += 1;
         });
+        var count = input.parentElement.querySelector("[data-table-count]");
+        if (count) count.textContent = visible + " / " + total + " 条";
+        var tableSections = document.querySelectorAll(".arg-category");
+        tableSections.forEach(function (section) {
+          var rows = section.querySelectorAll("[data-search-row]");
+          var any = Array.from(rows).some(function (row) { return !row.hidden; });
+          section.hidden = !any;
+        });
+        var main = input.closest("main");
+        var empty = main && main.querySelector(".table-empty");
+        if (!empty && main) {
+          empty = document.createElement("p");
+          empty.className = "empty-state table-empty";
+          empty.textContent = "当前筛选没有结果。清空筛选或改用全站搜索。";
+          main.appendChild(empty);
+        }
+        if (empty) empty.hidden = visible > 0;
       });
     });
   }
@@ -297,7 +342,7 @@
       var item = goalMap[goal.value];
       var roleText = { normal: "普通部署", P: "Prefill 节点", D: "Decode 节点", mixed: "PD 混部", rl: "RL rollout" }[deploy.value];
       var extra = deploy.value === "rl" ? " RL 场景还要先读 rl_config 的强制覆盖项。" : (deploy.value === "D" ? " D 节点请特别检查仅 P/仅 D 的部署约束。" : "");
-      output.innerHTML = "<h3>" + esc(item.title) + "</h3><p>当前路径：" + esc(version.value) + " · " + esc(roleText) + "。" + esc(item.text + extra) + '</p><p><a href="' + resolveDocUrl("topics/" + item.topic + ".html") + '">进入对应专题</a> · <a href="' + resolveDocUrl("guide/acceptance.html") + '">带上验收清单</a></p>';
+      output.innerHTML = "<h3>" + esc(item.title) + "</h3><p>当前路径：" + esc(version.value) + " · " + esc(roleText) + "。" + esc(item.text + extra) + '</p><p><a href="' + resolveDocUrl("topics/" + item.topic + ".html") + '">进入对应专题</a> · <a href="' + resolveDocUrl("guide/acceptance.html") + '">带上验收清单</a> · <a href="' + resolveDocUrl("reference/version-matrix.html") + '">核对 ' + esc(version.value) + ' 支持情况</a></p>';
     }
     [deploy, goal, version].forEach(function (el) { el.addEventListener("change", render); });
     render();
@@ -382,15 +427,20 @@
     var role = rootEl.querySelector("[data-pd-role]");
     var goal = rootEl.querySelector("[data-pd-goal]");
     var output = rootEl.querySelector("[data-pd-result]");
-    var rules = {
-      kvpp: { P: ["可评估", "KVPP 官方要求只在 prefill 节点开启，并检查 eager / PIECEWISE 与连接器约束。"], D: ["不要照搬", "decode-only 节点由源码校验禁用 KVPP。"], mixed: ["需单独核对", "混部不是 PD 分离 P 节点；按当前版本文档与启动校验确认。"] },
-      recompute: { P: ["不适用", "重计算调度只允许 PD 分离 D 节点，P 节点开启会启动失败。"], D: ["可评估", "仅 kv_consumer；同时检查 KV 压力与重算成本。"], mixed: ["不要开启", "PD 混部不属于该开关支持的 D-only 角色。"] },
-      mlapo: { P: ["不要照搬", "PD 场景官方约束指向 D 节点。"], D: ["可评估", "检查显存成本；若本地 prefill 因权重释放崩溃，再看 mlapo_keep_prefill_weights。"], mixed: ["需单独核对", "不要把 D-only 结论扩展到混部。"] },
-      short: { P: ["可评估", "短请求优先可用于 P 节点，观察长请求等待与整体吞吐。"], D: ["不适用", "该调度面向 prefill，不支持 D 节点。"], mixed: ["可评估", "混部可使用，但不能与 batch-job-aware 调度随意叠加。"] }
+    var rules = DATA.pdRules || {};
+    var labels = {
+      P: "✅ P 节点", D: "✅ D 节点", both: "✅ 双端", mixed: "✅ 仅 PD 混部",
+      "n/a": "— 不适用", unknown: "◻️ 未见官方说明"
     };
     function render() {
-      var result = rules[goal.value][role.value];
-      output.innerHTML = "<h3>" + esc(result[0]) + "</h3><p>" + esc(result[1]) + '</p><p><a href="' + resolveDocUrl("flags/" + ({ kvpp: "enable-kvpp", recompute: "recompute-scheduler-enable", mlapo: "enable-mlapo", short: "short-request-first-config" }[goal.value]) + '.html') + '">查看开关详情</a></p>';
+      var rule = rules[goal.value];
+      if (!rule) return;
+      var deployment = rule.deployment || {};
+      var pd = deployment.pd || "unknown";
+      var supported = pd === "both" || pd === role.value || (role.value === "mixed" && pd === "mixed");
+      var heading = supported ? "可评估" : (pd === "unknown" ? "需单独核对" : "不要照搬");
+      var note = deployment.note && deployment.note.zh ? deployment.note.zh : rule.desc;
+      output.innerHTML = "<h3>" + esc(heading) + "</h3><p><strong>部署形态：" + esc(labels[pd] || pd) + "</strong></p><p>" + esc(note) + '</p><p><a href="' + resolveDocUrl("flags/" + rule.slug + '.html') + '">查看开关详情与官方出处</a></p><p class="small muted">此结论由该开关 YAML 的 deployment 字段生成；unknown 不代表禁止，只表示官方未给出专门约束。</p>';
     }
     role.addEventListener("change", render); goal.addEventListener("change", render); render();
   }

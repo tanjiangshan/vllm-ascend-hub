@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据流 — Llama 骨架 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/" class="active"><span>02</span>Llama 骨架</a>
+        <a href="class-tree.html" style="padding-left:36px;font-size:12px;"><span></span>类组成树</a>
+        <a href="dataflow.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>数据流</a>
+        <a href="anchors.html" style="padding-left:36px;font-size:12px;"><span></span>四个锚点</a>
+        <a href="../abstraction/"><span>03</span>框架抽象</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：数据流</p>
+        <p>input_ids → embed → N×DecoderLayer → norm → lm_head → logits</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 02 — Llama 骨架</p>
+          <h1>Forward 数据流</h1>
+          <p class="hero-lead">从 input_ids 到 logits 的完整路径，每步标注 tensor shape。</p>
+        </section>
+
+        <!-- Dataflow Diagram -->
+        <section class="chapter" id="flow">
+          <div class="chapter-head">
+            <span class="chapter-no">2.1</span>
+            <div>
+              <h2>完整数据流</h2>
+              <p>以 batch=2, seq_len=128, hidden_size=4096, vocab_size=32000 为例。</p>
+            </div>
+          </div>
+
+          <div class="dataflow">
+            <div class="dataflow-title">LlamaForCausalLM.forward() 数据流</div>
+
+            <div class="flow-step">
+              <span class="step-no">1</span>
+              <div class="step-content">
+                <div class="step-name">input_ids</div>
+                <div class="step-shape">[batch=2, seq_len=128]</div>
+                <div class="step-desc">整数 token ID 序列，dtype=torch.long</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">2</span>
+              <div class="step-content">
+                <div class="step-name">embed_tokens (VocabParallelEmbedding)</div>
+                <div class="step-shape">[2, 128] → [2, 128, 4096]</div>
+                <div class="step-desc">查表将 token ID 映射为稠密向量，输出 hidden_states</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">3</span>
+              <div class="step-content">
+                <div class="step-name">N × LlamaDecoderLayer (N = num_hidden_layers)</div>
+                <div class="step-shape">[2, 128, 4096] → [2, 128, 4096]</div>
+                <div class="step-desc">每层包含：input_layernorm → Attention → 残差 → post_attention_layernorm → MLP → 残差</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">4</span>
+              <div class="step-content">
+                <div class="step-name">norm (RMSNorm)</div>
+                <div class="step-shape">[2, 128, 4096] → [2, 128, 4096]</div>
+                <div class="step-desc">最终层归一化，稳定输出分布</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">5</span>
+              <div class="step-content">
+                <div class="step-name">lm_head (ParallelLMHead)</div>
+                <div class="step-shape">[2, 128, 4096] → [2, 128, 32000]</div>
+                <div class="step-desc">线性投影到词表空间，通常与 embed_tokens 共享权重（tie_word_embeddings）</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">6</span>
+              <div class="step-content">
+                <div class="step-name">logits (LogitsProcessor)</div>
+                <div class="step-shape">[2, 128, 32000] → [2, 32000]</div>
+                <div class="step-desc">只取最后一个 token 的 logits（causal LM 推理），应用 temperature/top-p 等采样参数</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DecoderLayer Detail -->
+        <section class="chapter" id="layer-detail">
+          <div class="chapter-head">
+            <span class="chapter-no">2.2</span>
+            <div>
+              <h2>LlamaDecoderLayer 内部数据流</h2>
+              <p>每个 DecoderLayer 的 forward 是数据流的核心。</p>
+            </div>
+          </div>
+
+          <div class="dataflow">
+            <div class="dataflow-title">单层 DecoderLayer.forward()</div>
+
+            <div class="flow-step">
+              <span class="step-no">a</span>
+              <div class="step-content">
+                <div class="step-name">input_layernorm(hidden_states, residual)</div>
+                <div class="step-shape">[B, S, H] + [B, S, H] → ([B, S, H], [B, S, H])</div>
+                <div class="step-desc">fused add + RMSNorm：先残差相加，再归一化，返回 (normed, residual)</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">b</span>
+              <div class="step-content">
+                <div class="step-name">self_attn(normed_hidden_states)</div>
+                <div class="step-shape">[B, S, H] → [B, S, H]</div>
+                <div class="step-desc">QKV 投影 → RoPE → Attention 计算 → o_proj 输出投影</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">c</span>
+              <div class="step-content">
+                <div class="step-name">post_attention_layernorm(attn_output, residual)</div>
+                <div class="step-shape">[B, S, H] + [B, S, H] → ([B, S, H], [B, S, H])</div>
+                <div class="step-desc">第二次 fused add + RMSNorm</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">d</span>
+              <div class="step-content">
+                <div class="step-name">mlp(normed_hidden_states)</div>
+                <div class="step-shape">[B, S, H] → [B, S, H]</div>
+                <div class="step-desc">gate_up_proj → SiLU 激活 → down_proj</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+              <span class="step-no">e</span>
+              <div class="step-content">
+                <div class="step-name">return mlp_output, residual</div>
+                <div class="step-shape">[B, S, H], [B, S, H]</div>
+                <div class="step-desc">返回给下一层，residual 在层间传递</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout skeleton">
+            <strong>关键观察：</strong>vLLM 的 DecoderLayer 使用 <strong>fused add + RMSNorm</strong>，将残差相加和归一化合并为一步操作。这与 HuggingFace 的实现不同——HF 版是先相加再调用 RMSNorm，vLLM 将两者融合以减少 kernel launch 开销。
+          </div>
+        </section>
+
+        <!-- Shape Summary -->
+        <section class="chapter" id="shape-summary">
+          <div class="chapter-head">
+            <span class="chapter-no">2.3</span>
+            <div>
+              <h2>Shape 变化总结</h2>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>步骤</th><th>操作</th><th>输入 Shape</th><th>输出 Shape</th><th>说明</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>input_ids</td><td>—</td><td><code>[B, S]</code></td><td>token ID 序列</td></tr>
+                <tr><td>2</td><td>embed_tokens</td><td><code>[B, S]</code></td><td><code>[B, S, H]</code></td><td>词嵌入查表</td></tr>
+                <tr><td>3</td><td>N × DecoderLayer</td><td><code>[B, S, H]</code></td><td><code>[B, S, H]</code></td><td>shape 不变，语义变换</td></tr>
+                <tr><td>4</td><td>norm</td><td><code>[B, S, H]</code></td><td><code>[B, S, H]</code></td><td>最终归一化</td></tr>
+                <tr><td>5</td><td>lm_head</td><td><code>[B, S, H]</code></td><td><code>[B, S, V]</code></td><td>投影到词表</td></tr>
+                <tr><td>6</td><td>logits</td><td><code>[B, S, V]</code></td><td><code>[B, V]</code></td><td>取最后位置</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted">B = batch_size, S = seq_len, H = hidden_size, V = vocab_size</p>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 02: Llama 骨架 — 数据流</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

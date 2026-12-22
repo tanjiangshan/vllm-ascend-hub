@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear 家族 — 框架抽象 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/" class="active"><span>03</span>框架抽象</a>
+        <a href="attention.html" style="padding-left:36px;font-size:12px;"><span></span>Attention 委托链</a>
+        <a href="linear.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>Linear 家族</a>
+        <a href="norm-rope.html" style="padding-left:36px;font-size:12px;"><span></span>Norm 与 RoPE</a>
+        <a href="protocols.html" style="padding-left:36px;font-size:12px;"><span></span>能力协议</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：Linear 家族</p>
+        <p>ColumnParallel / MergedColumnParallel / QKVParallel / RowParallel</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 03 — 框架抽象</p>
+          <h1>Linear 家族</h1>
+          <p class="hero-lead">四种并行 Linear 覆盖所有 Tensor Parallelism 切分场景。每个 rank 只持有 1/tp_size 份权重。</p>
+        </section>
+
+        <!-- Four Linear Types -->
+        <section class="chapter" id="four-types">
+          <div class="chapter-head">
+            <span class="chapter-no">3.1</span>
+            <div>
+              <h2>四种 Linear 对比</h2>
+              <p>源码位置：vllm/model_executor/layers/linear.py</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>类名</th><th>行号</th><th>切分方式</th><th>通信</th><th>典型用途</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>ColumnParallelLinear</code></td>
+                  <td>:436</td>
+                  <td>按输出维度列切</td>
+                  <td>无额外通信</td>
+                  <td><code>q_proj</code>, <code>gate_proj</code>, <code>up_proj</code></td>
+                </tr>
+                <tr>
+                  <td><code>MergedColumnParallelLinear</code></td>
+                  <td>:686</td>
+                  <td>列切 + 多列合并</td>
+                  <td>无额外通信</td>
+                  <td><code>gate_up_proj</code>（gate + up 合并为一个矩阵）</td>
+                </tr>
+                <tr>
+                  <td><code>QKVParallelLinear</code></td>
+                  <td>:1011</td>
+                  <td>列切 + Q/KV 非对称</td>
+                  <td>无额外通信</td>
+                  <td><code>qkv_proj</code>（GQA/MQA 中 Q 和 KV head 数不同）</td>
+                </tr>
+                <tr>
+                  <td><code>RowParallelLinear</code></td>
+                  <td>:1653</td>
+                  <td>按输入维度行切</td>
+                  <td><strong>All-Reduce</strong></td>
+                  <td><code>o_proj</code>, <code>down_proj</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Usage in Llama -->
+        <section class="chapter" id="usage">
+          <div class="chapter-head">
+            <span class="chapter-no">3.2</span>
+            <div>
+              <h2>在 Llama 中的使用位置</h2>
+            </div>
+          </div>
+
+          <div class="diagram">
+            <div class="diagram-title">LlamaDecoderLayer 中的 Linear 分布</div>
+            <div class="diagram-grid two">
+              <div class="diagram-cell arch">
+                <strong>LlamaAttention</strong>
+                <small>qkv_proj → QKVParallelLinear<br>o_proj → RowParallelLinear</small>
+              </div>
+              <div class="diagram-cell skeleton">
+                <strong>LlamaMLP</strong>
+                <small>gate_up_proj → MergedColumnParallelLinear<br>down_proj → RowParallelLinear</small>
+              </div>
+            </div>
+            <p class="diagram-caption">ColumnParallel（无通信）→ RowParallel（All-Reduce）交替出现，形成"切分→计算→汇总"的节奏。</p>
+          </div>
+        </section>
+
+        <!-- Communication Patterns -->
+        <section class="chapter" id="communication">
+          <div class="chapter-head">
+            <span class="chapter-no">3.3</span>
+            <div>
+              <h2>ColumnParallel vs RowParallel 通信模式</h2>
+            </div>
+          </div>
+
+          <div class="prose">
+            <h3>ColumnParallelLinear（列切）</h3>
+            <p>将权重矩阵 <code>W [in, out]</code> 按 <code>out</code> 维度切分为 <code>tp_size</code> 份。每个 rank 持有 <code>W_i [in, out/tp_size]</code>。</p>
+            <ul>
+              <li>输入：完整 <code>x [batch, in]</code>（所有 rank 相同）</li>
+              <li>计算：<code>y_i = x @ W_i</code>，各 rank 独立</li>
+              <li>输出：<code>y_i [batch, out/tp_size]</code>，<strong>无需通信</strong></li>
+            </ul>
+          </div>
+
+          <div class="prose">
+            <h3>RowParallelLinear（行切）</h3>
+            <p>将权重矩阵 <code>W [in, out]</code> 按 <code>in</code> 维度切分为 <code>tp_size</code> 份。每个 rank 持有 <code>W_i [in/tp_size, out]</code>。</p>
+            <ul>
+              <li>输入：<code>x_i [batch, in/tp_size]</code>（每个 rank 不同，来自上一个 ColumnParallel 的输出）</li>
+              <li>计算：<code>y_i = x_i @ W_i</code>，各 rank 独立</li>
+              <li>输出：<code>y = AllReduce(y_1 + y_2 + ... + y_n)</code>，<strong>需要 All-Reduce</strong></li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <strong>为什么交替使用？</strong>ColumnParallel 的输出恰好是 RowParallel 的输入（维度匹配），所以它们自然配对。Attention 中：QKV（ColumnParallel）→ Attention 计算 → o_proj（RowParallel）；MLP 中：gate_up（ColumnParallel）→ SiLU → down_proj（RowParallel）。
+          </div>
+        </section>
+
+        <!-- Code -->
+        <section class="chapter" id="code">
+          <div class="chapter-head">
+            <span class="chapter-no">3.4</span>
+            <div>
+              <h2>关键代码</h2>
+            </div>
+          </div>
+
+          <div class="code-label">ColumnParallelLinear.forward — 无通信</div>
+          <pre><code>def forward(self, x):
+    # x: [batch, in_features] — 所有 rank 相同
+    output = F.linear(x, self.weight, self.bias)
+    # output: [batch, out_features // tp_size]
+    return output, None  # 无 bias 时返回 None</code></pre>
+
+          <div class="code-label">RowParallelLinear.forward — All-Reduce</div>
+          <pre><code>def forward(self, x):
+    # x: [batch, in_features // tp_size] — 每个 rank 不同
+    output = F.linear(x, self.weight)
+    # All-Reduce 汇总各 rank 的部分结果
+    output = tensor_model_parallel_all_reduce(output)
+    # output: [batch, out_features] — 所有 rank 相同
+    if self.bias is not None:
+        output = output + self.bias
+    return output, None</code></pre>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 03: 框架抽象 — Linear 家族</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

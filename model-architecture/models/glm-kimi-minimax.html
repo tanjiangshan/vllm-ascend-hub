@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLM→Kimi→MiniMax · 模型对比 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/" class="active"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>对比总览</span></a>
+      <a href="./llama-qwen-deepseek.html"><span>·</span><span>Llama→Qwen→DeepSeek</span></a>
+      <a href="./glm-kimi-minimax.html" class="active"><span>·</span><span>GLM→Kimi→MiniMax</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 05 · GLM→Kimi→MiniMax</p>
+        <h1>GLM → Kimi → MiniMax</h1>
+        <p class="hero-lead">三个模型家族的独特 Attention 变体和适配方案。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">GLM</span>
+          <div>
+            <h2>GLM：独特位置编码 + KDA</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>GLM 系列使用独特的位置编码方案和 KDA（Knowledge Distillation Attention），与标准 RoPE + GQA 不同。</p>
+          <div class="callout adapt">
+            <p><strong>vllm-ascend 适配：</strong><code>glm5next/</code> 目录</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">Kimi</span>
+          <div>
+            <h2>Kimi K3：线性注意力 + 全注意力混合</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>Kimi K3 是最大的结构变体：混合使用线性注意力和全注意力，两种层交替排列。</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>特性</th><th>线性注意力层</th><th>全注意力层</th></tr></thead>
+              <tbody>
+                <tr><td>复杂度</td><td>O(n)</td><td>O(n²)</td></tr>
+                <tr><td>KV Cache</td><td>无（SSM 状态）</td><td>标准 KV cache</td></tr>
+                <tr><td>适用场景</td><td>长序列</td><td>精确注意力</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>混合 Cache 管理</h3>
+          <p>由于两种层的缓存机制完全不同，Kimi K3 需要特殊的缓存管理：</p>
+          <ul>
+            <li><strong>RecoverSSM</strong>：SSM 状态恢复机制</li>
+            <li><strong>Paired SFA Cache</strong>：配对 SFA 缓存</li>
+          </ul>
+
+          <div class="callout adapt">
+            <p><strong>vllm-ascend 适配：</strong><code>kimi_k3/</code> 目录（kimi_k3.py、kimi_k3_mtp.py、kimi_k3_dspark.py、cache_config.py、paired_sfa_cache.py、recoverssm_config.py、recoverssm_metadata.py）</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">MM</span>
+          <div>
+            <h2>MiniMax M3：Lightning Attention + MoE 稀疏</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>MiniMax M3 使用 MSA（Multi-head Sparse Attention）和 MoE 稀疏层，是 Attention 和 MLP 双重变体。</p>
+          <ul>
+            <li><strong>MSA</strong>（Multi-head Sparse Attention）：多头稀疏注意力</li>
+            <li><strong>Lightning Attention</strong>：快速注意力计算</li>
+            <li><strong>MoE Sparse</strong>：稀疏专家混合</li>
+          </ul>
+          <div class="callout adapt">
+            <p><strong>vllm-ascend 适配：</strong><code>minimax_m3/</code> 目录</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">总结</span>
+          <div>
+            <h2>注意力机制演进总结</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>阶段</th><th>机制</th><th>代表模型</th><th>核心思想</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>MHA / GQA</td><td>Llama、Qwen2</td><td>标准多头注意力 / 分组查询注意力</td></tr>
+              <tr><td>2</td><td>MLA</td><td>DeepSeek</td><td>低秩压缩 KV Cache</td></tr>
+              <tr><td>3</td><td>MLA + Sparse</td><td>DeepSeek V4</td><td>低秩 + 稀疏化</td></tr>
+              <tr><td>4</td><td>线性注意力</td><td>Kimi K3（部分层）</td><td>O(n) 复杂度，SSM 状态</td></tr>
+              <tr><td>5</td><td>混合注意力</td><td>Kimi K3</td><td>线性 + 全注意力交替</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 05: GLM→Kimi→MiniMax</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

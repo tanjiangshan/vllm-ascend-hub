@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 动手实践 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/" class="active"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html" class="active"><span>·</span><span>实践概览</span></a>
+      <a href="./debug.html"><span>·</span><span>断点调试</span></a>
+      <a href="./three-pass.html"><span>·</span><span>三遍法</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 06 · 动手实践</p>
+        <h1>动手实践</h1>
+        <p class="hero-lead">通过断点调试和三遍法，将前五个阶段的知识转化为实际能力。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">导航</span>
+          <div>
+            <h2>子页面</h2>
+          </div>
+        </div>
+        <div class="card-grid">
+          <a href="./debug.html" class="info-card arch" style="text-decoration:none;color:inherit">
+            <h4>断点调试</h4>
+            <p>启动 vllm serve，在关键位置设断点，观察 prefill/decode 的数据流。</p>
+          </a>
+          <a href="./three-pass.html" class="info-card variant" style="text-decoration:none;color:inherit">
+            <h4>三遍法</h4>
+            <p>骨架→变体→适配，三遍读完一个新模型的方法论。</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">检查</span>
+          <div>
+            <h2>产出检查表</h2>
+            <p>完成以下检查项，确认你已掌握模型架构导读的全部内容。点击勾选。</p>
+          </div>
+        </div>
+        <ul class="checklist">
+          <li>
+            <div class="check-box"></div>
+            <span class="check-text">不看资料默画 LlamaForCausalLM 类组成图</span>
+          </li>
+          <li>
+            <div class="check-box"></div>
+            <span class="check-text">说出从 input_ids 到 logits 的完整数据流</span>
+          </li>
+          <li>
+            <div class="check-box"></div>
+            <span class="check-text">说出 vllm-ascend 接管一个模型的完整链路</span>
+          </li>
+          <li>
+            <div class="check-box"></div>
+            <span class="check-text">用三遍法独立读完一个新模型</span>
+          </li>
+          <li>
+            <div class="check-box"></div>
+            <span class="check-text">在 NPU（或 CPU）上断点跟通过一次 forward</span>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 06: 动手实践</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

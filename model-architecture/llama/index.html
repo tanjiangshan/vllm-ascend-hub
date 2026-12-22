@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Llama 骨架概览 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/" class="active"><span>02</span>Llama 骨架</a>
+        <a href="class-tree.html" style="padding-left:36px;font-size:12px;"><span></span>类组成树</a>
+        <a href="dataflow.html" style="padding-left:36px;font-size:12px;"><span></span>数据流</a>
+        <a href="anchors.html" style="padding-left:36px;font-size:12px;"><span></span>四个锚点</a>
+        <a href="../abstraction/"><span>03</span>框架抽象</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前阶段：Llama 骨架</p>
+        <p>从 llama.py 出发，理解 vLLM 中 Decoder-only Transformer 的最小完整实现。</p>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <!-- Hero -->
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 02 — Llama 骨架</p>
+          <h1>Llama 骨架概览</h1>
+          <p class="hero-lead">为什么从 Llama 开始？因为它是现代 Decoder-only Transformer 的"公约数"——几乎所有主流开源模型（Qwen、DeepSeek、GLM、Kimi）都在 Llama 的骨架上做变体。</p>
+          <div class="hero-meta">
+            <span>源码：vllm/model_executor/models/llama.py</span>
+            <span>约 585 行</span>
+            <span>5 个核心类</span>
+          </div>
+        </section>
+
+        <!-- Chapter: Why Llama -->
+        <section class="chapter" id="why-llama">
+          <div class="chapter-head">
+            <span class="chapter-no">2.1</span>
+            <div>
+              <h2>为什么从 Llama 开始</h2>
+              <p>Llama 是现代 Decoder-only Transformer 架构的"最小公共分母"。</p>
+            </div>
+          </div>
+          <div class="prose">
+            <p>在 vLLM 的模型库中，<code>llama.py</code> 只有约 <strong>585 行</strong>，却完整覆盖了一个生产级 LLM 所需的全部组件：Embedding、Attention、MLP、LayerNorm、RoPE、权重加载、并行切分。</p>
+            <p>更重要的是，后续你遇到的几乎所有模型——Qwen2、DeepSeek-V2/V3、GLM-4、Kimi——都是在 Llama 骨架上做的<strong>增量修改</strong>。掌握了 Llama，就掌握了阅读其他模型文件的"解码钥匙"。</p>
+          </div>
+          <div class="card-grid three">
+            <div class="info-card arch">
+              <h4>结构干净</h4>
+              <p>5 个类、约 585 行，没有历史包袱。每个类职责单一，调用链清晰。</p>
+            </div>
+            <div class="info-card skeleton">
+              <h4>覆盖完整</h4>
+              <p>从 input_ids 到 logits 的完整 forward 路径，包含权重加载和并行切分。</p>
+            </div>
+            <div class="info-card variant">
+              <h4>变体丰富</h4>
+              <p>Qwen、DeepSeek、GLM 等模型都在 Llama 基础上做增量修改，学会 Llama 就能快速读懂它们。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter: Sub-pages -->
+        <section class="chapter" id="sub-pages">
+          <div class="chapter-head">
+            <span class="chapter-no">2.2</span>
+            <div>
+              <h2>本阶段子页面</h2>
+              <p>三个视角拆解 Llama 骨架。</p>
+            </div>
+          </div>
+          <div class="card-grid three">
+            <a href="class-tree.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card arch">
+                <h4>📐 类组成树</h4>
+                <p>从 LlamaForCausalLM 到 LlamaMLP 的完整继承与组合关系，每个类的职责说明。</p>
+              </div>
+            </a>
+            <a href="dataflow.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card skeleton">
+                <h4>🔄 数据流</h4>
+                <p>从 input_ids 到 logits 的完整 forward 数据流，每步标注 tensor shape。</p>
+              </div>
+            </a>
+            <a href="anchors.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card variant">
+                <h4>⚓ 四个锚点</h4>
+                <p>fused add+RMSNorm、Attention 委托、并行切法、权重映射——四个关键设计决策。</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Chapter: Self-check -->
+        <section class="chapter" id="self-check">
+          <div class="chapter-head">
+            <span class="chapter-no">2.3</span>
+            <div>
+              <h2>自测题</h2>
+              <p>检验你对 Llama 骨架的理解。</p>
+            </div>
+          </div>
+          <div class="prose">
+            <details>
+              <summary>LlamaForCausalLM 继承了哪些能力协议？</summary>
+              <div class="details-body">
+                <p>LlamaForCausalLM 继承了 <code>SupportsLoRA</code>、<code>SupportsPP</code>、<code>SupportsEagle</code>、<code>SupportsEagle3</code>、<code>SupportsQuant</code> 五个能力协议。这些协议声明了该模型支持 LoRA 微调、Pipeline 并行、Eagle 投机推理、Eagle3 投机推理和量化。</p>
+              </div>
+            </details>
+            <details>
+              <summary>LlamaDecoderLayer 中包含哪两个子模块？</summary>
+              <div class="details-body">
+                <p>LlamaDecoderLayer 包含 <code>LlamaAttention</code>（负责 QKV 投影和 Attention 计算）和 <code>LlamaMLP</code>（负责 gate_up_proj 和 down_proj 的前馈网络）。</p>
+              </div>
+            </details>
+            <details>
+              <summary>为什么说 Llama 是现代 Decoder-only Transformer 的"公约数"？</summary>
+              <div class="details-body">
+                <p>因为 Qwen、DeepSeek、GLM、Kimi 等主流开源模型都在 Llama 的骨架上做增量修改。它们的差异主要体现在 Attention 变体（MLA、GQA）、MoE 替换 MLP、不同的 RoPE 策略等，但整体类结构和 forward 流程与 Llama 高度一致。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 02: Llama 骨架</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

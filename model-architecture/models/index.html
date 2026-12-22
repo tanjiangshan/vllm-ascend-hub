@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 模型对比 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/" class="active"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html" class="active"><span>·</span><span>对比总览</span></a>
+      <a href="./llama-qwen-deepseek.html"><span>·</span><span>Llama→Qwen→DeepSeek</span></a>
+      <a href="./glm-kimi-minimax.html"><span>·</span><span>GLM→Kimi→MiniMax</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 05 · 模型对比</p>
+        <h1>模型对比总览</h1>
+        <p class="hero-lead">以 Llama 为基线，逐项对比六大模型家族的结构变体。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">矩阵</span>
+          <div>
+            <h2>结构对比矩阵</h2>
+            <p>高亮单元格表示与 Llama 基线不同的变体。</p>
+          </div>
+        </div>
+        <div class="compare-matrix">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>特性</th>
+                  <th class="model-col">Llama</th>
+                  <th class="model-col">Qwen</th>
+                  <th class="model-col">DeepSeek</th>
+                  <th class="model-col">GLM</th>
+                  <th class="model-col">Kimi</th>
+                  <th class="model-col">MiniMax</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Attention 类型</td>
+                  <td>GQA</td>
+                  <td>GQA</td>
+                  <td><span class="diff-highlight">MLA</span></td>
+                  <td><span class="diff-highlight">KDA</span></td>
+                  <td><span class="diff-highlight">线性+全注意力</span></td>
+                  <td><span class="diff-highlight">MSA</span></td>
+                </tr>
+                <tr>
+                  <td>MLP 类型</td>
+                  <td>SwiGLU</td>
+                  <td class="same-text">SwiGLU</td>
+                  <td><span class="diff-highlight">DeepSeekMoE</span></td>
+                  <td class="same-text">SwiGLU</td>
+                  <td class="same-text">SwiGLU</td>
+                  <td><span class="diff-highlight">MoE Sparse</span></td>
+                </tr>
+                <tr>
+                  <td>归一化</td>
+                  <td>RMSNorm</td>
+                  <td class="same-text">RMSNorm</td>
+                  <td class="same-text">RMSNorm</td>
+                  <td class="same-text">RMSNorm</td>
+                  <td class="same-text">RMSNorm</td>
+                  <td class="same-text">RMSNorm</td>
+                </tr>
+                <tr>
+                  <td>位置编码</td>
+                  <td>RoPE</td>
+                  <td class="same-text">RoPE</td>
+                  <td class="same-text">RoPE</td>
+                  <td><span class="diff-highlight">独特位置编码</span></td>
+                  <td class="same-text">RoPE</td>
+                  <td class="same-text">RoPE</td>
+                </tr>
+                <tr>
+                  <td>KV Cache</td>
+                  <td>标准</td>
+                  <td class="same-text">标准</td>
+                  <td><span class="diff-highlight">低秩压缩</span></td>
+                  <td class="same-text">标准</td>
+                  <td><span class="diff-highlight">混合（SSM+标准）</span></td>
+                  <td class="same-text">标准</td>
+                </tr>
+                <tr>
+                  <td>特殊机制</td>
+                  <td>—</td>
+                  <td><span class="diff-highlight">QSA / PLE / Lightning Indexer</span></td>
+                  <td><span class="diff-highlight">MTP / DSpark</span></td>
+                  <td><span class="diff-highlight">KDA</span></td>
+                  <td><span class="diff-highlight">RecoverSSM / Paired SFA</span></td>
+                  <td><span class="diff-highlight">Lightning Attention</span></td>
+                </tr>
+                <tr>
+                  <td>vllm 源码文件</td>
+                  <td><code>models/llama.py</code></td>
+                  <td><code>models/qwen3.py</code></td>
+                  <td><code>models/deepseek_v3.py</code></td>
+                  <td><code>models/glm4.py</code></td>
+                  <td><code>models/kimi_k2.py</code></td>
+                  <td><code>models/minimax.py</code></td>
+                </tr>
+                <tr>
+                  <td>vllm-ascend 适配</td>
+                  <td>—</td>
+                  <td><code>qwen4_exp/</code></td>
+                  <td><code>deepseek_v4/</code></td>
+                  <td><code>glm5next/</code></td>
+                  <td><code>kimi_k3/</code></td>
+                  <td><code>minimax_m3/</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">导航</span>
+          <div>
+            <h2>深入阅读</h2>
+          </div>
+        </div>
+        <div class="card-grid">
+          <a href="./llama-qwen-deepseek.html" class="info-card arch" style="text-decoration:none;color:inherit">
+            <h4>Llama → Qwen → DeepSeek</h4>
+            <p>Qwen 的演进路线（Qwen2→Qwen3→Qwen4 Exp），DeepSeek 的 MLA 和 DeepSeekMoE 核心变体。</p>
+          </a>
+          <a href="./glm-kimi-minimax.html" class="info-card variant" style="text-decoration:none;color:inherit">
+            <h4>GLM → Kimi → MiniMax</h4>
+            <p>GLM 的 KDA，Kimi K3 的线性+全注意力混合，MiniMax M3 的 Lightning Attention。</p>
+          </a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 05: 模型对比</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

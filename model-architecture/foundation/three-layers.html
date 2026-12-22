@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三层认知 — 基础认知 · Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="site">
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../index.html">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM Ascend · 模型结构图鉴</small>
+      </a>
+      <p class="nav-label">学习阶段</p>
+      <div class="chapter-nav">
+        <a href="index.html" class="active"><span>01</span>基础认知</a>
+        <a href="../llama/index.html"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/index.html"><span>03</span>框架抽象</a>
+        <a href="../adaptation/index.html"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/index.html"><span>05</span>模型对比</a>
+        <a href="../practice/index.html"><span>06</span>动手实践</a>
+      </div>
+      <p class="nav-label" style="margin-top:20px">本阶段子页面</p>
+      <div class="chapter-nav">
+        <a href="three-layers.html" class="active"><span>·</span>三层认知</a>
+        <a href="learning-path.html"><span>·</span>学习路径</a>
+      </div>
+      <div class="sidebar-note">
+        <p><a href="index.html">← 返回阶段概览</a></p>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main">
+      <header class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </header>
+
+      <main class="content" id="main">
+        <!-- Hero -->
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 01 · 基础认知</p>
+          <h1>三层认知</h1>
+          <p class="hero-lead">从 HuggingFace 到 vLLM 的认知升级：理解模型结构在推理引擎中的三个层次。</p>
+        </section>
+
+        <!-- 认知升级 -->
+        <section class="chapter" id="upgrade">
+          <div class="chapter-head">
+            <span class="chapter-no">01</span>
+            <div>
+              <h2>从 HuggingFace 到 vLLM 的认知升级</h2>
+            </div>
+          </div>
+          <div class="prose">
+            <p>在 HuggingFace Transformers 中，一个模型文件（如 <code>modeling_llama.py</code>）通常包含：</p>
+            <ul>
+              <li>完整的注意力计算逻辑（QKV 投影、softmax、注意力权重）</li>
+              <li>MLP 前向传播（gate/up/down 投影、激活函数）</li>
+              <li>归一化层（RMSNorm 的完整实现）</li>
+              <li>位置编码（RoPE 的完整实现）</li>
+            </ul>
+            <p>但在 vLLM 中，同样的 <code>models/llama.py</code> 却只包含：</p>
+            <ul>
+              <li>类定义和 <code>__init__</code> 中的层组装</li>
+              <li><code>forward</code> 中的调用链（委托给 layers/）</li>
+              <li>权重加载逻辑（<code>load_weights</code>）</li>
+            </ul>
+            <div class="callout">
+              <strong>关键认知：</strong>vLLM 的模型文件是"组装图纸"，不是"计算实现"。真正的计算发生在 <code>layers/</code> 的抽象层和后端 kernel 中。
+            </div>
+          </div>
+        </section>
+
+        <!-- 三层认知表格 -->
+        <section class="chapter" id="three-layers-table">
+          <div class="chapter-head">
+            <span class="chapter-no">02</span>
+            <div>
+              <h2>三层认知表格</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>层次</th>
+                  <th>位置</th>
+                  <th>职责</th>
+                  <th>典型内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>网络骨架</strong></td>
+                  <td><code>models/*.py</code></td>
+                  <td>定义模型有哪些层、层之间如何连接</td>
+                  <td>LlamaForCausalLM → LlamaModel → LlamaDecoderLayer → LlamaAttention / LlamaMLP</td>
+                </tr>
+                <tr>
+                  <td><strong>框架抽象</strong></td>
+                  <td><code>layers/</code></td>
+                  <td>可复用的计算抽象，委托给后端 kernel</td>
+                  <td>Attention、Linear（QKVParallelLinear 等）、RMSNorm、RotaryEmbedding</td>
+                </tr>
+                <tr>
+                  <td><strong>能力协议</strong></td>
+                  <td><code>interfaces.py</code></td>
+                  <td>声明模型支持哪些特性</td>
+                  <td>SupportsLoRA、SupportsPP、HasInnerState、SupportsQuant</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 关键认知 -->
+        <section class="chapter" id="key-insight">
+          <div class="chapter-head">
+            <span class="chapter-no">03</span>
+            <div>
+              <h2>关键认知：模型文件里几乎没有真正的计算</h2>
+            </div>
+          </div>
+          <div class="prose">
+            <p>这是从 HuggingFace 转向 vLLM 最重要的认知转变。让我们通过一个具体例子来理解。</p>
+          </div>
+
+          <div class="callout variant">
+            <strong>核心观点：</strong>vLLM 模型文件中的 <code>forward</code> 方法本质上是"委托链"——它将计算逐层委托给更底层的抽象，最终到达后端 kernel。
+          </div>
+
+          <h3 style="margin-top:32px">LlamaAttention.forward 的委托示例</h3>
+          <p class="code-label">vllm/model_executor/models/llama.py · LlamaAttention.forward</p>
+          <pre><code>def forward(
+    self,
+    positions: torch.Tensor,
+    hidden_states: torch.Tensor,
+    kv_cache: torch.Tensor,
+    attn_metadata: AttentionMetadata,
+) -> torch.Tensor:
+    # 1. QKV 投影 — 委托给 QKVParallelLinear
+    qkv, _ = self.qkv_proj(hidden_states)
+    q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+
+    # 2. RoPE — 委托给 RotaryEmbedding
+    q, k = self.rotary_emb(positions, q, k)
+
+    # 3. 注意力计算 — 委托给 Attention（后端 kernel）
+    attn_output = self.attn(q, k, v, kv_cache, attn_metadata)
+
+    # 4. 输出投影 — 委托给 RowParallelLinear
+    output, _ = self.o_proj(attn_output)
+    return output</code></pre>
+
+          <div class="prose">
+            <p>可以看到，<code>forward</code> 方法中没有一行真正的矩阵乘法或注意力计算。所有计算都委托给了：</p>
+            <ul>
+              <li><code>self.qkv_proj</code> → <code>QKVParallelLinear</code>（layers/linear.py）</li>
+              <li><code>self.rotary_emb</code> → <code>RotaryEmbedding</code>（layers/rotary_embedding.py）</li>
+              <li><code>self.attn</code> → <code>Attention</code>（layers/attention.py）→ 后端 kernel</li>
+              <li><code>self.o_proj</code> → <code>RowParallelLinear</code>（layers/linear.py）</li>
+            </ul>
+            <p>这就是"模型文件里几乎没有真正的计算"的含义。模型文件负责<strong>组装</strong>和<strong>委托</strong>，真正的计算在框架抽象层和后端。</p>
+          </div>
+
+          <div class="callout skeleton">
+            <strong>为什么这样设计？</strong>因为 vLLM 需要支持多种后端（CUDA、Ascend、CPU 等），将计算抽象到 layers/ 中可以让后端开发者只替换底层实现，而不需要修改模型文件。
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <p>Model Architecture Atlas · 阶段 01 基础认知 · 三层认知</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>

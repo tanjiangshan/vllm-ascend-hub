@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>框架抽象概览 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/" class="active"><span>03</span>框架抽象</a>
+        <a href="attention.html" style="padding-left:36px;font-size:12px;"><span></span>Attention 委托链</a>
+        <a href="linear.html" style="padding-left:36px;font-size:12px;"><span></span>Linear 家族</a>
+        <a href="norm-rope.html" style="padding-left:36px;font-size:12px;"><span></span>Norm 与 RoPE</a>
+        <a href="protocols.html" style="padding-left:36px;font-size:12px;"><span></span>能力协议</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前阶段：框架抽象</p>
+        <p>vLLM 的四大抽象层：Attention、Linear、Norm+RoPE、能力协议。</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 03 — 框架抽象</p>
+          <h1>框架抽象概览</h1>
+          <p class="hero-lead">vLLM 通过四大抽象将"模型定义"与"硬件实现"解耦：Attention 委托链、Linear 家族、Norm+RoPE 扩展点、能力协议。</p>
+        </section>
+
+        <!-- Four Abstractions -->
+        <section class="chapter" id="four-abstractions">
+          <div class="chapter-head">
+            <span class="chapter-no">3.1</span>
+            <div>
+              <h2>四大抽象</h2>
+              <p>模型文件只负责"定义什么"，框架抽象负责"怎么实现"。</p>
+            </div>
+          </div>
+
+          <div class="card-grid">
+            <a href="attention.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card arch">
+                <h4>🔗 Attention 委托链</h4>
+                <p>模型文件中的 Attention 类只做 QKV 投影，真正的 Attention 计算委托给框架的 Attention 层，再由平台 backend 执行。三层委托，职责清晰。</p>
+              </div>
+            </a>
+            <a href="linear.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card skeleton">
+                <h4>📏 Linear 家族</h4>
+                <p>四种并行 Linear（ColumnParallel、MergedColumnParallel、QKVParallel、RowParallel）覆盖所有切分场景，每个 rank 只持有 1/tp_size 份权重。</p>
+              </div>
+            </a>
+            <a href="norm-rope.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card variant">
+                <h4>🧩 Norm 与 RoPE</h4>
+                <p>RMSNorm 继承 CustomOp，平台可注册自己的实现。RoPE 有 20+ 变体文件，模型构造时按 config 自动选择。</p>
+              </div>
+            </a>
+            <a href="protocols.html" style="text-decoration:none;color:inherit;">
+              <div class="info-card adapt">
+                <h4>📜 能力协议</h4>
+                <p>interfaces.py 定义了 28 个 Protocol，模型类通过继承声明能力，引擎侧用 supports_xxx(model) 探测。插件式架构的核心。</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Self-check -->
+        <section class="chapter" id="self-check">
+          <div class="chapter-head">
+            <span class="chapter-no">3.2</span>
+            <div>
+              <h2>自测题</h2>
+            </div>
+          </div>
+          <div class="prose">
+            <details>
+              <summary>vLLM 的 Attention 委托链包含哪三个环节？</summary>
+              <div class="details-body">
+                <p>① 模型文件中的 Attention 类（如 LlamaAttention）— 负责 QKV 投影和 RoPE；② 框架的 Attention 类（layers/attention/attention.py）— 选择 backend 并调用；③ 平台 backend（如 AscendAttentionBackend）— 真正执行 Attention 计算。</p>
+              </div>
+            </details>
+            <details>
+              <summary>ColumnParallelLinear 和 RowParallelLinear 的通信模式有何不同？</summary>
+              <div class="details-body">
+                <p>ColumnParallelLinear 按输出维度切分，各 rank 独立计算，<strong>无需通信</strong>；RowParallelLinear 按输入维度切分，各 rank 计算部分结果后需要 <strong>All-Reduce</strong> 汇总。两者交替使用，形成"切分→计算→汇总"的节奏。</p>
+              </div>
+            </details>
+            <details>
+              <summary>能力协议（Protocol）的作用是什么？</summary>
+              <div class="details-body">
+                <p>能力协议让模型类通过继承声明自己支持的特性（如 LoRA、PP、Eagle、Quant），引擎侧通过 isinstance 检查或 supports_xxx() 函数探测这些能力，从而决定是否启用对应功能。这是一种插件式架构，新增能力只需定义新协议并让模型类继承即可。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 03: 框架抽象</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

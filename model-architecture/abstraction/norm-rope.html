@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Norm 与 RoPE — 框架抽象 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/" class="active"><span>03</span>框架抽象</a>
+        <a href="attention.html" style="padding-left:36px;font-size:12px;"><span></span>Attention 委托链</a>
+        <a href="linear.html" style="padding-left:36px;font-size:12px;"><span></span>Linear 家族</a>
+        <a href="norm-rope.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>Norm 与 RoPE</a>
+        <a href="protocols.html" style="padding-left:36px;font-size:12px;"><span></span>能力协议</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：Norm 与 RoPE</p>
+        <p>RMSNorm CustomOp 扩展点 / RoPE 变体家族</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 03 — 框架抽象</p>
+          <h1>Norm 与 RoPE</h1>
+          <p class="hero-lead">RMSNorm 通过 CustomOp 暴露扩展点，RoPE 通过变体家族覆盖不同模型的位置编码需求。</p>
+        </section>
+
+        <!-- RMSNorm & CustomOp -->
+        <section class="chapter" id="rmsnorm">
+          <div class="chapter-head">
+            <span class="chapter-no">3.1</span>
+            <div>
+              <h2>RMSNorm 与 CustomOp 扩展点</h2>
+              <p>源码：vllm/model_executor/layers/layernorm.py:39</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <p>vLLM 的 <code>RMSNorm</code> 继承自 <code>CustomOp</code>，这是一个关键的设计决策。CustomOp 允许平台注册自己的实现来替换默认的 CUDA kernel。</p>
+          </div>
+
+          <div class="code-label">RMSNorm 类声明</div>
+          <pre><code>class RMSNorm(CustomOp):
+    def __init__(self, hidden_size, eps=1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(hidden_size))
+        self.eps = eps
+
+    def forward(self, x, residual=None):
+        # 默认实现：纯 PyTorch
+        if residual is not None:
+            x = x + residual
+            residual = x
+        variance = x.pow(2).mean(-1, keepdim=True)
+        x = x * torch.rsqrt(variance + self.eps)
+        return (self.weight * x, residual) if residual is not None else self.weight * x</code></pre>
+
+          <div class="diagram">
+            <div class="diagram-title">CustomOp 扩展机制</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell arch">
+                <strong>CustomOp</strong>
+                <small>基类，定义 forward 接口<br>支持平台注册</small>
+              </div>
+              <div class="diagram-cell skeleton">
+                <strong>RMSNorm</strong>
+                <small>默认 PyTorch 实现<br>支持 fused add + norm</small>
+              </div>
+              <div class="diagram-cell adapt">
+                <strong>AscendRMSNorm</strong>
+                <small>vllm-ascend 注册<br>使用 NPU 原生算子</small>
+              </div>
+            </div>
+            <p class="diagram-caption">平台通过 CustomOp.register() 注册自己的实现，框架在运行时自动选择。</p>
+          </div>
+
+          <div class="callout adapt">
+            <strong>vllm-ascend 的扩展：</strong>vllm-ascend 通过注册 <code>AscendRMSNorm</code> 来替换默认的 RMSNorm 实现。AscendRMSNorm 使用华为 NPU 的原生算子，性能优于纯 PyTorch 实现。这就是 CustomOp 扩展点的价值——模型代码不变，底层实现可替换。
+          </div>
+        </section>
+
+        <!-- RoPE Variants -->
+        <section class="chapter" id="rope">
+          <div class="chapter-head">
+            <span class="chapter-no">3.2</span>
+            <div>
+              <h2>RoPE 变体家族</h2>
+              <p>源码：vllm/model_executor/layers/rotary_embedding/ 目录，20+ 文件</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <p>Rotary Position Embedding（RoPE）是现代 LLM 的标准位置编码方案。但不同模型使用不同的 RoPE 变体来支持更长的上下文或不同的缩放策略。vLLM 在 <code>rotary_embedding/</code> 目录下提供了 20+ 个变体文件。</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>变体</th><th>文件</th><th>适用模型</th><th>特点</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>标准 RoPE</td>
+                  <td><code>rotary_embedding.py</code></td>
+                  <td>Llama, Qwen</td>
+                  <td>基础实现，固定频率</td>
+                </tr>
+                <tr>
+                  <td>Linear Scaling</td>
+                  <td><code>linear_scaling.py</code></td>
+                  <td>LongChat</td>
+                  <td>线性缩放位置索引，扩展上下文</td>
+                </tr>
+                <tr>
+                  <td>Dynamic NTK</td>
+                  <td><code>dynamic_ntk.py</code></td>
+                  <td>Qwen-Long</td>
+                  <td>动态调整 NTK 基数，自适应上下文长度</td>
+                </tr>
+                <tr>
+                  <td>YaRN</td>
+                  <td><code>yarn.py</code></td>
+                  <td>DeepSeek, Yi</td>
+                  <td>Yet another RoPE extensioN，分段缩放</td>
+                </tr>
+                <tr>
+                  <td>MRoPE</td>
+                  <td><code>mrope.py</code></td>
+                  <td>Qwen-VL</td>
+                  <td>多模态 RoPE，支持 2D/3D 位置编码</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-label">模型构造时按 config 选择 RoPE 变体</div>
+          <pre><code># LlamaAttention.__init__
+rope_scaling = getattr(config, "rope_scaling", None)
+if rope_scaling is None:
+    self.rotary_emb = RotaryEmbedding(...)
+elif rope_scaling["type"] == "linear":
+    self.rotary_emb = LinearScalingRotaryEmbedding(...)
+elif rope_scaling["type"] == "dynamic":
+    self.rotary_emb = DynamicNTKScalingRotaryEmbedding(...)
+elif rope_scaling["type"] == "yarn":
+    self.rotary_emb = YaRNScalingRotaryEmbedding(...)</code></pre>
+
+          <div class="callout">
+            <strong>设计要点：</strong>RoPE 变体的选择在模型构造时完成，由 <code>config.rope_scaling</code> 决定。模型文件不需要关心具体使用哪种 RoPE——只需要调用 <code>self.rotary_emb(positions, q, k)</code>，具体实现由框架根据 config 自动选择。
+          </div>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 03: 框架抽象 — Norm 与 RoPE</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

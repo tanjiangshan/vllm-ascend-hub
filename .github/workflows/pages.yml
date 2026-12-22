@@ -37,12 +37,24 @@ jobs:
         run: python scripts/check_feature_flags.py
       - name: Check JavaScript syntax
         run: node --check feature-flags/js/atlas.js
+      - name: Install browser test dependencies
+        run: npm ci
+      - name: Install Chromium for behavior tests
+        run: npx playwright install chromium --with-deps
+      - name: Run offline browser behavior tests
+        run: node tests/atlas_behavior.js
       - name: Traceability audit
         run: python scripts/audit_engine_args.py
+      - name: Prepare public Pages artifact
+        run: |
+          mkdir -p public
+          cp index.html .nojekyll public/
+          cp -r speculative-decoding feature-flags public/
+          if [ -d model-architecture ]; then cp -r model-architecture public/; fi
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
   deploy:
     needs: validate
     runs-on: ubuntu-latest

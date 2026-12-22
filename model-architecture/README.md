@@ -1,6 +1,6 @@
 # vLLM Ascend 模型结构图鉴
 
-一套可离线阅读的技术文档与交互图，覆盖从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体的模型结构，以及 vLLM 模型层抽象与 vllm-ascend NPU 适配。
+多页面静态技术文档，覆盖从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体的模型结构，以及 vLLM 模型层抽象与 vllm-ascend NPU 适配。
 
 ## 打开
 
@@ -10,28 +10,43 @@
 
 ## 发布
 
-本站是聚合站 `tanjiangshan/vllm-ascend-hub` 的子目录，与门户页一起由 GitHub Pages 托管。在 `vllm-learn` 仓库根目录执行：
-
-```bash
-scripts/deploy-hub.sh model-architecture
-```
-
-脚本以浅克隆方式拉取远端、rsync 同步门户与本目录后提交推送，只同步指定 demo，不影响其他子站。
+本站是聚合站 `tanjiangshan/vllm-ascend-hub` 的子目录，与门户页一起由 GitHub Pages 托管。
 
 `.nojekyll` 用于关闭 Jekyll 处理，保持资源按原样发布。
 
 ## 内容结构
 
-1. 认知升级：vLLM 语境下的"模型结构"是什么
-2. Llama 骨架精读：类组成、forward 数据流、四个锚点
-3. Attention 委托链：模型 → Attention → backend → 计算
-4. Linear 家族与张量并行：四种切分方式对比
-5. Norm、RoPE 与能力协议：CustomOp 扩展点与 28 个 Protocol
-6. vllm-ascend 改装套路：注册机制与四种改装手段
-7. 模型对比：Llama → Qwen → DeepSeek（MLA、MoE）
-8. 模型对比：GLM → Kimi → MiniMax（线性注意力、稀疏注意力）
-9. 动手验证：断点位置、调试命令、CPU 替代方案
-10. 举一反三：三遍法读新模型
+按六个学习阶段组织，每个阶段一个目录：
+
+### 01 基础认知（foundation/）
+- 三层认知：网络骨架 → 框架抽象 → 能力协议
+- 学习路径与先修知识
+
+### 02 Llama 骨架（llama/）
+- 类组成树：LlamaForCausalLM → LlamaModel → LlamaDecoderLayer → Attention + MLP
+- Forward 数据流：从 input_ids 到 logits 的完整 shape 标注
+- 四个锚点：fused add+RMSNorm、Attention 委托、并行切法、权重映射
+
+### 03 框架抽象（abstraction/）
+- Attention 委托链：模型 → Attention 类 → backend 选择 → 计算
+- Linear 家族：ColumnParallel / MergedColumnParallel / QKVParallel / RowParallel
+- Norm 与 RoPE：CustomOp 扩展点、RoPE 变体家族
+- 能力协议：28 个 Protocol 按 6 组功能分组
+
+### 04 vllm-ascend 适配（adaptation/）
+- 注册机制：register_model() 与 OOT 接管
+- 四种改装手段：继承 / 模块替换 / 算子替换 / 自定义 Attention
+- 目录化组织：deepseek_v4、kimi_k3、qwen4_exp 的目录结构
+
+### 05 模型对比（models/）
+- 六模型 × 八特性对比矩阵
+- Llama → Qwen → DeepSeek：MLA、DeepSeekMoE
+- GLM → Kimi → MiniMax：KDA、混合注意力、Lightning Attention
+
+### 06 动手实践（practice/）
+- 断点调试：启动命令、断点位置、CPU 替代方案
+- 三遍法：骨架 → 变体 → 适配
+- 产出检查表（可交互勾选）
 
 ## 代码版本基线
 
@@ -40,16 +55,16 @@ scripts/deploy-hub.sh model-architecture
 
 ## 交互
 
-- 章节导航、阅读进度、折叠区、代码复制、浅色打印
-- 顶部"切换浅色 / 切换暗色"按钮：默认暗色，可切换浅色；打印统一使用浅色主题
-- 模型对比矩阵：可交互查看各模型的结构差异
-- 术语弹窗：点击带下划线的术语查看详细解释
+- 章节导航、阅读进度、代码复制、浅色打印
+- 顶部"切换浅色 / 切换暗色"按钮：默认暗色，可切换浅色
+- 检查清单：点击勾选，标记完成状态
+- 上一页 / 下一页导航
 
 ## 离线约束
 
 - 所有 CSS、JS、SVG、字体均为本地相对路径
 - 不使用 `fetch`、ES Module 动态加载、CDN 或在线字体
-- Noto Sans SC 可变字体和 OFL 许可证随包提供（复用投机推理图鉴的字体文件）
+- Noto Sans SC 可变字体复用投机推理图鉴的字体文件
 - 外部链接只用于溯源，不影响页面运行
 
 ## 文件
@@ -57,10 +72,36 @@ scripts/deploy-hub.sh model-architecture
 ```text
 model-architecture/
 ├── .nojekyll
-├── index.html
-├── css/style.css
-├── js/data.js
-├── js/app.js
-├── assets/fonts/ → ../speculative-decoding/assets/fonts/
+├── index.html                  # 首页：学习路径总览
+├── css/style.css               # 共享样式
+├── js/app.js                   # 共享脚本
+├── foundation/                 # 阶段一：基础认知
+│   ├── index.html
+│   ├── three-layers.html
+│   └── learning-path.html
+├── llama/                      # 阶段二：Llama 骨架
+│   ├── index.html
+│   ├── class-tree.html
+│   ├── dataflow.html
+│   └── anchors.html
+├── abstraction/                # 阶段三：框架抽象
+│   ├── index.html
+│   ├── attention.html
+│   ├── linear.html
+│   ├── norm-rope.html
+│   └── protocols.html
+├── adaptation/                 # 阶段四：vllm-ascend 适配
+│   ├── index.html
+│   ├── register.html
+│   ├── methods.html
+│   └── directory.html
+├── models/                     # 阶段五：模型对比
+│   ├── index.html
+│   ├── llama-qwen-deepseek.html
+│   └── glm-kimi-minimax.html
+├── practice/                   # 阶段六：动手实践
+│   ├── index.html
+│   ├── debug.html
+│   └── three-pass.html
 └── README.md
 ```

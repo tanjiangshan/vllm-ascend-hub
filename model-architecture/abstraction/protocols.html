@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>能力协议 — 框架抽象 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/" class="active"><span>03</span>框架抽象</a>
+        <a href="attention.html" style="padding-left:36px;font-size:12px;"><span></span>Attention 委托链</a>
+        <a href="linear.html" style="padding-left:36px;font-size:12px;"><span></span>Linear 家族</a>
+        <a href="norm-rope.html" style="padding-left:36px;font-size:12px;"><span></span>Norm 与 RoPE</a>
+        <a href="protocols.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>能力协议</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：能力协议</p>
+        <p>interfaces.py · 28 个 Protocol · 插件协议思想</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 03 — 框架抽象</p>
+          <h1>能力协议</h1>
+          <p class="hero-lead"><code>models/interfaces.py</code> 定义了 28 个 <code>SupportsXxx</code> Protocol。模型类通过继承声明能力，引擎侧用 <code>supports_xxx(model)</code> 探测。这是 vLLM 模型层的"插件协议思想"。</p>
+        </section>
+
+        <!-- 多模态 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.1</span>
+            <div>
+              <h2>多模态</h2>
+              <p>支持图像、音频、视频等多模态输入的模型能力。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>SupportsMultiModalEmbeddings</code></td><td>多模态嵌入支持（基础接口）</td></tr>
+                <tr><td><code>SupportsMultiModal</code></td><td>多模态模型支持（继承 SupportsMultiModalEmbeddings）</td></tr>
+                <tr><td><code>SupportsMultiModalPruning</code></td><td>多模态剪枝支持</td></tr>
+                <tr><td><code>SupportsMRoPE</code></td><td>多维 RoPE 支持（多模态位置编码）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 并行与分布式 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.2</span>
+            <div>
+              <h2>并行与分布式</h2>
+              <p>流水线并行、混合并行等分布式推理能力。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>SupportsPP</code></td><td>Pipeline Parallelism 支持（流水线并行）</td></tr>
+                <tr><td><code>SupportsHCSP</code></td><td>HCSP（Hybrid Context and Sequence Parallelism）支持</td></tr>
+                <tr><td><code>SupportsEncoderCudaGraph</code></td><td>编码器 CUDA Graph 支持</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 投机推理 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.3</span>
+            <div>
+              <h2>投机推理</h2>
+              <p>Eagle 系列投机推理能力，与投机推理图鉴交叉参考。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>SpeculativeDraftModel</code></td><td>投机推理草稿模型标记</td></tr>
+                <tr><td><code>SupportsEagleBase</code></td><td>Eagle 投机推理基础接口</td></tr>
+                <tr><td><code>SupportsEagle</code></td><td>Eagle 投机推理（继承 SupportsEagleBase）</td></tr>
+                <tr><td><code>SupportsEagle3</code></td><td>Eagle3 投机推理（继承 SupportsEagleBase）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- MoE 与量化 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.4</span>
+            <div>
+              <h2>MoE 与量化</h2>
+              <p>混合专家模型和量化推理能力。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>MixtureOfExperts</code></td><td>MoE 模型支持（专家路由、负载均衡）</td></tr>
+                <tr><td><code>SupportsLoRA</code></td><td>LoRA 微调适配支持</td></tr>
+                <tr><td><code>SupportsQuant</code></td><td>量化推理支持</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 状态空间模型 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.5</span>
+            <div>
+              <h2>状态空间模型</h2>
+              <p>Mamba/SSM 等非 Transformer 架构的能力声明。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>HasInnerState</code></td><td>内部状态（如 Mamba/SSM 的隐藏状态）</td></tr>
+                <tr><td><code>IsAttentionFree</code></td><td>无注意力模型标记</td></tr>
+                <tr><td><code>IsHybrid</code></td><td>混合架构模型标记（注意力 + SSM）</td></tr>
+                <tr><td><code>SupportsMambaPrefixCaching</code></td><td>Mamba 前缀缓存支持</td></tr>
+                <tr><td><code>SupportsReplaySSM</code></td><td>SSM 重放支持</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 其他能力 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.6</span>
+            <div>
+              <h2>其他能力</h2>
+              <p>评分、缓存、编码等辅助能力。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Protocol</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>SupportsScoreTemplate</code></td><td>评分模板支持</td></tr>
+                <tr><td><code>SupportsKVCacheGrouping</code></td><td>KV Cache 分组支持</td></tr>
+                <tr><td><code>HasNoOps</code></td><td>无操作标记</td></tr>
+                <tr><td><code>SupportsCrossEncoding</code></td><td>交叉编码支持</td></tr>
+                <tr><td><code>SupportsLateInteraction</code></td><td>延迟交互支持</td></tr>
+                <tr><td><code>SupportsRealtime</code></td><td>实时推理支持</td></tr>
+                <tr><td><code>SupportsTranscription</code></td><td>语音转录支持</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 插件协议思想 -->
+        <section class="chapter">
+          <div class="chapter-head">
+            <span class="chapter-no">3.7</span>
+            <div>
+              <h2>插件协议思想</h2>
+              <p>Protocol 机制与平台插件的同构关系。</p>
+            </div>
+          </div>
+          <div class="prose">
+            <p>模型类通过<strong>多重继承</strong>组合多个 Protocol，声明自己具备的能力。引擎侧通过 <code>supports_xxx(model)</code> 函数探测模型是否支持某项能力，从而决定是否启用对应的优化路径。</p>
+            <p>这种"插件协议思想"与 vLLM 的平台插件机制是同构的——读懂一个就懂另一个。模型声明能力，引擎按能力调度，平台按能力适配。</p>
+          </div>
+          <div class="code-label">示例：LlamaForCausalLM 的能力声明</div>
+          <pre><code>class LlamaForCausalLM(
+    LocalArgmaxMixin, nn.Module,
+    SupportsLoRA,        # 支持 LoRA 微调
+    SupportsPP,          # 支持流水线并行
+    SupportsEagle,       # 支持 Eagle 投机推理
+    SupportsEagle3,      # 支持 Eagle3 投机推理
+    SupportsQuant        # 支持量化
+):</code></pre>
+        </section>
+
+        <!-- 自测题 -->
+        <details>
+          <summary>自测题</summary>
+          <div class="details-body">
+            <ol>
+              <li>一个模型想支持流水线并行，至少要实现 <code>SupportsPP</code> 里的哪几个成员？</li>
+              <li><code>SupportsEagle</code> 和 <code>SupportsEagle3</code> 的关系是什么？它们共同继承自哪个基础接口？</li>
+              <li>Kimi K3 使用了线性注意力，它应该实现哪些 Protocol 来声明自己的混合架构能力？</li>
+              <li>Protocol 机制和 vLLM 的平台插件机制有什么同构关系？</li>
+            </ol>
+          </div>
+        </details>
+
+        <!-- Page navigation -->
+        <nav class="page-nav">
+          <a class="prev" href="norm-rope.html">← Norm 与 RoPE</a>
+          <a class="next" href="../adaptation/">下一阶段：vllm-ascend 适配 →</a>
+        </nav>
+
+        <footer class="site-footer">
+          <p>Model Architecture Atlas · vLLM Ascend Hub</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>

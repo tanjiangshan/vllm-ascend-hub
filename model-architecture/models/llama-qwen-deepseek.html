@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Llama→Qwen→DeepSeek · 模型对比 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/" class="active"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>对比总览</span></a>
+      <a href="./llama-qwen-deepseek.html" class="active"><span>·</span><span>Llama→Qwen→DeepSeek</span></a>
+      <a href="./glm-kimi-minimax.html"><span>·</span><span>GLM→Kimi→MiniMax</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 05 · Llama→Qwen→DeepSeek</p>
+        <h1>Llama → Qwen → DeepSeek</h1>
+        <p class="hero-lead">从 Llama 基线出发，看 Qwen 的演进路线和 DeepSeek 的核心变体。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">Qwen</span>
+          <div>
+            <h2>Qwen 的演进</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="diagram">
+            <div class="diagram-title">Qwen 演进路线</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell arch">
+                <strong>Qwen2</strong>
+                <small>GQA + QKV bias<br>标准 SwiGLU MLP<br>RoPE 位置编码</small>
+              </div>
+              <div class="diagram-cell variant">
+                <strong>Qwen3</strong>
+                <small>MoE（Mixture of Experts）<br>Top-K 路由<br>共享专家</small>
+              </div>
+              <div class="diagram-cell adapt">
+                <strong>Qwen4 Exp</strong>
+                <small>QSA Attention<br>PLE / Lightning Indexer<br>GBSA / FIA</small>
+              </div>
+            </div>
+          </div>
+
+          <h3>Qwen2：GQA + QKV bias</h3>
+          <p>Qwen2 在 Llama 基础上引入了 QKV bias（查询、键、值投影层带偏置项），这是对标准 Llama 的第一个结构变体。Attention 使用 GQA（Grouped Query Attention），与 Llama 一致。</p>
+
+          <h3>Qwen3：MoE</h3>
+          <p>Qwen3 引入 MoE（Mixture of Experts），将标准 SwiGLU MLP 替换为专家混合层。每个 token 只激活部分专家，大幅降低计算量。</p>
+
+          <h3>Qwen4 Exp：QSA、PLE、Lightning Indexer</h3>
+          <p>Qwen4 Experimental 是结构变体最多的版本：</p>
+          <ul>
+            <li><strong>QSA</strong>（Query-Sparse Attention）：稀疏化注意力计算</li>
+            <li><strong>PLE</strong>（Progressive Layer Expansion）：渐进式层扩展</li>
+            <li><strong>Lightning Indexer</strong>：快速索引机制</li>
+            <li><strong>GBSA / FIA</strong>：更多 Attention 变体</li>
+          </ul>
+          <p>vllm-ascend 适配在 <code>qwen4_exp/</code> 目录，15+ 文件，是四种改装手段全用的最佳样例。</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">DS-1</span>
+          <div>
+            <h2>DeepSeek 核心变体：MLA</h2>
+            <p>Multi-head Latent Attention — 将 KV 投影到低秩空间，推理时只缓存压缩表示。</p>
+          </div>
+        </div>
+        <div class="prose">
+          <h3>标准 GQA vs MLA 的 KV Cache 对比</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>特性</th><th>标准 GQA</th><th>MLA</th></tr></thead>
+              <tbody>
+                <tr><td>KV 存储方式</td><td>完整 K、V 矩阵</td><td>低秩压缩表示</td></tr>
+                <tr><td>Cache 大小</td><td>O(n × d × 2)</td><td>O(n × d_c)（d_c ≪ d）</td></tr>
+                <tr><td>推理时重建</td><td>不需要</td><td>需要解压 K、V</td></tr>
+                <tr><td>内存节省</td><td>—</td><td>显著（~10x）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>MLA 的核心思想：将 Key 和 Value 投影到一个低秩潜在空间（latent space），推理时只缓存压缩后的表示，需要时再解压。这大幅减少了 KV Cache 的内存占用。</p>
+
+          <div class="callout arch">
+            <p><strong>vllm 实现：</strong><code>layers/mla.py</code></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">DS-2</span>
+          <div>
+            <h2>DeepSeek 核心变体：DeepSeekMoE</h2>
+            <p>细粒度专家 + 共享专家 + Top-K 路由。</p>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="card-grid three">
+            <div class="info-card arch">
+              <h4>细粒度专家</h4>
+              <p>256 个专家，每个 token 激活 8 个。专家数量多、单个专家小，提高专家利用率。</p>
+            </div>
+            <div class="info-card skeleton">
+              <h4>共享专家</h4>
+              <p>1-2 个始终激活的共享专家，捕获通用知识，减少路由负担。</p>
+            </div>
+            <div class="info-card variant">
+              <h4>Top-K 路由</h4>
+              <p>Top-K 路由 + 负载均衡损失，确保专家负载均匀分布。</p>
+            </div>
+          </div>
+
+          <div class="callout arch">
+            <p><strong>vllm 实现：</strong><code>layers/fused_moe/</code></p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 05: Llama→Qwen→DeepSeek</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册机制 · vllm-ascend 适配 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/" class="active"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>适配概览</span></a>
+      <a href="./register.html" class="active"><span>·</span><span>注册机制</span></a>
+      <a href="./methods.html"><span>·</span><span>四种改装手段</span></a>
+      <a href="./directory.html"><span>·</span><span>目录化组织</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 04 · 注册机制</p>
+        <h1>注册机制</h1>
+        <p class="hero-lead">ModelRegistry.register_model() 如何让 vllm-ascend 在不修改上游源码的前提下接管模型？</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">机制</span>
+          <div>
+            <h2>register_model() 机制</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>vLLM 通过 <code>ModelRegistry</code> 维护一个"架构名 → 模型类"的映射表。当 vLLM 需要加载某个模型时，它根据 <code>config.json</code> 中的 <code>architectures</code> 字段查找注册表，获取对应的模型类。</p>
+
+          <p>vllm-ascend 利用这个机制，在插件初始化时调用 <code>register_model()</code> 注册自己的实现类。由于插件的注册发生在 vLLM 内置注册之后，<strong>vLLM 查注册表时优先返回插件注册的类</strong>，从而实现 OOT（Out-of-Tree）接管。</p>
+
+          <div class="code-label">注册方式</div>
+          <pre><code>ModelRegistry.register_model(
+    "XxxForCausalLM",
+    "vllm_ascend.models.xxx:AscendXxxForCausalLM"
+)</code></pre>
+
+          <div class="callout arch">
+            <p><strong>OOT 接管流程：</strong></p>
+            <p>① vllm-ascend 插件初始化 → ② 调用 register_model() 注册 Ascend 实现 → ③ vLLM 加载模型时查注册表 → ④ 返回 Ascend 实现类（而非上游类）→ ⑤ 模型在 NPU 上运行</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">示例</span>
+          <div>
+            <h2>注册表示例</h2>
+            <p>以下是 vllm-ascend 中已注册的 10 个模型架构。</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>架构名（architectures）</th><th>Ascend 实现类</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Qwen4ExpForCausalLM</code></td><td><code>qwen4_exp:AscendQwen4ExpForCausalLM</code></td></tr>
+              <tr><td><code>KimiLinearForCausalLM</code></td><td><code>kimi_k3.kimi_k3:AscendKimiLinearForCausalLM</code></td></tr>
+              <tr><td><code>DeepseekV4ForCausalLM</code></td><td><code>deepseek_v4.model:AscendDeepseekV4ForCausalLM</code></td></tr>
+              <tr><td><code>DeepseekV41ForCausalLM</code></td><td><code>deepseek_v41.vl_model:AscendDeepseekV41ForCausalLM</code></td></tr>
+              <tr><td><code>MiniMaxM3SparseForCausalLM</code></td><td><code>minimax_m3:MiniMaxM3SparseForCausalLM</code></td></tr>
+              <tr><td><code>Glm5NextForCausalLM</code></td><td><code>glm5next.model:Glm5NextForCausalLM</code></td></tr>
+              <tr><td><code>Step5ForCausalLM</code></td><td><code>step5.model:AscendStep5ForCausalLM</code></td></tr>
+              <tr><td><code>DeepSeekMTPModel</code></td><td><code>deepseek_mtp:AscendDeepSeekMTP</code></td></tr>
+              <tr><td><code>Qwen3DSparkModel</code></td><td><code>qwen3_dspark:AscendQwen3DSparkForCausalLM</code></td></tr>
+              <tr><td><code>DFlash2DraftModel</code></td><td><code>qwen3_dflash2:DFlash2Qwen3ForCausalLM</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">自测</span>
+          <div>
+            <h2>自测题</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <details>
+            <summary>1. vLLM 如何决定使用哪个模型类？</summary>
+            <div class="details-body">
+              <p>根据 <code>config.json</code> 中的 <code>architectures</code> 字段，在 <code>ModelRegistry</code> 中查找对应的模型类。插件注册的类优先于内置类。</p>
+            </div>
+          </details>
+          <details>
+            <summary>2. OOT（Out-of-Tree）接管的关键步骤是什么？</summary>
+            <div class="details-body">
+              <p>插件初始化时调用 <code>ModelRegistry.register_model()</code>，将架构名映射到 Ascend 实现类。vLLM 后续查表时返回 Ascend 类。</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 04: 注册机制</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

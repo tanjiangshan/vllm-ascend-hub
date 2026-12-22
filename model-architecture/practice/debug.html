@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>断点调试 · 动手实践 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/" class="active"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>实践概览</span></a>
+      <a href="./debug.html" class="active"><span>·</span><span>断点调试</span></a>
+      <a href="./three-pass.html"><span>·</span><span>三遍法</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 06 · 断点调试</p>
+        <h1>断点调试</h1>
+        <p class="hero-lead">通过断点观察 vLLM 的内部数据流，将静态知识转化为动态理解。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">启动</span>
+          <div>
+            <h2>启动命令</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="code-label">NPU 启动</div>
+          <pre><code>vllm serve Qwen/Qwen2.5-0.5B-Instruct</code></pre>
+
+          <div class="code-label">CPU 替代方案（无 NPU 时）</div>
+          <pre><code>vllm serve Qwen/Qwen2.5-0.5B-Instruct --device cpu</code></pre>
+
+          <div class="callout arch">
+            <p><strong>提示：</strong>使用小模型（0.5B）可以减少启动时间和内存占用，专注于理解数据流而非等待加载。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">断点</span>
+          <div>
+            <h2>断点建议</h2>
+            <p>在以下关键位置设断点，观察数据流。</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>断点位置</th><th>观察目标</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>LlamaDecoderLayer.forward</code></td>
+                <td>观察 prefill/decode 的 shape 差异。prefill 时 seq_len &gt; 1，decode 时 seq_len = 1。</td>
+              </tr>
+              <tr>
+                <td><code>Attention.forward</code></td>
+                <td>看 <code>attn_metadata</code>：block table、slot mapping、seq lens。理解 PagedAttention 的内存管理。</td>
+              </tr>
+              <tr>
+                <td><code>vllm_ascend/worker/v2/model_runner.py execute_model</code></td>
+                <td>看模型怎么被调起来：输入如何准备、forward 如何触发、输出如何后处理。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">技巧</span>
+          <div>
+            <h2>调试技巧</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="card-grid">
+            <div class="info-card arch">
+              <h4>观察 shape 变化</h4>
+              <p>在每个断点处打印 tensor 的 shape，追踪数据从 input_ids 到 logits 的维度变化。</p>
+            </div>
+            <div class="info-card skeleton">
+              <h4>对比 prefill / decode</h4>
+              <p>同一个断点在 prefill 和 decode 阶段的数据形状不同，这是理解 KV Cache 的关键。</p>
+            </div>
+            <div class="info-card variant">
+              <h4>追踪 attn_metadata</h4>
+              <p>attn_metadata 包含 block table、slot mapping 等信息，是理解 PagedAttention 的入口。</p>
+            </div>
+            <div class="info-card adapt">
+              <h4>从 model_runner 开始</h4>
+              <p>如果不知道从哪里开始，先在 model_runner 的 execute_model 设断点，然后逐步深入。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 06: 断点调试</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

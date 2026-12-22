@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目录化组织 · vllm-ascend 适配 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/" class="active"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>适配概览</span></a>
+      <a href="./register.html"><span>·</span><span>注册机制</span></a>
+      <a href="./methods.html"><span>·</span><span>四种改装手段</span></a>
+      <a href="./directory.html" class="active"><span>·</span><span>目录化组织</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 04 · 目录化组织</p>
+        <h1>目录化组织</h1>
+        <p class="hero-lead">新模型不再是单文件，而是一个目录。按职责拆分，按三问法逐个拆。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">理念</span>
+          <div>
+            <h2>从单文件到目录</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>早期模型适配通常只有一个 <code>xxx.py</code> 文件。随着模型复杂度增加（MTP、DSpark、多种 Attention 变体、缓存管理等），单文件已无法承载。vllm-ascend 的新模型适配采用<strong>目录化组织</strong>，按职责拆分为多个文件。</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">例1</span>
+          <div>
+            <h2>deepseek_v4</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>文件</th><th>职责</th></tr></thead>
+            <tbody>
+              <tr><td><code>model.py</code></td><td>结构组装 — 主模型类定义</td></tr>
+              <tr><td><code>attention_dispatch.py</code></td><td>attention 变体分发</td></tr>
+              <tr><td><code>cache_config.py</code></td><td>KV cache 规格</td></tr>
+              <tr><td><code>mtp.py</code></td><td>多 token 预测（Multi-Token Prediction）</td></tr>
+              <tr><td><code>dspark.py</code></td><td>DSpark 草稿模型</td></tr>
+              <tr><td><code>model_state.py</code></td><td>状态管理</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">例2</span>
+          <div>
+            <h2>kimi_k3</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>文件</th><th>职责</th></tr></thead>
+            <tbody>
+              <tr><td><code>kimi_k3.py</code></td><td>主模型</td></tr>
+              <tr><td><code>kimi_k3_mtp.py</code></td><td>MTP（Multi-Token Prediction）</td></tr>
+              <tr><td><code>kimi_k3_dspark.py</code></td><td>DSpark 草稿模型</td></tr>
+              <tr><td><code>cache_config.py</code></td><td>缓存配置</td></tr>
+              <tr><td><code>paired_sfa_cache.py</code></td><td>配对 SFA 缓存</td></tr>
+              <tr><td><code>recoverssm_config.py</code></td><td>RecoverSSM 配置</td></tr>
+              <tr><td><code>recoverssm_metadata.py</code></td><td>RecoverSSM 元数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">例3</span>
+          <div>
+            <h2>qwen4_exp（15+ 文件）</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>文件</th><th>职责</th></tr></thead>
+            <tbody>
+              <tr><td><code>model.py</code></td><td>主模型结构</td></tr>
+              <tr><td><code>mtp.py</code></td><td>多 token 预测</td></tr>
+              <tr><td><code>qsa.py</code></td><td>QSA Attention</td></tr>
+              <tr><td><code>ple.py</code></td><td>PLE（Progressive Layer Expansion）</td></tr>
+              <tr><td><code>ple_quant.py</code></td><td>PLE 量化</td></tr>
+              <tr><td><code>ple_embedding.py</code></td><td>PLE Embedding</td></tr>
+              <tr><td><code>ops.py</code></td><td>自定义算子</td></tr>
+              <tr><td><code>lightning_indexer.py</code></td><td>Lightning Indexer</td></tr>
+              <tr><td><code>gbsa.py</code></td><td>GBSA Attention</td></tr>
+              <tr><td><code>fia.py</code></td><td>FIA Attention</td></tr>
+              <tr><td><code>attention_dispatch.py</code></td><td>Attention 变体分发</td></tr>
+              <tr><td><code>cache_config.py</code></td><td>缓存配置</td></tr>
+              <tr><td><code>input_adapter.py</code></td><td>输入适配</td></tr>
+              <tr><td><code>model_state.py</code></td><td>状态管理</td></tr>
+              <tr><td><code>cpu_length_sync.py</code></td><td>CPU 长度同步</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">方法</span>
+          <div>
+            <h2>读目录化模型的方法</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="callout adapt">
+            <p><strong>两步走：</strong></p>
+            <p>① 先看 <code>__init__.py</code> 导出什么 —— 确定入口和公开接口。</p>
+            <p>② 再按三问法逐个文件拆 —— 每个文件的 upstream 父类是谁？重写了哪些方法？替换发生在 import 期还是运行期？</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 04: 目录化组织</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

@@ -203,6 +203,7 @@ select, input[type="search"], input[type="number"], textarea { width: 100%; marg
 .filter-bar { display: flex; gap: 10px; max-width: 1300px; margin: 0 auto 20px; }
 .filter-bar input { max-width: 520px; margin: 0; }
 .filter-bar select { width: auto; margin: 0; }
+.filter-count { align-self: center; color: var(--faint); font-size: 11px; white-space: nowrap; }
 .empty-state { padding: 30px; color: var(--muted); text-align: center; }
 
 .flag-hero { max-width: 1100px; margin: 0 auto; padding: 42px 0 30px; }
@@ -309,7 +310,8 @@ tr:last-child td { border-bottom: 0; }
   .brand { font-size: 12px; }
   .brand-mark { width: 13px; height: 19px; }
   .top-actions { gap: 4px; }
-  .tool { padding: 4px 7px; font-size: 10px; }
+  .tool { padding: 4px 7px; font-size: 10px; white-space: nowrap; }
+  .nav-toggle { white-space: nowrap; }
   .search-open { min-width: 0; padding: 5px 8px; }
   .search-open span { display: none; }
   .sidebar { top: 60px; height: calc(100vh - 60px); }

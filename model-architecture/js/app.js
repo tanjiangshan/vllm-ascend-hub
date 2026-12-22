@@ -1,264 +1,221 @@
-/* Model Architecture Atlas: dependency-free rendering, navigation and interactions. */
+/* Model Architecture shared JS: theme, progress, nav, copy, details, print, checklist. */
 (function () {
   "use strict";
-  var data = window.ARCH_DATA || {};
-  var chapters = Array.from(document.querySelectorAll("main > .chapter"));
-  var navLinks = Array.from(document.querySelectorAll(".chapter-nav a"));
 
-  function esc(value) {
-    return String(value).replace(/[&<>'"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
-    });
+  /* ---------- Theme toggle ---------- */
+  var THEME_KEY = "ma-theme";
+  var root = document.documentElement;
+
+  function getPreferredTheme() {
+    var stored = localStorage.getItem(THEME_KEY);
+    if (stored === "light" || stored === "dark") return stored;
+    return "dark"; // default dark
   }
-  function byId(id) { return document.getElementById(id); }
 
-  // --- Theme toggle ---
-  function setupThemeToggle() {
-    var button = document.querySelector("[data-theme-toggle]");
-    if (!button) return;
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      button.textContent = dark ? "切换浅色" : "切换暗色";
-      button.setAttribute("aria-pressed", String(dark));
-      button.setAttribute("aria-label", dark ? "切换到浅色主题" : "切换到暗色主题");
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
+    var btn = document.querySelector(".tool-button.theme-toggle");
+    if (btn) {
+      btn.textContent = theme === "dark" ? "☀️ 浅色" : "🌙 暗色";
+      btn.setAttribute("aria-label", theme === "dark" ? "切换到浅色主题" : "切换到暗色主题");
     }
-    button.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      sync();
-    });
-    sync();
   }
 
-  // --- Reading progress ---
-  function setupProgress() {
+  function initTheme() {
+    applyTheme(getPreferredTheme());
+    var btn = document.querySelector(".tool-button.theme-toggle");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var current = root.getAttribute("data-theme") || "dark";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+    }
+  }
+
+  /* ---------- Reading progress bar ---------- */
+  function initProgress() {
     var bar = document.querySelector(".progress span");
-    var status = document.querySelector(".reading-status");
     if (!bar) return;
     function update() {
-      var scrollTop = window.scrollY;
+      var scrollTop = window.scrollY || document.documentElement.scrollTop;
       var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      var pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
       bar.style.width = pct + "%";
-      if (status) status.textContent = "阅读进度 " + pct + "%";
     }
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
   }
 
-  // --- Chapter navigation highlight ---
-  function setupNavHighlight() {
-    if (!chapters.length || !navLinks.length) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var id = entry.target.id;
-          navLinks.forEach(function (link) {
-            link.classList.toggle("active", link.getAttribute("href") === "#" + id);
-          });
-        }
-      });
-    }, { rootMargin: "-20% 0px -60% 0px" });
-    chapters.forEach(function (ch) { observer.observe(ch); });
-  }
-
-  // --- Mobile nav ---
-  function setupMobileNav() {
-    var select = byId("mobileChapterSelect");
-    if (!select) return;
-    chapters.forEach(function (ch) {
-      var title = ch.querySelector("h2");
-      if (title) {
-        var opt = document.createElement("option");
-        opt.value = ch.id;
-        opt.textContent = title.textContent;
-        select.appendChild(opt);
+  /* ---------- Sidebar active page highlight ---------- */
+  function initSidebarHighlight() {
+    var path = window.location.pathname;
+    var filename = path.substring(path.lastIndexOf("/") + 1) || "index.html";
+    var links = document.querySelectorAll(".chapter-nav a");
+    links.forEach(function (a) {
+      var href = a.getAttribute("href");
+      if (!href) return;
+      var linkFile = href.substring(href.lastIndexOf("/") + 1);
+      if (linkFile === filename) {
+        a.classList.add("active");
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.classList.remove("active");
+        a.removeAttribute("aria-current");
       }
     });
-    select.addEventListener("change", function () {
-      var target = byId(select.value);
-      if (target) target.scrollIntoView({ behavior: "smooth" });
-    });
   }
 
-  // --- Code copy ---
-  function setupCodeCopy() {
-    document.querySelectorAll("pre").forEach(function (pre) {
+  /* ---------- Mobile navigation ---------- */
+  function initMobileNav() {
+    var menuBtn = document.querySelector(".mobile-menu");
+    var mobileNav = document.querySelector(".mobile-nav");
+    if (!menuBtn || !mobileNav) return;
+
+    menuBtn.addEventListener("click", function () {
+      var isHidden = mobileNav.hasAttribute("hidden");
+      if (isHidden) {
+        mobileNav.removeAttribute("hidden");
+        menuBtn.setAttribute("aria-expanded", "true");
+      } else {
+        mobileNav.setAttribute("hidden", "");
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    var select = mobileNav.querySelector("select");
+    if (select) {
+      select.addEventListener("change", function () {
+        var url = select.value;
+        if (url) window.location.href = url;
+      });
+      // Set current page as selected
+      var path = window.location.pathname;
+      var filename = path.substring(path.lastIndexOf("/") + 1) || "index.html";
+      for (var i = 0; i < select.options.length; i++) {
+        var optVal = select.options[i].value;
+        var optFile = optVal.substring(optVal.lastIndexOf("/") + 1);
+        if (optFile === filename) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+    }
+  }
+
+  /* ---------- Code copy buttons ---------- */
+  function initCopyButtons() {
+    var pres = document.querySelectorAll("pre");
+    pres.forEach(function (pre) {
+      // Skip if button already exists
+      if (pre.querySelector(".copy-code")) return;
       var btn = document.createElement("button");
       btn.className = "copy-code";
       btn.textContent = "复制";
+      btn.setAttribute("aria-label", "复制代码");
       btn.addEventListener("click", function () {
-        var code = pre.querySelector("code") || pre;
-        navigator.clipboard.writeText(code.textContent).then(function () {
+        var code = pre.querySelector("code");
+        var text = code ? code.textContent : pre.textContent;
+        // Remove the button text from copied content
+        text = text.replace(/^复制\n?/, "");
+        navigator.clipboard.writeText(text).then(function () {
           btn.textContent = "已复制";
-          setTimeout(function () { btn.textContent = "复制"; }, 1500);
+          setTimeout(function () { btn.textContent = "复制"; }, 2000);
+        }).catch(function () {
+          // Fallback
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          btn.textContent = "已复制";
+          setTimeout(function () { btn.textContent = "复制"; }, 2000);
         });
       });
+      pre.style.position = "relative";
       pre.appendChild(btn);
     });
   }
 
-  // --- Expand/collapse details ---
-  function setupExpandDetails() {
-    var btn = document.querySelector("[data-expand-details]");
-    if (!btn) return;
-    var expanded = false;
-    btn.addEventListener("click", function () {
-      expanded = !expanded;
-      document.querySelectorAll("details").forEach(function (d) { d.open = expanded; });
-      btn.textContent = expanded ? "收起扩展内容" : "展开扩展内容";
+  /* ---------- Details expand/collapse ---------- */
+  function initDetails() {
+    // Expand/collapse all buttons (optional, if present)
+    var expandBtn = document.querySelector(".tool-button.expand-all");
+    var collapseBtn = document.querySelector(".tool-button.collapse-all");
+    if (expandBtn) {
+      expandBtn.addEventListener("click", function () {
+        document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+      });
+    }
+    if (collapseBtn) {
+      collapseBtn.addEventListener("click", function () {
+        document.querySelectorAll("details").forEach(function (d) { d.open = false; });
+      });
+    }
+  }
+
+  /* ---------- Print (expand all details) ---------- */
+  function initPrint() {
+    var printBtn = document.querySelector(".tool-button.print-btn");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        // Expand all details before printing
+        var details = document.querySelectorAll("details");
+        var states = [];
+        details.forEach(function (d, i) {
+          states[i] = d.open;
+          d.open = true;
+        });
+        window.print();
+        // Restore states after print dialog closes
+        setTimeout(function () {
+          details.forEach(function (d, i) { d.open = states[i]; });
+        }, 500);
+      });
+    }
+
+    // Also handle browser print via beforeprint/afterprint
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) {
+        d.setAttribute("data-was-open", d.open ? "1" : "");
+        d.open = true;
+      });
+    });
+    window.addEventListener("afterprint", function () {
+      document.querySelectorAll("details").forEach(function (d) {
+        if (!d.getAttribute("data-was-open")) d.open = false;
+        d.removeAttribute("data-was-open");
+      });
     });
   }
 
-  // --- Print ---
-  function setupPrint() {
-    var btn = document.querySelector("[data-print]");
-    if (!btn) return;
-    btn.addEventListener("click", function () {
-      // Expand all details before printing
-      var details = document.querySelectorAll("details");
-      var states = [];
-      details.forEach(function (d, i) { states[i] = d.open; d.open = true; });
-      window.print();
-      // Restore
-      details.forEach(function (d, i) { d.open = states[i]; });
-    });
-  }
-
-  // --- Glossary dialogs ---
-  function setupGlossaryDialogs() {
-    document.querySelectorAll("[data-dialog-open]").forEach(function (trigger) {
-      trigger.addEventListener("click", function () {
-        var dialogId = trigger.getAttribute("data-dialog-open");
-        var dialog = byId(dialogId);
-        if (dialog && dialog.tagName === "DIALOG") {
-          dialog.showModal();
+  /* ---------- Checklist interaction ---------- */
+  function initChecklist() {
+    var items = document.querySelectorAll(".checklist input[type='checkbox']");
+    items.forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var label = cb.nextElementSibling;
+        if (label && label.tagName === "LABEL") {
+          // CSS handles the strikethrough via :checked + label
         }
       });
     });
-    document.querySelectorAll("dialog .dialog-close").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        btn.closest("dialog").close();
-      });
-    });
-    // Close on backdrop click
-    document.querySelectorAll("dialog").forEach(function (dialog) {
-      dialog.addEventListener("click", function (e) {
-        if (e.target === dialog) dialog.close();
-      });
-    });
   }
 
-  // --- Render model comparison table ---
-  function renderModelComparison() {
-    var tbody = byId("modelComparisonBody");
-    if (!tbody || !data.modelComparison) return;
-    var models = ["llama", "qwen", "deepseek", "glm", "kimi", "minimax"];
-    var modelNames = { llama: "Llama", qwen: "Qwen", deepseek: "DeepSeek", glm: "GLM", kimi: "Kimi", minimax: "MiniMax" };
-    tbody.innerHTML = data.modelComparison.map(function (row) {
-      var cells = models.map(function (m) {
-        var val = row[m] || "—";
-        var isBase = row.llama === val && m !== "llama";
-        var cls = isBase ? "same-text" : "";
-        if (!isBase && m !== "llama" && row.llama !== "—" && val !== "—" && val !== row.llama) {
-          cls = "diff-highlight";
-        }
-        return '<td class="' + cls + '">' + esc(val) + "</td>";
-      }).join("");
-      return "<tr><td>" + esc(row.feature) + "</td>" + cells + "</tr>";
-    }).join("");
-  }
-
-  // --- Render backend map ---
-  function renderBackendMap() {
-    var tbody = byId("backendMapBody");
-    if (!tbody || !data.backendMap) return;
-    tbody.innerHTML = data.backendMap.map(function (row) {
-      return "<tr><td>" + (row.mla ? "✓" : "—") + "</td>" +
-        "<td>" + (row.sparse ? "✓" : "—") + "</td>" +
-        "<td>" + (row.compress ? "✓" : "—") + "</td>" +
-        '<td class="backend-path">' + esc(row.backend) + "</td>" +
-        '<td class="backend-path">' + esc(row.path) + "</td></tr>";
-    }).join("");
-  }
-
-  // --- Render protocol groups ---
-  function renderProtocolGroups() {
-    var root = byId("protocolGrid");
-    if (!root || !data.protocolGroups) return;
-    root.innerHTML = data.protocolGroups.map(function (group) {
-      var tags = group.protocols.map(function (p) {
-        return '<span class="proto-tag">' + esc(p) + "</span>";
-      }).join("");
-      return '<div class="protocol-group"><h4>' + esc(group.name) + "</h4>" +
-        '<div class="proto-list">' + tags + "</div></div>";
-    }).join("");
-  }
-
-  // --- Render linear family ---
-  function renderLinearFamily() {
-    var tbody = byId("linearFamilyBody");
-    if (!tbody || !data.linearFamily) return;
-    tbody.innerHTML = data.linearFamily.map(function (row) {
-      return "<tr><td>" + esc(row.name) + " <span class=\"small muted\">(:" + row.line + ")</span></td>" +
-        "<td>" + esc(row.split) + "</td>" +
-        "<td>" + esc(row.usage) + "</td>" +
-        "<td>" + esc(row.desc) + "</td></tr>";
-    }).join("");
-  }
-
-  // --- Render adaptation methods ---
-  function renderAdaptMethods() {
-    var root = byId("adaptCards");
-    if (!root || !data.adaptMethods) return;
-    root.innerHTML = data.adaptMethods.map(function (m) {
-      return '<div class="adapt-card">' +
-        '<span class="adapt-method ' + esc(m.methodEn) + '">' + esc(m.method) + "</span>" +
-        "<h4>" + esc(m.method) + "</h4>" +
-        "<p>" + esc(m.desc) + "</p>" +
-        '<p style="margin-top:8px"><code>' + esc(m.example) + "</code></p>" +
-        '<p class="small muted" style="margin-top:4px">' + esc(m.file) + "</p></div>";
-    }).join("");
-  }
-
-  // --- Render model registry ---
-  function renderModelRegistry() {
-    var tbody = byId("modelRegistryBody");
-    if (!tbody || !data.modelRegistry) return;
-    tbody.innerHTML = data.modelRegistry.map(function (row) {
-      return "<tr><td><code>" + esc(row.arch) + "</code></td>" +
-        "<td><code>" + esc(row.impl) + "</code></td></tr>";
-    }).join("");
-  }
-
-  // --- Checklist interaction ---
-  function setupChecklist() {
-    document.querySelectorAll(".check-box").forEach(function (box) {
-      box.addEventListener("click", function () {
-        box.classList.toggle("checked");
-        var text = box.nextElementSibling;
-        if (text) text.classList.toggle("done");
-      });
-    });
-  }
-
-  // --- Init ---
+  /* ---------- Init all ---------- */
   function init() {
-    setupThemeToggle();
-    setupProgress();
-    setupNavHighlight();
-    setupMobileNav();
-    setupCodeCopy();
-    setupExpandDetails();
-    setupPrint();
-    setupGlossaryDialogs();
-    renderModelComparison();
-    renderBackendMap();
-    renderProtocolGroups();
-    renderLinearFamily();
-    renderAdaptMethods();
-    renderModelRegistry();
-    setupChecklist();
+    initTheme();
+    initProgress();
+    initSidebarHighlight();
+    initMobileNav();
+    initCopyButtons();
+    initDetails();
+    initPrint();
+    initChecklist();
   }
 
   if (document.readyState === "loading") {

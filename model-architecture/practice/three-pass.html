@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三遍法 · 动手实践 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/" class="active"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html"><span>·</span><span>实践概览</span></a>
+      <a href="./debug.html"><span>·</span><span>断点调试</span></a>
+      <a href="./three-pass.html" class="active"><span>·</span><span>三遍法</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 06 · 三遍法</p>
+        <h1>三遍法</h1>
+        <p class="hero-lead">新模型 = 骨架 + 变体清单。三遍读完任何一个新模型。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">流程</span>
+          <div>
+            <h2>三遍法流程</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="diagram">
+            <div class="diagram-title">三遍法</div>
+            <div class="flow-step">
+              <div class="step-no">1</div>
+              <div class="step-content">
+                <div class="step-name">第一遍：骨架</div>
+                <div class="step-desc">找 XxxModel 类，列出子模块（Embedding、Layers、Norm、LM Head）</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="step-no">2</div>
+              <div class="step-content">
+                <div class="step-name">第二遍：变体</div>
+                <div class="step-desc">对照 Llama 逐项找差异（Attention 类型？MLP 类型？归一化？位置编码？）</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="step-no">3</div>
+              <div class="step-content">
+                <div class="step-name">第三遍：适配</div>
+                <div class="step-desc">切到 vllm-ascend，用三问法找适配点（父类？重写？替换时机？）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">坑</span>
+          <div>
+            <h2>常见坑与建议</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <details>
+            <summary>坑 1：试图逐行读完整个文件</summary>
+            <div class="details-body">
+              <p><strong>建议：</strong>不要逐行读。第一遍只看类定义和 __init__ 方法，列出子模块。forward 方法留到第二遍。</p>
+            </div>
+          </details>
+          <details>
+            <summary>坑 2：忽略 config 文件</summary>
+            <div class="details-body">
+              <p><strong>建议：</strong>先看 config.json 中的 architectures 字段和关键参数（hidden_size、num_layers、num_attention_heads），再去看代码。</p>
+            </div>
+          </details>
+          <details>
+            <summary>坑 3：混淆 upstream 和 ascend 代码</summary>
+            <div class="details-body">
+              <p><strong>建议：</strong>第一遍和第二遍只看 upstream vLLM 代码，第三遍才切到 vllm-ascend。不要混着看。</p>
+            </div>
+          </details>
+          <details>
+            <summary>坑 4：跳过 __init__.py</summary>
+            <div class="details-body">
+              <p><strong>建议：</strong>目录化模型的 __init__.py 告诉你导出了什么，是入口地图。先看 __init__.py 再看具体文件。</p>
+            </div>
+          </details>
+          <details>
+            <summary>坑 5：试图理解每一行算子实现</summary>
+            <div class="details-body">
+              <p><strong>建议：</strong>算子实现（如 RMSNorm 的 CUDA kernel）不需要逐行理解。知道它做什么（接口）比知道它怎么做（实现）更重要。</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">公式</span>
+          <div>
+            <h2>核心公式</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="formula">
+            新模型 = 骨架 + 变体清单
+            <small>骨架来自 Llama 基线，变体清单通过三遍法逐项确认</small>
+          </div>
+
+          <div class="callout skeleton">
+            <p><strong>实践任务：</strong>选一个你没读过的模型（如 Step5、DFlash2），用三遍法读完，写出它的变体清单。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 06: 三遍法</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

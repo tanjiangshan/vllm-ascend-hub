@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attention 委托链 — 框架抽象 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/" class="active"><span>03</span>框架抽象</a>
+        <a href="attention.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>Attention 委托链</a>
+        <a href="linear.html" style="padding-left:36px;font-size:12px;"><span></span>Linear 家族</a>
+        <a href="norm-rope.html" style="padding-left:36px;font-size:12px;"><span></span>Norm 与 RoPE</a>
+        <a href="protocols.html" style="padding-left:36px;font-size:12px;"><span></span>能力协议</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：Attention 委托链</p>
+        <p>模型侧 → 框架层 → Backend 三层委托</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 03 — 框架抽象</p>
+          <h1>Attention 委托链</h1>
+          <p class="hero-lead">从模型文件到平台 backend，Attention 计算经过三层委托。模型文件只负责"算什么"，框架负责"怎么算"。</p>
+        </section>
+
+        <!-- Three-tier delegation -->
+        <section class="chapter" id="delegation">
+          <div class="chapter-head">
+            <span class="chapter-no">3.1</span>
+            <div>
+              <h2>三层委托</h2>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>层级</th><th>文件</th><th>类</th><th>职责</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>模型侧入口</td>
+                  <td><code>layers/attention/attention.py:229</code></td>
+                  <td><code>Attention</code></td>
+                  <td>接收 Q/K/V，选择 backend，调用 backend 执行</td>
+                </tr>
+                <tr>
+                  <td>接口契约</td>
+                  <td><code>layers/attention_layer_base.py</code></td>
+                  <td><code>AttentionLayerBase</code></td>
+                  <td>定义 backend 必须实现的接口（forward、swap_blocks 等）</td>
+                </tr>
+                <tr>
+                  <td>真正干活的</td>
+                  <td><code>v1/attention/backend/</code></td>
+                  <td>各 Backend</td>
+                  <td>FlashAttn、AscendAttn、MLA 等具体实现</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="diagram">
+            <div class="diagram-title">Attention 调用链</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell arch">
+                <strong>LlamaAttention</strong>
+                <small>qkv_proj → RoPE<br>self.attn(q, k, v)</small>
+              </div>
+              <div class="diagram-cell skeleton">
+                <strong>Attention</strong>
+                <small>选择 backend<br>backend.forward(q, k, v)</small>
+              </div>
+              <div class="diagram-cell variant">
+                <strong>Backend</strong>
+                <small>FlashAttn / AscendAttn<br>真正执行计算</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- vllm-ascend Backend Selection -->
+        <section class="chapter" id="backend-selection">
+          <div class="chapter-head">
+            <span class="chapter-no">3.2</span>
+            <div>
+              <h2>vllm-ascend 的 Backend 选择逻辑</h2>
+              <p>backend 是什么时候、由谁选出来的？</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <p>在 vllm-ascend 中，backend 的选择发生在 <strong>模型初始化阶段</strong>，由 <code>Attention</code> 类的构造函数完成。选择逻辑基于三个配置标志：</p>
+            <ul>
+              <li><code>use_mla</code> — 是否使用 Multi-head Latent Attention（DeepSeek 系列）</li>
+              <li><code>use_sparse</code> — 是否使用稀疏注意力</li>
+              <li><code>use_compress</code> — 是否使用 KV 压缩</li>
+            </ul>
+          </div>
+
+          <div class="table-wrap">
+            <table class="backend-table">
+              <thead>
+                <tr><th>use_mla</th><th>use_sparse</th><th>use_compress</th><th>Backend</th><th>路径</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>✓</td><td>—</td><td>—</td><td class="backend-path">AscendMLABackend</td><td class="backend-path">mla_v1</td></tr>
+                <tr><td>—</td><td>—</td><td>—</td><td class="backend-path">AscendAttentionBackend</td><td class="backend-path">attention_v1</td></tr>
+                <tr><td>✓</td><td>✓</td><td>—</td><td class="backend-path">AscendSFABackend</td><td class="backend-path">sfa_v1</td></tr>
+                <tr><td>✓</td><td>—</td><td>✓</td><td class="backend-path">AscendDSABackend</td><td class="backend-path">dsa_v1</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong>选择优先级：</strong>FA3（Flash Attention 3）→ Flash Attention → 查表选择。如果平台支持 FA3 且模型兼容，优先使用 FA3；否则尝试 Flash Attention；最后根据 (use_mla, use_sparse, use_compress) 查表选择 vllm-ascend 的专用 backend。
+          </div>
+
+          <div class="callout variant">
+            <strong>核心问题：</strong>backend 是在 <code>Attention.__init__()</code> 中选出的，而非 forward 时。这意味着 backend 选择在模型加载阶段就确定了，运行时不会切换。
+          </div>
+        </section>
+
+        <!-- Code -->
+        <section class="chapter" id="code">
+          <div class="chapter-head">
+            <span class="chapter-no">3.3</span>
+            <div>
+              <h2>关键代码</h2>
+            </div>
+          </div>
+
+          <div class="code-label">Attention.__init__ — backend 选择（简化）</div>
+          <pre><code>class Attention(nn.Module):
+    def __init__(self, num_heads, head_size, ...):
+        # 根据配置选择 backend
+        if use_fa3:
+            self.backend = FlashAttn3Backend(...)
+        elif use_flash_attn:
+            self.backend = FlashAttnBackend(...)
+        elif use_mla and use_sparse:
+            self.backend = AscendSFABackend(...)
+        elif use_mla and use_compress:
+            self.backend = AscendDSABackend(...)
+        elif use_mla:
+            self.backend = AscendMLABackend(...)
+        else:
+            self.backend = AscendAttentionBackend(...)</code></pre>
+
+          <div class="code-label">Attention.forward — 委托给 backend</div>
+          <pre><code>def forward(self, q, k, v, ...):
+    return self.backend.forward(q, k, v, ...)</code></pre>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 03: 框架抽象 — Attention 委托链</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

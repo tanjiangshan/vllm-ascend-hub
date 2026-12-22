@@ -165,6 +165,18 @@ def page(title: str, body: str, *, depth=1, lang="zh", description="", section="
     p = "" if depth == 0 else rel_prefix(depth)
     other = "en" if lang == "zh" else "zh"
     other_text = "English" if lang == "zh" else "中文"
+    ui = {
+        "search": "搜索" if lang == "zh" else "Search",
+        "theme": "切换浅色" if lang == "zh" else "Light theme",
+        "print": "打印" if lang == "zh" else "Print",
+        "nav": "导航" if lang == "zh" else "Menu",
+        "placeholder": "搜索开关、--参数、问题或主题…" if lang == "zh" else "Search flags, --args, topics or versions…",
+        "hint": "支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。" if lang == "zh" else "Search flags, --args and versions; ↑↓ to select, Enter to open.",
+        "close": "关闭搜索" if lang == "zh" else "Close search",
+        "skip": "跳到正文" if lang == "zh" else "Skip to content",
+        "learning": "按问题学习" if lang == "zh" else "Learn by problem",
+        "offline": "纯静态 · 可离线 · 无 CDN" if lang == "zh" else "Static · Offline · No CDN",
+    }
     nav = [
         ("home", f"{p}index.html", "学习路径" if lang == "zh" else "Learning path"),
         ("topics", f"{p}topics/index.html", "专题图鉴" if lang == "zh" else "Topics"),
@@ -176,41 +188,42 @@ def page(title: str, body: str, *, depth=1, lang="zh", description="", section="
     links = "\n".join(f'<a href="{href}" class="{"active" if key == section else ""}">{esc(label)}</a>' for key, href, label in nav)
     topic_links = "\n".join(f'<a href="{p}topics/{t["slug"]}.html"><span>{t["number"]}</span>{esc(t["title"] if lang == "zh" else t["title_en"])}</a>' for t in TOPICS)
     return f'''<!doctype html>
-<html lang="{lang}" data-theme="dark">
+<html lang="{'en' if lang == 'en' else 'zh-CN'}" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · vLLM Ascend 特性开关图鉴</title>
 <meta name="description" content="{esc(description or title)}">
 <meta name="color-scheme" content="dark light">
+<script>(function(){try{var t=localStorage.getItem("hub-theme")||localStorage.getItem("atlas-theme");if(!t&&window.matchMedia)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t||"dark");}catch(e){}})();</script>
 <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{p}assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="{p}css/atlas.css">
 {extra_head}
 </head>
 <body>
-<a class="skip-link" href="#main">跳到正文</a>
+<a class="skip-link" href="#main">{ui['skip']}</a>
 <header class="topbar">
   <a class="brand" href="{p}index.html"><span class="brand-mark" aria-hidden="true"></span><span>Feature Flag <strong>Atlas</strong><small>vLLM Ascend · 特性开关图鉴</small></span></a>
-  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">导航</button>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="展开导航">{ui['nav']}</button>
   <div class="top-actions">
-    <button class="search-open" type="button" data-search-open aria-label="搜索"><span>搜索</span><kbd>/</kbd></button>
+    <button class="search-open" type="button" data-search-open aria-label="{ui['search']}"><span>{ui['search']}</span><kbd>/</kbd></button>
     <button class="tool" type="button" data-lang-toggle data-lang="{other}">{other_text}</button>
-    <button class="tool" type="button" data-theme-toggle>切换浅色</button>
-    <button class="tool print-tool" type="button" data-print>打印</button>
+    <button class="tool" type="button" data-theme-toggle>{ui['theme']}</button>
+    <button class="tool print-tool" type="button" data-print>{ui['print']}</button>
   </div>
   <div class="progress" aria-hidden="true"><span></span></div>
 </header>
 <div class="shell">
 <aside class="sidebar" data-sidebar>
   <nav class="main-nav" aria-label="主导航">{links}</nav>
-  <div class="side-label">按问题学习</div>
+  <div class="side-label">{ui['learning']}</div>
   <nav class="topic-nav">{topic_links}</nav>
-  <div class="sidebar-foot"><a href="{p}../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>纯静态 · 可离线 · 无 CDN</div>
+  <div class="sidebar-foot"><a href="{p}../speculative-decoding/index.html">投机推理技术图鉴 ↗</a><br>{ui['offline']}</div>
 </aside>
 <main id="main" class="main">{body}</main>
 </div>
 <dialog class="search-dialog" data-search-dialog aria-label="全站搜索">
-  <div class="search-head"><input type="search" data-search-input placeholder="搜索开关、--参数、问题或主题…" autocomplete="off"><button type="button" data-search-close aria-label="关闭搜索">×</button></div>
-  <div class="search-hint">支持中文、配置键、前导 -- 与版本号；↑↓ 选择，Enter 打开。</div>
+  <div class="search-head"><input type="search" data-search-input placeholder="{ui['placeholder']}" aria-label="{ui['search']}" autocomplete="off"><button type="button" data-search-close aria-label="{ui['close']}">×</button></div>
+  <div class="search-hint">{ui['hint']}</div>
   <div class="search-results" data-search-results></div>
 </dialog>
 <script src="{p}js/data.js"></script><script src="{p}js/atlas.js"></script>
@@ -309,7 +322,7 @@ def build_topics(flags):
 
 def build_flags(flags):
     cards = "".join(flag_card(dict(f, _link_prefix="sibling")) for f in flags)
-    body = f'''<header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list>{cards}</div><p class="empty-state" data-empty hidden>当前筛选没有结果。清空筛选或改用全站搜索。</p>'''
+    body = f'''<header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter aria-label="筛选特性开关" placeholder="在当前列表筛选…"><select data-status-filter aria-label="按状态筛选"><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button><output class="filter-count" data-filter-count aria-live="polite"></output></div><div class="flag-list" data-filter-list>{cards}</div><p class="empty-state" data-empty hidden>当前筛选没有结果。清空筛选或改用全站搜索。</p>'''
     (OUT / "flags" / "index.html").write_text(page("特性开关总览", body, section="flags"), encoding="utf-8")
     for f in flags:
         source = SRC / "docs" / "flags" / f"{f['slug']}.md"
@@ -377,7 +390,7 @@ def build_engine_args(args):
             label = f'<a href="{a["arg"]}.html"><code>--{esc(a["arg"])}</code></a>' if a.get("detail_page") else f'<code>--{esc(a["arg"])}</code>'
             rows.append(f'<tr id="arg-{esc(a["arg"])}" data-search-row><td>{label}</td><td><code>{esc(a["type"])}</code></td><td><code>{esc(default_value(a["default"]))}</code></td><td>{esc(a["desc"]["zh"])}</td><td>{evidence_cell(a)}</td></tr>')
         sections.append(f'<section class="arg-category"><h2>{esc(zh)}</h2><div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认</th><th>Ascend 语境</th><th>官方示例 / 来源</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
-    body = f'''<header class="page-hero"><span class="section-label">111 evidenced CLI arguments</span><h1>引擎参数</h1><p>只收录官方 vllm-ascend 文档真实出现、且 vLLM 源码中存在的参数。类型与默认值来自源码，示例来自官方文档。</p><details class="evidence-explainer"><summary>如何读“官方示例 / 来源”</summary><p>示例值是官方教程在特定模型和部署场景中的用法，不是推荐默认值。点击来源模型可回到对应教程核验；有多个示例时，+N 表示当前参数还收录了其他场景。标记“文档用法 · 源码定义”表示该参数有官方使用证据，但未摘录具体示例值。</p></details></header><div class="filter-bar"><input type="search" data-table-filter placeholder="筛选 --参数、说明或类型…"><button data-search-open>全站搜索</button></div>{''.join(sections)}'''
+    body = f'''<header class="page-hero"><span class="section-label">111 evidenced CLI arguments</span><h1>引擎参数</h1><p>只收录官方 vllm-ascend 文档真实出现、且 vLLM 源码中存在的参数。类型与默认值来自源码，示例来自官方文档。</p><details class="evidence-explainer"><summary>如何读“官方示例 / 来源”</summary><p>示例值是官方教程在特定模型和部署场景中的用法，不是推荐默认值。点击来源模型可回到对应教程核验；有多个示例时，+N 表示当前参数还收录了其他场景。标记“文档用法 · 源码定义”表示该参数有官方使用证据，但未摘录具体示例值。</p></details></header><div class="filter-bar"><input type="search" data-table-filter aria-label="筛选引擎参数" placeholder="筛选 --参数、说明或类型…"><button data-search-open>全站搜索</button><output class="filter-count" data-table-count aria-live="polite"></output></div>{''.join(sections)}'''
     (OUT / "engine-args" / "index.html").write_text(page("引擎参数", body, section="engine"), encoding="utf-8")
     for a in args:
         if not a.get("detail_page"):
@@ -408,7 +421,7 @@ def build_reference(flags):
         cells = "".join(f'<td class="version-cell {"yes" if f["version_support"].get(v) else "no"}">{"✓" if f["version_support"].get(v) else "—"}</td>' for v in VERSIONS)
         note = f.get("version_note", {}).get("zh", "")
         rows.append(f'<tr data-search-row><td><a href="../flags/{f["slug"]}.html"><code>{esc(f["key"])}</code></a></td>{cells}<td>{esc(note)}</td></tr>')
-    body = f'''<header class="page-hero"><span class="section-label">Source-verified versions</span><h1>版本支持矩阵</h1><p>列名使用上游真实 tag。v0.32.0 与 v0.34.0 当前只有 rc tag；main 是移动的开发分支。</p></header><div class="callout"><strong>读表边界</strong><p>✓ 表示该版本源码中存在配置读取点；— 表示未引入或已移除。存在不等于当前模型与部署组合一定支持。</p></div><div class="filter-bar"><input type="search" data-table-filter placeholder="筛选配置键或备注…"></div><div class="table-wrap"><table class="matrix"><thead><tr><th>配置键</th>{''.join(f'<th>{v}</th>' for v in VERSIONS)}<th>备注</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>'''
+    body = f'''<header class="page-hero"><span class="section-label">Source-verified versions</span><h1>版本支持矩阵</h1><p>列名使用上游真实 tag。v0.32.0 与 v0.34.0 当前只有 rc tag；main 是移动的开发分支。</p></header><div class="callout"><strong>读表边界</strong><p>✓ 表示该版本源码中存在配置读取点；— 表示未引入或已移除。存在不等于当前模型与部署组合一定支持。</p></div><div class="filter-bar"><input type="search" data-table-filter aria-label="筛选版本矩阵" placeholder="筛选配置键或备注…"><output class="filter-count" data-table-count aria-live="polite"></output></div><div class="table-wrap"><table class="matrix"><thead><tr><th>配置键</th>{''.join(f'<th>{v}</th>' for v in VERSIONS)}<th>备注</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>'''
     (OUT / "reference" / "version-matrix.html").write_text(page("版本支持矩阵", body, section="reference"), encoding="utf-8")
     for slug, title, source_name in [("migration", "环境变量迁移", "migration.md"), ("version-history", "版本历史", "version-history.md"), ("env-vars", "环境变量", "env-vars.md")]:
         content = convert_markdown(read_doc(source_name))
@@ -442,6 +455,17 @@ def build_guides():
 
 def build_search_data(flags, args):
     docs = []
+    pd_rules = {
+        "kvpp": {"key": "enable_kvpp", "slug": "enable-kvpp", "goal": "KVPP 分摊 KV"},
+        "recompute": {"key": "recompute_scheduler_enable", "slug": "recompute-scheduler-enable", "goal": "重计算调度"},
+        "mlapo": {"key": "enable_mlapo", "slug": "enable-mlapo", "goal": "MLAPO"},
+        "short": {"key": "short_request_first_config", "slug": "short-request-first-config", "goal": "短请求优先"},
+    }
+    by_key = {f["key"]: f for f in flags}
+    for rule in pd_rules.values():
+        flag = by_key[rule["key"]]
+        rule["deployment"] = flag.get("deployment", {})
+        rule["desc"] = flag["desc"]["zh"]
     for f in flags:
         supported_versions = " ".join(v for v, supported in f["version_support"].items() if supported)
         body = read_doc(f"flags/{f['slug']}.md")
@@ -461,7 +485,7 @@ def build_search_data(flags, args):
         {"title": "版本支持矩阵", "subtitle": "Version support matrix", "text": "版本矩阵 版本支持矩阵 五版本 支持 版本 v0.23.0 v0.30.0 v0.32.0rc1 v0.34.0rc1 main version matrix", "url": "reference/version-matrix.html", "type": "reference", "status": "active"},
         {"title": "环境变量", "subtitle": "Environment variables", "text": "环境变量 运行时 构建期 VLLM_ASCEND_ENABLE_BATCH_MEMCPY HCCL_SO_PATH migration env vars", "url": "reference/env-vars.html", "type": "reference", "status": "active"},
     ])
-    payload = "window.ATLAS_DATA=" + json.dumps({"documents": docs, "versions": VERSIONS}, ensure_ascii=False, separators=(",", ":")) + ";"
+    payload = "window.ATLAS_DATA=" + json.dumps({"documents": docs, "versions": VERSIONS, "pdRules": pd_rules}, ensure_ascii=False, separators=(",", ":")) + ";"
     (OUT / "js" / "data.js").write_text(payload, encoding="utf-8")
 
 

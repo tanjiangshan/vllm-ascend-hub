@@ -1,0 +1,7 @@
+# Generated Python caches
+__pycache__/
+*.pyc
+
+# Local test/build artifacts
+.playwright/
+test-results/

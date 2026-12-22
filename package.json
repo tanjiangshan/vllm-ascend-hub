@@ -1,0 +1,11 @@
+{
+  "name": "vllm-ascend-hub-tests",
+  "private": true,
+  "description": "Browser behavior checks for the offline feature-flag atlas",
+  "scripts": {
+    "test": "node tests/atlas_behavior.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0"
+  }
+}

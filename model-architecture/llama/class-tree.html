@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>类组成树 — Llama 骨架 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳转到正文</a>
+  <div class="site">
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM × vllm-ascend 模型架构图谱</small>
+      </a>
+      <p class="nav-label">阶段导航</p>
+      <div class="chapter-nav">
+        <a href="../foundation/"><span>01</span>基础认知</a>
+        <a href="../llama/" class="active"><span>02</span>Llama 骨架</a>
+        <a href="class-tree.html" class="active" style="padding-left:36px;font-size:12px;"><span></span>类组成树</a>
+        <a href="dataflow.html" style="padding-left:36px;font-size:12px;"><span></span>数据流</a>
+        <a href="anchors.html" style="padding-left:36px;font-size:12px;"><span></span>四个锚点</a>
+        <a href="../abstraction/"><span>03</span>框架抽象</a>
+        <a href="../adaptation/"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/"><span>05</span>模型对比</a>
+        <a href="../practice/"><span>06</span>动手实践</a>
+      </div>
+      <div class="sidebar-note">
+        <p>当前页面：类组成树</p>
+        <p>LlamaForCausalLM → LlamaModel → LlamaDecoderLayer → Attention + MLP</p>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 02 — Llama 骨架</p>
+          <h1>类组成树</h1>
+          <p class="hero-lead">从对外入口到最底层计算单元，Llama 的类层次结构清晰而克制。</p>
+        </section>
+
+        <!-- Class Tree Diagram -->
+        <section class="chapter" id="tree">
+          <div class="chapter-head">
+            <span class="chapter-no">2.1</span>
+            <div>
+              <h2>完整类组成树</h2>
+              <p>源码位置标注基于 vllm/model_executor/models/llama.py。</p>
+            </div>
+          </div>
+
+          <div class="class-tree">
+            <div class="class-tree-title">Llama 类层次结构</div>
+            <div class="tree-node">
+              <span class="cls-name">LlamaForCausalLM</span>
+              <span class="cls-line">(:461)</span>
+              <span class="cls-tag skeleton">对外入口</span>
+            </div>
+            <div class="tree-node">
+              <span class="indent">  └── </span>
+              <span class="cls-name">LlamaModel</span>
+              <span class="cls-line">(:347)</span>
+              <span class="cls-tag arch">backbone</span>
+            </div>
+            <div class="tree-node">
+              <span class="indent">        └── </span>
+              <span class="cls-name">LlamaDecoderLayer</span>
+              <span class="cls-line">(:251)</span>
+              <span class="cls-tag arch">单层</span>
+            </div>
+            <div class="tree-node">
+              <span class="indent">              ├── </span>
+              <span class="cls-name">LlamaAttention</span>
+              <span class="cls-line">(:125)</span>
+              <span class="cls-tag variant">QKV 投影 + Attention 委托</span>
+            </div>
+            <div class="tree-node">
+              <span class="indent">              └── </span>
+              <span class="cls-name">LlamaMLP</span>
+              <span class="cls-line">(:82)</span>
+              <span class="cls-tag variant">gate_up_proj + down_proj</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Class Responsibilities -->
+        <section class="chapter" id="responsibilities">
+          <div class="chapter-head">
+            <span class="chapter-no">2.2</span>
+            <div>
+              <h2>每个类的职责</h2>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>类名</th><th>行号</th><th>职责</th><th>关键成员</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>LlamaForCausalLM</code></td>
+                  <td>:461</td>
+                  <td>对外入口，组合 backbone + lm_head，处理权重加载</td>
+                  <td><code>model</code>, <code>lm_head</code>, <code>logits_processor</code></td>
+                </tr>
+                <tr>
+                  <td><code>LlamaModel</code></td>
+                  <td>:347</td>
+                  <td>backbone，堆叠 N 层 DecoderLayer，管理 embedding 和 final norm</td>
+                  <td><code>embed_tokens</code>, <code>layers[]</code>, <code>norm</code></td>
+                </tr>
+                <tr>
+                  <td><code>LlamaDecoderLayer</code></td>
+                  <td>:251</td>
+                  <td>单层 Transformer，组合 Attention + MLP + 两个 LayerNorm</td>
+                  <td><code>self_attn</code>, <code>mlp</code>, <code>input_layernorm</code>, <code>post_attention_layernorm</code></td>
+                </tr>
+                <tr>
+                  <td><code>LlamaAttention</code></td>
+                  <td>:125</td>
+                  <td>QKV 投影 + RoPE + Attention 委托</td>
+                  <td><code>qkv_proj</code>, <code>o_proj</code>, <code>rotary_emb</code>, <code>attn</code></td>
+                </tr>
+                <tr>
+                  <td><code>LlamaMLP</code></td>
+                  <td>:82</td>
+                  <td>前馈网络：gate_up_proj → SiLU → down_proj</td>
+                  <td><code>gate_up_proj</code>, <code>down_proj</code>, <code>act_fn</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Multiple Inheritance -->
+        <section class="chapter" id="inheritance">
+          <div class="chapter-head">
+            <span class="chapter-no">2.3</span>
+            <div>
+              <h2>LlamaForCausalLM 的多重继承</h2>
+              <p>通过继承能力协议（Protocol），模型类声明自己支持哪些特性。</p>
+            </div>
+          </div>
+
+          <div class="code-label">llama.py:461 — 类声明</div>
+          <pre><code>class LlamaForCausalLM(
+    nn.Module,
+    SupportsLoRA,       # LoRA 微调
+    SupportsPP,         # Pipeline 并行
+    SupportsEagle,      # Eagle 投机推理
+    SupportsEagle3,     # Eagle3 投机推理
+    SupportsQuant,      # 量化
+):</code></pre>
+
+          <div class="prose">
+            <p>这种"能力协议"模式是 vLLM 框架的核心设计之一。模型类通过继承声明能力，引擎侧用 <code>supports_xxx(model)</code> 函数探测。例如：</p>
+            <ul>
+              <li><code>SupportsLoRA</code> → 引擎会为该模型启用 LoRA 适配器加载逻辑</li>
+              <li><code>SupportsPP</code> → 引擎允许将该模型切分到多个 Pipeline Stage</li>
+              <li><code>SupportsEagle / SupportsEagle3</code> → 引擎可以为该模型配置 Eagle 投机推理</li>
+              <li><code>SupportsQuant</code> → 引擎会为该模型应用量化配置</li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <strong>设计要点：</strong>能力协议不是抽象基类，而是 Python Protocol（结构化子类型）。模型类不需要实现协议中定义的所有方法——只需要声明继承，引擎侧通过 <code>isinstance</code> 检查即可。
+          </div>
+        </section>
+
+        <!-- Code: Class Declaration -->
+        <section class="chapter" id="code">
+          <div class="chapter-head">
+            <span class="chapter-no">2.4</span>
+            <div>
+              <h2>关键代码片段</h2>
+            </div>
+          </div>
+
+          <div class="code-label">LlamaModel.__init__ — backbone 构造</div>
+          <pre><code>class LlamaModel(nn.Module):
+    def __init__(self, *, vllm_config, prefix=""):
+        super().__init__()
+        self.embed_tokens = VocabParallelEmbedding(
+            config.vocab_size, config.hidden_size,
+        )
+        self.layers = nn.ModuleList([
+            LlamaDecoderLayer(vllm_config=vllm_config, prefix=f"{prefix}.layers.{i}")
+            for i in range(config.num_hidden_layers)
+        ])
+        self.norm = RMSNorm(config.hidden_size, eps=config.rms_norm_eps)</code></pre>
+
+          <div class="code-label">LlamaDecoderLayer.__init__ — 单层构造</div>
+          <pre><code>class LlamaDecoderLayer(nn.Module):
+    def __init__(self, *, vllm_config, prefix=""):
+        super().__init__()
+        self.self_attn = LlamaAttention(vllm_config=vllm_config, prefix=f"{prefix}.self_attn")
+        self.mlp = LlamaMLP(vllm_config=vllm_config, prefix=f"{prefix}.mlp")
+        self.input_layernorm = RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
+        self.post_attention_layernorm = RMSNorm(config.hidden_size, eps=config.rms_norm_eps)</code></pre>
+        </section>
+
+        <div class="site-footer">
+          <p>Model Architecture Atlas — 阶段 02: Llama 骨架 — 类组成树</p>
+        </div>
+        <div class="back-top"><a href="#main-content">回到顶部 ↑</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

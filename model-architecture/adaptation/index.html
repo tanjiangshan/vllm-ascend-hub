@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 vllm-ascend 适配 · Model Architecture Atlas</title>
+<link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="site">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+      <strong>Model Architecture Atlas</strong>
+      <small>vLLM 模型架构导读</small>
+    </a>
+    <p class="nav-label">阶段导航</p>
+    <nav class="chapter-nav">
+      <a href="../foundation/"><span>01</span><span>基础认知</span></a>
+      <a href="../llama/"><span>02</span><span>Llama 骨架</span></a>
+      <a href="../abstraction/"><span>03</span><span>框架抽象</span></a>
+      <a href="../adaptation/" class="active"><span>04</span><span>vllm-ascend 适配</span></a>
+      <a href="../models/"><span>05</span><span>模型对比</span></a>
+      <a href="../practice/"><span>06</span><span>动手实践</span></a>
+    </nav>
+    <p class="nav-label" style="margin-top:18px">本阶段子页面</p>
+    <nav class="chapter-nav">
+      <a href="./index.html" class="active"><span>·</span><span>适配概览</span></a>
+      <a href="./register.html"><span>·</span><span>注册机制</span></a>
+      <a href="./methods.html"><span>·</span><span>四种改装手段</span></a>
+      <a href="./directory.html"><span>·</span><span>目录化组织</span></a>
+    </nav>
+    <div class="sidebar-note">
+      上游模型结构是"骨架权威"，Ascend 层只换"器官"。
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" data-theme-toggle>切换暗色</button>
+        <button class="tool-button" data-print>打印</button>
+      </div>
+      <div class="progress"><span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="hero-simple">
+        <p class="hero-kicker">STAGE 04 · vllm-ascend 适配</p>
+        <h1>vllm-ascend 适配</h1>
+        <p class="hero-lead">理解 vllm-ascend 如何在不修改上游 vLLM 源码的前提下，接管并适配各类模型到 Ascend NPU。</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">核心</span>
+          <div>
+            <h2>核心心智模型</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="callout adapt">
+            <p><strong>上游模型结构是"骨架权威"，Ascend 层只换"器官"。</strong></p>
+            <p>vllm-ascend 不重新实现模型结构，而是继承上游 vLLM 的模型类，只替换不兼容 NPU 的算子、Attention 实现和 glue 函数。模型骨架（层数、hidden size、attention heads 等）始终由上游定义。</p>
+          </div>
+
+          <div class="diagram">
+            <div class="diagram-title">适配关系图</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell arch">
+                <strong>上游 vLLM</strong>
+                <small>模型骨架定义<br>Attention / MLP / Norm<br>权重加载 / Forward</small>
+              </div>
+              <div class="diagram-cell adapt">
+                <strong>vllm-ascend</strong>
+                <small>注册接管<br>算子替换<br>自定义 Attention</small>
+              </div>
+              <div class="diagram-cell skeleton">
+                <strong>Ascend NPU</strong>
+                <small>CANN 算子<br>NPU 专用 kernel<br>硬件加速</small>
+              </div>
+            </div>
+            <p class="diagram-caption">vllm-ascend 作为中间层，将上游模型结构映射到 Ascend NPU 的算子实现。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">导航</span>
+          <div>
+            <h2>本阶段子页面</h2>
+          </div>
+        </div>
+        <div class="card-grid three">
+          <a href="./register.html" class="info-card arch" style="text-decoration:none;color:inherit">
+            <h4>注册机制</h4>
+            <p>ModelRegistry.register_model() 如何让 vllm-ascend 接管模型？OOT（Out-of-Tree）机制的完整链路。</p>
+          </a>
+          <a href="./methods.html" class="info-card variant" style="text-decoration:none;color:inherit">
+            <h4>四种改装手段</h4>
+            <p>继承、模块替换、算子替换、自定义 Attention —— 以 qwen4_exp 为最佳样例。</p>
+          </a>
+          <a href="./directory.html" class="info-card adapt" style="text-decoration:none;color:inherit">
+            <h4>目录化组织</h4>
+            <p>新模型不再是单文件，而是一个目录。deepseek_v4、kimi_k3、qwen4_exp 的文件组织方式。</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-head">
+          <span class="chapter-no">自测</span>
+          <div>
+            <h2>自测题</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <details>
+            <summary>1. vllm-ascend 适配模型的核心原则是什么？</summary>
+            <div class="details-body">
+              <p>上游模型结构是"骨架权威"，Ascend 层只换"器官"。即：不重新实现模型结构，而是继承上游类，只替换不兼容 NPU 的部分（算子、Attention、glue 函数）。</p>
+            </div>
+          </details>
+          <details>
+            <summary>2. vllm-ascend 通过什么机制让 vLLM 使用自己的模型类？</summary>
+            <div class="details-body">
+              <p>通过 <code>ModelRegistry.register_model()</code> 注册。vLLM 查注册表时优先返回插件注册的类，实现 OOT（Out-of-Tree）接管。</p>
+            </div>
+          </details>
+          <details>
+            <summary>3. 四种改装手段分别是什么？</summary>
+            <div class="details-body">
+              <p>① 继承（inherit）：继承上游类，只重写不兼容的方法。② 模块替换（replace）：import 后替换 upstream 模块的类属性。③ 算子替换（op）：换掉 CUDA glue 函数。④ 自定义 Attention（custom）：新写 AttentionLayerBase 实现。</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Model Architecture Atlas · Stage 04: vllm-ascend 适配</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="../js/app.js"></script>
+</body>
+</html>

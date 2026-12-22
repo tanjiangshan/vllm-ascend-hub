@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基础认知 — Model Architecture Atlas</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="site">
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="主导航">
+      <a class="brand" href="../index.html">
+        <div class="brand-rail"><i></i><i></i><i></i><i></i></div>
+        <strong>Model Architecture Atlas</strong>
+        <small>vLLM Ascend · 模型结构图鉴</small>
+      </a>
+      <p class="nav-label">学习阶段</p>
+      <div class="chapter-nav">
+        <a href="index.html" class="active"><span>01</span>基础认知</a>
+        <a href="../llama/index.html"><span>02</span>Llama 骨架</a>
+        <a href="../abstraction/index.html"><span>03</span>框架抽象</a>
+        <a href="../adaptation/index.html"><span>04</span>vllm-ascend 适配</a>
+        <a href="../models/index.html"><span>05</span>模型对比</a>
+        <a href="../practice/index.html"><span>06</span>动手实践</a>
+      </div>
+      <p class="nav-label" style="margin-top:20px">本阶段子页面</p>
+      <div class="chapter-nav">
+        <a href="three-layers.html"><span>·</span>三层认知</a>
+        <a href="learning-path.html"><span>·</span>学习路径</a>
+      </div>
+      <div class="sidebar-note">
+        <p><a href="../index.html">← 返回首页</a></p>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main">
+      <header class="topbar">
+        <span class="reading-status">阅读进度 0%</span>
+        <div class="toolbar">
+          <button class="tool-button" data-theme-toggle aria-pressed="false">切换暗色</button>
+          <button class="tool-button" data-print>打印</button>
+        </div>
+        <div class="progress"><span></span></div>
+      </header>
+
+      <main class="content" id="main">
+        <!-- Hero -->
+        <section class="hero hero-simple">
+          <p class="hero-kicker">阶段 01 · 基础认知</p>
+          <h1>基础认知</h1>
+          <p class="hero-lead">建立 vLLM 语境下"模型结构"的三层认知框架。从 HuggingFace 的直觉出发，理解推理引擎中模型文件的真实角色。</p>
+          <div class="hero-meta">
+            <span>预计半天</span>
+            <span>2 个子页面</span>
+          </div>
+        </section>
+
+        <!-- 阶段简介 -->
+        <section class="chapter" id="intro">
+          <div class="chapter-head">
+            <span class="chapter-no">01</span>
+            <div>
+              <h2>阶段简介</h2>
+            </div>
+          </div>
+          <div class="prose">
+            <p>如果你从 HuggingFace Transformers 转向 vLLM，第一个需要升级的认知就是：<strong>模型文件里几乎没有真正的计算</strong>。</p>
+            <p>在 HuggingFace 中，<code>modeling_llama.py</code> 包含了完整的注意力计算、MLP 前向传播、归一化等所有逻辑。但在 vLLM 中，<code>models/llama.py</code> 更像是一个"组装图纸"——它定义了网络骨架（有哪些层、如何连接），但将真正的计算委托给了 <code>layers/</code> 中的抽象层和后端实现。</p>
+            <p>本阶段将帮助你建立三层认知：</p>
+            <ul>
+              <li><strong>网络骨架</strong>（<code>models/*.py</code>）— 定义模型有哪些层、层之间如何连接</li>
+              <li><strong>框架抽象</strong>（<code>layers/</code>）— Attention、Linear、Norm、RoPE 等可复用的计算抽象</li>
+              <li><strong>能力协议</strong>（<code>interfaces.py</code>）— 声明模型支持哪些特性（LoRA、PP、量化等）</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 子页面导航 -->
+        <section class="chapter" id="subpages">
+          <div class="chapter-head">
+            <span class="chapter-no">02</span>
+            <div>
+              <h2>子页面</h2>
+            </div>
+          </div>
+          <div class="card-grid">
+            <div class="info-card arch">
+              <h3>三层认知</h3>
+              <p>从 HuggingFace 到 vLLM 的认知升级，三层认知表格详解，LlamaAttention.forward 的委托示例。</p>
+              <div style="margin-top:12px">
+                <a href="three-layers.html" style="font-size:14px">阅读 →</a>
+              </div>
+            </div>
+            <div class="info-card skeleton">
+              <h3>学习路径</h3>
+              <p>完整的学习路径表格（5 个阶段的目标、用时、检验标准），以及先修知识建议。</p>
+              <div style="margin-top:12px">
+                <a href="learning-path.html" style="font-size:14px">阅读 →</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 本阶段自测 -->
+        <section class="chapter" id="quiz">
+          <div class="chapter-head">
+            <span class="chapter-no">03</span>
+            <div>
+              <h2>本阶段自测</h2>
+              <p>完成本阶段学习后，尝试回答以下问题。</p>
+            </div>
+          </div>
+          <div class="prose">
+            <details>
+              <summary>1. vLLM 的 models/llama.py 和 HuggingFace 的 modeling_llama.py 有什么本质区别？</summary>
+              <div class="details-body">
+                <p>vLLM 的模型文件只定义网络骨架（类组成和连接关系），将真正的计算委托给 <code>layers/</code> 中的抽象（如 <code>Attention</code>、<code>Linear</code>）。HuggingFace 的模型文件包含完整的计算逻辑。vLLM 通过委托链将计算分发到后端 kernel，实现高性能推理。</p>
+              </div>
+            </details>
+            <details>
+              <summary>2. 三层认知分别对应哪些目录/文件？</summary>
+              <div class="details-body">
+                <ul>
+                  <li><strong>网络骨架</strong> → <code>vllm/model_executor/models/*.py</code></li>
+                  <li><strong>框架抽象</strong> → <code>vllm/model_executor/layers/</code></li>
+                  <li><strong>能力协议</strong> → <code>vllm/model_executor/models/interfaces.py</code></li>
+                </ul>
+              </div>
+            </details>
+            <details>
+              <summary>3. 为什么说"模型文件里几乎没有真正的计算"？</summary>
+              <div class="details-body">
+                <p>以 <code>LlamaAttention.forward</code> 为例，它调用 <code>self.attn(...)</code> 进行注意力计算，而 <code>self.attn</code> 是 <code>layers/attention.py</code> 中的 <code>Attention</code> 类实例。真正的注意力计算（Flash Attention、Paged Attention 等）在后端 kernel 中实现。模型文件只负责"组装"和"委托"。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <p>Model Architecture Atlas · 阶段 01 基础认知</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>
