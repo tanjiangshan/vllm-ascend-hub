@@ -1,0 +1,28 @@
+key: kv_pool_get_merge_layers
+name:
+  zh: KV 池预取合并层数
+  en: KV pool prefetch merge layers
+type: int
+default: 1
+status: active
+hardware: []
+models: []
+requires:
+- 使用 AscendStore 分层 KV 池（layerwise）
+conflicts: []
+desc:
+  zh: KV 池按层预取时一次合并的层数上限，实际取 min(该值, num_prefetch_layers)。官方 additional-config 文档尚未收录此键，取值来自源码字段定义（Field(default=1, ge=1, strict=True)）。
+  en: Upper bound on how many layers are merged per layer-wise KV-pool prefetch step; the effective value is min(this, num_prefetch_layers). Not yet covered by the official additional-config docs; the definition comes from source (Field(default=1, ge=1, strict=True)).
+source: vllm_ascend/ascend_config.py + vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_worker.py
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: 该键作用于 AscendStore 分层 KV 池的按层预取路径；官方文档未给出混部或 PD 分离下的专门约束，实践上按使用该 KV 池的节点统一配置。
+    en: The key affects the layer-wise prefetch path of the AscendStore KV pool; official docs give no colocated or P/D-specific constraint, so configure uniformly on the nodes that use that pool.

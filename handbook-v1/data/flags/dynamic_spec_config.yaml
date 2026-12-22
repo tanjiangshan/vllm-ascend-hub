@@ -1,0 +1,30 @@
+key: dynamic_spec_config
+name:
+  zh: 动态投机解码配置
+  en: Dynamic spec decoding config
+type: dict
+default: {}
+status: removed
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 动态投机解码（Dynamic Speculative Decoding）配置。
+  en: Configuration for Dynamic Speculative Decoding.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: false
+  main: false
+version_note:
+  zh: v0.30.0 新增；上游已于 v0.34.0rc1 随 Model Runner V1 一并移除（c3c48aa99），更早版本仍可用。
+  en: New in v0.30.0; removed upstream in v0.34.0rc1 together with Model Runner V1 (c3c48aa99), still usable on older releases.
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

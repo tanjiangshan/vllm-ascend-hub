@@ -1,0 +1,30 @@
+key: runtime_dump_dir
+name:
+  zh: KV dump 目录
+  en: KV dump directory
+type: str
+default: null
+status: removed
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 设置 KV dump 根目录（dump.dump_dir），默认由报告根目录派生。已移除，请改用 runtime_config.dump.dump_dir。
+  en: Set the KV dump root directory (dump.dump_dir), derived from the report root by default. Removed; use runtime_config.dump.dump_dir instead.
+source: 'vllm_ascend/ runtime_guard (docs: feature_guide/runtime_guard.md)'
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: false
+version_note:
+  zh: Runtime Guard 特性的一部分，main 分支新增
+  en: Part of Runtime Guard; new on main
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

@@ -1,0 +1,28 @@
+key: enable_cpu_binding
+name:
+  zh: 昇腾 CPU 绑定
+  en: Ascend CPU binding
+type: bool
+default: true
+status: active
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 在 ARM 服务器上启用昇腾原生 CPU 绑定。设为 false 可禁用。
+  en: Enable Ascend-native CPU binding on ARM servers. Set to false to disable.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: both
+  colocated: ok
+  note:
+    zh: "官方 PD 分离教程 P/D 两侧普遍开启（Qwen3.8-Flash-Next、MiniMax-M3、GLM5.2 等配方）。"
+    en: "Enabled on both P and D sides across official PD-disaggregation tutorials (Qwen3.8-Flash-Next, MiniMax-M3, GLM5.2, etc.)."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Qwen3.8-Flash-Next.html"

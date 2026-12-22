@@ -1,0 +1,31 @@
+key: draft_window_size
+name:
+  zh: 草稿 KV 滑窗
+  en: Draft KV sliding window
+type: int
+default: None
+status: removed
+hardware: []
+models: []
+requires:
+- --speculative-config（eagle3/dflash/dspark）
+conflicts: []
+desc:
+  zh: 投机解码的草稿 KV 滑窗：仅将草稿模型注意力限制在最近 N 个 token，目标模型仍用全上下文，输出质量不变。适配 eagle3/dflash/dspark 方法；长上下文运行时超出草稿训练长度导致接受率崩塌的场景使用。
+  en: "Draft KV sliding window for speculative decoding: caps only the draft model's attention to the most recent N tokens while the target model keeps full context, leaving output quality unchanged. Works with eagle3/dflash/dspark; for long contexts where the draft's acceptance collapses beyond its trained length."
+source: vllm_ascend/ascend_config.py + docs.vllm.ai user_guide/feature_guide/speculative_decoding
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: false
+  main: false
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."
+version_note:
+  zh: 上游已于 v0.34.0rc1 移除（c3c48aa99 Remove Model Runner V1）；在更早版本仍可用，新部署请改用替代配置。
+  en: Removed upstream in v0.34.0rc1 (c3c48aa99 Remove Model Runner V1); still usable on older releases, migrate to the replacement for new deployments.

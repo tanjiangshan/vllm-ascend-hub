@@ -1,0 +1,27 @@
+key: ascend_log_path
+name:
+  zh: Ascend 日志路径
+  en: Ascend log path
+type: str
+default: ~/ascend/log/vllm_ascend
+status: active
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: vLLM-Ascend 日志输出路径，默认 ~/ascend/log/vllm_ascend。
+  en: vLLM-Ascend log output path; defaults to ~/ascend/log/vllm_ascend.
+source: vllm_ascend/ascend_config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

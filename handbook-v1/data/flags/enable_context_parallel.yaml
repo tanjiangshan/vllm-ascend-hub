@@ -1,0 +1,31 @@
+key: enable_context_parallel
+name:
+  zh: 上下文并行
+  en: Context parallel
+type: bool
+default: false
+status: removed
+legacy_env: VLLM_ASCEND_ENABLE_CONTEXT_PARALLEL
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 启用上下文并行（Context Parallel）。
+  en: Enable Context Parallelism.
+source: vllm_ascend/envs.py @ v0.18.0（VLLM_ASCEND_ENABLE_CONTEXT_PARALLEL）
+version_support:
+  v0.23.0: false
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: false
+version_note:
+  zh: v0.18 及更早通过环境变量支持；后被 enable_dsa_cp 取代
+  en: Env var only up to v0.18; superseded by enable_dsa_cp
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

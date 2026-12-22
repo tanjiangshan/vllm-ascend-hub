@@ -1,0 +1,31 @@
+key: enable_matmul_allreduce
+name:
+  zh: Matmul-AllReduce 融合
+  en: Matmul-AllReduce fusion
+type: bool
+default: false
+status: removed
+legacy_env: VLLM_ASCEND_ENABLE_MATMUL_ALLREDUCE
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 启用 Matmul 与 AllReduce 融合优化。
+  en: Enable fused Matmul+AllReduce optimization.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: false
+  v0.32.0rc1: false
+  v0.34.0rc1: false
+  main: false
+version_note:
+  zh: v0.23.0 仅环境变量；v0.30.0 已移除
+  en: Env var only in v0.23.0; removed in v0.30.0
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

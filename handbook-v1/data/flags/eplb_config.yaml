@@ -1,0 +1,31 @@
+key: eplb_config
+name:
+  zh: EPLB 配置
+  en: EPLB config
+type: dict
+default: {}
+status: active
+hardware:
+- A2
+- A3
+models:
+- MoE
+requires: []
+conflicts: []
+desc:
+  zh: EPLB（专家并行负载均衡）配置。dynamic_eplb 启用动态均衡；expert_map_record_path 录制映射；expert_map_path 加载静态映射。
+  en: EPLB (Expert Parallelism Load Balancer) config. dynamic_eplb enables dynamic balancing; expert_map_record_path records
+    maps; expert_map_path loads static maps.
+source: vllm_ascend/eplb/
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

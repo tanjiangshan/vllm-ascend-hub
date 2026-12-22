@@ -1,0 +1,28 @@
+key: enable_transpose_kv_cache_by_block
+name:
+  zh: KV 按块转置
+  en: Per-block KV transpose
+type: bool
+default: true
+status: active
+legacy_env: VLLM_ASCEND_FUSION_OP_TRANSPOSE_KV_CACHE_BY_BLOCK
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 是否启用按块转置 KV cache（融合算子路径）。
+  en: Whether to enable block-wise transposed KV cache (fused-op path).
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见官方文档对本开关在混部（colocated）或 PD 分离部署下的专门说明；实践上可按全节点统一配置处理，欢迎补充实测结论。"
+    en: "No official guidance found for colocated or PD-disaggregated deployment; configure uniformly across nodes in practice. Field reports welcome."

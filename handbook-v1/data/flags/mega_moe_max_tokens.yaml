@@ -1,0 +1,31 @@
+key: mega_moe_max_tokens
+name:
+  zh: MegaMoe token 容量
+  en: MegaMoe token capacity
+type: int
+default: 65536
+status: active
+hardware: []
+models:
+- MoE
+requires:
+- enable_fused_mc2
+conflicts: []
+desc:
+  zh: 融合 MC2/MegaMoe 路径中 dispatch 后每个 rank 的 token 容量参考值。超出可能出现精度下降，需按实际 expert 负载调整。
+  en: Per-rank token capacity after dispatch in the fused MC2/MegaMoe path. Exceeding it may degrade accuracy; tune to actual
+    expert load.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: unknown
+  colocated: unknown
+  note:
+    zh: "未见混部/PD 分离说明；为 fused MC2/MegaMoe 路径的每 rank token 容量参考值，超出可能精度劣化。"
+    en: "No colocated/PD guidance; per-rank token capacity reference for the fused MC2/MegaMoe path, exceeding it may degrade precision."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/configuration/additional_config.html"

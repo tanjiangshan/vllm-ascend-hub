@@ -1,0 +1,29 @@
+key: enable_mlapo
+name:
+  zh: MLAPO 逐层并行优化
+  en: MLAPO per-layer optimization
+type: bool
+default: true
+status: active
+legacy_env: VLLM_ASCEND_ENABLE_MLAPO
+hardware: []
+models: []
+requires: []
+conflicts: []
+desc:
+  zh: 启用 MLAPO（模型逐层自适应并行优化）。
+  en: Enable MLAPO (Model Layer-wise Adaptive Parallel Optimization).
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: true
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+deployment:
+  pd: D
+  colocated: ok
+  note:
+    zh: "Kimi-K2.6 与 GLM5 教程原文：「in PD scenarios enable MLAPO only on decode nodes」；混部高吞吐场景可用（GLM5 表「A3 co-located high-throughput / PD decode nodes」）；注意消耗更多 NPU 显存。"
+    en: "Kimi-K2.6 and GLM5 tutorials: \"in PD scenarios enable MLAPO only on decode nodes\"; usable for co-located high-throughput (GLM5 table); consumes more NPU memory."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Kimi-K2.6.html"

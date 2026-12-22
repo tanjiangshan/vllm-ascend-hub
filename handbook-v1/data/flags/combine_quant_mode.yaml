@@ -1,0 +1,39 @@
+key: combine_quant_mode
+name:
+  zh: Combine 通信量化
+  en: Combine comm quantization
+type: int
+default: 0
+status: active
+hardware: []
+models:
+- MoE
+requires:
+- enable_fused_mc2
+conflicts: []
+values:
+  "0": 禁用通信量化（沿用模型自身 quant_type）
+  "2": 源码 Literal[0,2,3,4] 允许此值，官方文档未说明语义（指向算子文档）
+  "3": 源码 Literal[0,2,3,4] 允许此值，官方文档未说明语义（指向算子文档）
+  "4": MXFP float8_e4m3 通信量化（DeepSeek-V4 官方配方值）
+desc:
+  zh: 融合 combine 算子的通信量化模式，作为 comm_quant_mode 传给 npu_moe_distribute_combine_v2。有效范围见算子文档。
+  en: Communication quantization mode for the fused combine op, passed as comm_quant_mode to npu_moe_distribute_combine_v2.
+    See operator docs for valid values.
+source: vllm_ascend/config.py
+version_support:
+  v0.23.0: false
+  v0.30.0: true
+  v0.32.0rc1: true
+  v0.34.0rc1: true
+  main: true
+version_note:
+  zh: v0.30.0 新增
+  en: New in v0.30.0
+deployment:
+  pd: D
+  colocated: unknown
+  note:
+    zh: "DeepSeek-V4-Pro/Flash 教程原文：combine_quant_mode: 4「forces the MoE MC2 combine stage on Decode nodes to use FP8 … communication quantization」；官方配方中该键配在 D 节点。"
+    en: "DeepSeek-V4-Pro/Flash tutorials: combine_quant_mode: 4 \"forces the MoE MC2 combine stage on Decode nodes to use FP8 (MXFP float8_e4m3) communication quantization\"; configured on the D node in official recipes."
+  source: "https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/DeepSeek-V4-Pro.html"
