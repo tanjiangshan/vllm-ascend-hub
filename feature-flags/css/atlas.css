@@ -31,14 +31,14 @@
   --surface-2: #f7f9fb;
   --ink: #172b3e;
   --muted: #53697c;
-  --faint: #778b9c;
+  --faint: #5f7386;
   --line: #d2dde6;
   --line-soft: #e2e9ef;
-  --accent: #087f70;
+  --accent: #067466;
   --accent-bg: #e2f3ef;
   --blue: #316aad;
   --blue-bg: #e7eff9;
-  --amber: #a96613;
+  --amber: #93570c;
   --amber-bg: #fff2de;
   --red: #ad4650;
   --red-bg: #fff0f1;
@@ -101,7 +101,8 @@ kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 3px; color
 .map-row.accent { border-left: 3px solid var(--blue); }
 .map-row.accent-2 { border-left: 3px solid var(--accent); }
 .map-connector { height: 24px; padding-left: 28px; color: var(--faint); line-height: 24px; }
-.map-side { position: absolute; right: -24px; top: 45%; padding: 8px 10px; border: 1px solid var(--amber); background: var(--amber-bg); color: var(--amber); font-family: var(--mono); font-size: 10px; transform: rotate(3deg); }
+.map-side { position: absolute; right: 12px; top: 45%; padding: 8px 10px; border: 1px solid var(--amber); background: var(--amber-bg); color: var(--amber); font-family: var(--mono); font-size: 10px; transform: rotate(3deg); }
+.map-row.accent-2 { margin-right: 118px; }
 .config-map > p { margin: 20px 0 0; color: var(--faint); font-size: 12px; }
 
 .search-band { display: grid; grid-template-columns: 1fr minmax(320px, .8fr); gap: 36px; align-items: center; margin: 10px 0 0; padding: 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-soft); }
@@ -196,6 +197,7 @@ select, input[type="search"], input[type="number"], textarea { width: 100%; marg
 .status { display: inline-block; padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; font-size: 10px; white-space: nowrap; }
 .status.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
 .status.deprecated { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+.status.derived { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
 .status.removed { border-color: var(--red); background: var(--red-bg); color: var(--red); }
 .status.planned { color: var(--violet); }
 .filter-bar { display: flex; gap: 10px; max-width: 1300px; margin: 0 auto 20px; }
@@ -318,6 +320,7 @@ tr:last-child td { border-bottom: 0; }
   .map-row { grid-template-columns: 24px 1fr; }
   .map-row small { display: none; }
   .map-side { position: static; margin-top: 10px; transform: none; }
+  .map-row.accent-2 { margin-right: 0; }
   .search-band { padding: 24px 16px; }
   .topic-grid, .acceptance-steps { grid-template-columns: 1fr; }
   .chapter { padding-top: 42px; }
@@ -340,8 +343,16 @@ tr:last-child td { border-bottom: 0; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 @media print {
-  :root, :root[data-theme="dark"] { --bg: #fff; --bg-soft: #fff; --surface: #fff; --surface-2: #fff; --ink: #111; --muted: #333; --faint: #555; --line: #bbb; --line-soft: #ddd; --accent: #075; --blue: #146; }
+  :root, :root[data-theme="dark"] { --bg: #fff; --bg-soft: #fff; --surface: #fff; --surface-2: #fff; --ink: #111; --muted: #333; --faint: #555; --line: #bbb; --line-soft: #ddd; --accent: #075; --blue: #146; --accent-bg: #eef6f3; --red-bg: #fff0f0; --amber-bg: #fff6e5; --blue-bg: #eef4fb; }
   body { background: #fff; color: #111; font-size: 11pt; }
+  pre, .doc-content pre, .flow-diagram { background: #fff !important; color: #111 !important; border: 1px solid #999 !important; }
+  pre code, .flow-cell, .flow-cell strong, .flow-cell small { background: #fff !important; color: #111 !important; }
+  :not(pre) > code { background: #fff !important; color: #111 !important; }
+  .callout, .callout.danger, .callout.draft, .callout.accept { background: #fff !important; color: #111 !important; }
+  .callout p, .callout strong { color: #111 !important; }
+  .table-wrap { overflow: visible; }
+  table, .matrix { width: 100% !important; min-width: 0 !important; font-size: 9pt !important; table-layout: fixed; }
+  th, td { padding: 5px; overflow-wrap: anywhere; }
   .topbar, .sidebar, .demo-controls, .filter-bar, .hero-actions, .search-band, .copy-code, .button { display: none !important; }
   .shell { display: block; }
   .main { padding: 0; }

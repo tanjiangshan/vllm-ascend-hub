@@ -9,7 +9,6 @@ from __future__ import annotations
 import html
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -69,8 +68,8 @@ def rewrite_links(fragment: str, lang="zh") -> str:
         mapping = {
             "feature-topics": "../topics/index.html",
             "../feature-topics": "../topics/index.html",
-            "quick-start": "../guide/config-entry-points.html",
-            "../quick-start": "../guide/config-entry-points.html",
+            "quick-start": "../guide/quick-start.html",
+            "../quick-start": "../guide/quick-start.html",
             "config-entry-points": "../guide/config-entry-points.html",
             "../config-entry-points": "../guide/config-entry-points.html",
             "version-matrix": "../reference/version-matrix.html",
@@ -130,6 +129,7 @@ def convert_markdown(text: str, lang="zh", doc_type="flag") -> str:
         text = text.replace(f"feature-topics.md#{topic['anchor']}", f"../topics/{topic['slug']}.html")
     text = re.sub(r"(?:\.\./)?feature-topics\.md", "../topics/index.html", text)
     fragment = md(body_without_title(text))
+    fragment = fragment.replace(":white_check_mark:", "✓")
     fragment = rewrite_links(fragment, lang)
     if doc_type == "engine":
         engine_slugs = {a["arg"] for a in load_engine_args()}
@@ -152,7 +152,7 @@ def default_value(value) -> str:
 
 
 def status_badge(status: str) -> str:
-    labels = {"active": "active", "deprecated": "deprecated", "removed": "removed", "planned": "planned"}
+    labels = {"active": "active", "deprecated": "deprecated", "removed": "removed", "planned": "planned", "derived": "derived"}
     return f'<span class="status {esc(status)}">{esc(labels.get(status, status))}</span>'
 
 
@@ -253,15 +253,15 @@ def diagram(kind: str) -> str:
 
 def demo_block(kind: str) -> str:
     if kind == "kvpp":
-        return '''<section class="demo" data-demo="kvpp"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>KVPP：从重复存储到按层分摊</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="kvpp-grid" data-kvpp-grid></div><p data-demo-text class="demo-explain"></p><noscript><p>启用 JavaScript 可逐步查看。核心结论：KVPP 的分摊域是 TP × PCP，不是整个 DP 或 PP。</p></noscript></section>'''
+        return '''<section class="demo" data-demo="kvpp"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>KVPP：从重复存储到按层分摊</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="kvpp-grid" data-kvpp-grid></div><p data-demo-text class="demo-explain" aria-live="polite"></p><noscript><p>启用 JavaScript 可逐步查看。核心结论：KVPP 的分摊域是 TP × PCP，不是整个 DP 或 PP。</p></noscript></section>'''
     if kind == "eplb":
-        return '''<section class="demo" data-demo="eplb"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>EPLB：热点专家如何迁移</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="eplb-grid" data-eplb-grid></div><p data-demo-text class="demo-explain"></p></section>'''
+        return '''<section class="demo" data-demo="eplb"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>EPLB：热点专家如何迁移</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="eplb-grid" data-eplb-grid></div><p data-demo-text class="demo-explain" aria-live="polite"></p></section>'''
     if kind == "moe":
-        return '''<section class="demo" data-demo="moe"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>MC2：融合改变的是执行路径，不是路由语义</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="moe-demo-track" data-moe-track></div><p data-demo-text class="demo-explain"></p></section>'''
+        return '''<section class="demo" data-demo="moe"><div class="demo-head"><div><span class="section-label">交互演示</span><h3>MC2：融合改变的是执行路径，不是路由语义</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="moe-demo-track" data-moe-track></div><p data-demo-text class="demo-explain" aria-live="polite"></p></section>'''
     if kind == "graph":
-        return '''<section class="demo" data-demo="graph"><div class="demo-head"><div><span class="section-label">配置决策</span><h3>图模式：先正确，再捕获，最后看稳态</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="graph-demo-track" data-graph-track></div><p data-demo-text class="demo-explain"></p></section>'''
+        return '''<section class="demo" data-demo="graph"><div class="demo-head"><div><span class="section-label">配置决策</span><h3>图模式：先正确，再捕获，最后看稳态</h3></div><span class="demo-step" data-demo-step></span></div><div class="demo-controls"><button data-demo-prev>上一步</button><button data-demo-next>下一步</button><button data-demo-reset>重置</button></div><div class="graph-demo-track" data-graph-track></div><p data-demo-text class="demo-explain" aria-live="polite"></p></section>'''
     if kind == "pd":
-        return '''<section class="demo" data-demo="pd"><div class="demo-head"><div><span class="section-label">配置检查器</span><h3>同一个开关，P 与 D 不一定同配</h3></div></div><div class="pd-checker"><label>节点角色<select data-pd-role><option value="P">Prefill / kv_producer</option><option value="D">Decode / kv_consumer</option><option value="mixed">PD 混部</option></select></label><label>目标<select data-pd-goal><option value="kvpp">KVPP 分摊 KV</option><option value="recompute">重计算调度</option><option value="mlapo">MLAPO</option><option value="short">短请求优先</option></select></label></div><div class="decision-result" data-pd-result></div><p class="small muted">这是依据手册部署约束做的阅读导航，不替代当前版本的启动校验。</p></section>'''
+        return '''<section class="demo" data-demo="pd"><div class="demo-head"><div><span class="section-label">配置检查器</span><h3>同一个开关，P 与 D 不一定同配</h3></div></div><div class="pd-checker"><label>节点角色<select data-pd-role><option value="P">Prefill / kv_producer</option><option value="D">Decode / kv_consumer</option><option value="mixed">PD 混部</option></select></label><label>目标<select data-pd-goal><option value="kvpp">KVPP 分摊 KV</option><option value="recompute">重计算调度</option><option value="mlapo">MLAPO</option><option value="short">短请求优先</option></select></label></div><div class="decision-result" data-pd-result aria-live="polite"></div><p class="small muted">这是依据手册部署约束做的阅读导航，不替代当前版本的启动校验。</p></section>'''
     return ""
 
 
@@ -308,19 +308,22 @@ def build_topics(flags):
 
 def build_flags(flags):
     cards = "".join(flag_card(dict(f, _link_prefix="sibling")) for f in flags)
-    body = f'''<header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list>{cards}</div><p class="empty-state" data-empty hidden>当前筛选没有结果。清空筛选或改用全站搜索。</p>'''
+    body = f'''<header class="page-hero"><span class="section-label">74 configuration keys</span><h1>特性开关总览</h1><p>默认值、状态与五版本支持均来自同一份 YAML 数据。点击任意键进入机制、约束与验收。</p></header><div class="filter-bar"><input type="search" data-list-filter placeholder="在当前列表筛选…"><select data-status-filter><option value="all">全部状态</option><option value="active">active</option><option value="deprecated">deprecated</option><option value="removed">removed</option><option value="derived">derived</option><option value="planned">planned</option></select><button data-search-open>全站搜索</button></div><div class="flag-list" data-filter-list>{cards}</div><p class="empty-state" data-empty hidden>当前筛选没有结果。清空筛选或改用全站搜索。</p>'''
     (OUT / "flags" / "index.html").write_text(page("特性开关总览", body, section="flags"), encoding="utf-8")
     for f in flags:
         source = SRC / "docs" / "flags" / f"{f['slug']}.md"
         content = convert_markdown(source.read_text(encoding="utf-8")) if source.exists() else f"<p>{esc(f['desc']['zh'])}</p>"
-        # Remove the legacy metadata table; the new structured header replaces it.
-        content = re.sub(r"<table>.*?</table>", "", content, count=1, flags=re.S)
+        # Remove only the legacy metadata table, not a content table such as
+        # runtime-config's three-key overview.
+        content = re.sub(r"<table>\s*<thead>\s*<tr>\s*<th>属性</th>.*?</table>", "", content, count=1, flags=re.S)
         version_cells = "".join(f'<span class="version-chip {"yes" if f["version_support"].get(v) else "no"}"><small>{esc(v)}</small>{"✓" if f["version_support"].get(v) else "—"}</span>' for v in VERSIONS)
         warning = ""
         if f["status"] == "removed":
             warning = '<div class="callout danger"><strong>已退出当前主线。</strong><p>本页用于理解旧配置与迁移，不建议新部署直接照搬。请先核对下方版本支持。</p></div>'
         elif f["status"] == "deprecated":
             warning = '<div class="callout draft"><strong>已弃用。</strong><p>保留用于旧版本兼容；新部署请优先使用备注中的替代配置。</p></div>'
+        elif f["status"] == "derived":
+            warning = '<div class="callout"><strong>已改为派生配置。</strong><p>该键仍存在于源码，但由其他参数自动决定，直接传入不会生效。这里不是“特性已移除”，请按备注中的上游参数配置。</p></div>'
         body = f'''<header class="flag-hero"><div class="breadcrumbs"><a href="../topics/index.html">专题</a><span>/</span><a href="index.html">特性开关</a></div><div class="flag-title-line"><h1><code>{esc(f['key'])}</code></h1>{status_badge(f['status'])}</div><p>{esc(f['desc']['zh'])}</p><div class="fact-grid"><div><small>类型</small><code>{esc(f['type'])}</code></div><div><small>默认值</small><code>{esc(default_value(f['default']))}</code></div><div><small>硬件</small><strong>{esc(', '.join(f.get('hardware', [])) or 'All')}</strong></div><div><small>旧环境变量</small><code>{esc(f.get('legacy_env', '—'))}</code></div></div><div class="version-strip">{version_cells}</div></header>{warning}<article class="doc-content">{content}</article><footer class="source-note"><strong>数据出处</strong><p>{esc(f.get('source', '见正文官方出处'))}</p><a href="../reference/version-matrix.html">在版本矩阵中查看</a></footer>'''
         (OUT / "flags" / f"{f['slug']}.html").write_text(page(f["key"], body, section="flags", description=f["desc"]["zh"]), encoding="utf-8")
 
@@ -371,7 +374,7 @@ def build_engine_args(args):
         rows = []
         for a in items:
             label = f'<a href="{a["arg"]}.html"><code>--{esc(a["arg"])}</code></a>' if a.get("detail_page") else f'<code>--{esc(a["arg"])}</code>'
-            rows.append(f'<tr data-search-row><td>{label}</td><td><code>{esc(a["type"])}</code></td><td><code>{esc(default_value(a["default"]))}</code></td><td>{esc(a["desc"]["zh"])}</td><td>{evidence_cell(a)}</td></tr>')
+            rows.append(f'<tr id="arg-{esc(a["arg"])}" data-search-row><td>{label}</td><td><code>{esc(a["type"])}</code></td><td><code>{esc(default_value(a["default"]))}</code></td><td>{esc(a["desc"]["zh"])}</td><td>{evidence_cell(a)}</td></tr>')
         sections.append(f'<section class="arg-category"><h2>{esc(zh)}</h2><div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认</th><th>Ascend 语境</th><th>官方示例 / 来源</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
     body = f'''<header class="page-hero"><span class="section-label">111 evidenced CLI arguments</span><h1>引擎参数</h1><p>只收录官方 vllm-ascend 文档真实出现、且 vLLM 源码中存在的参数。类型与默认值来自源码，示例来自官方文档。</p><details class="evidence-explainer"><summary>如何读“官方示例 / 来源”</summary><p>示例值是官方教程在特定模型和部署场景中的用法，不是推荐默认值。点击来源模型可回到对应教程核验；有多个示例时，+N 表示当前参数还收录了其他场景。标记“文档用法 · 源码定义”表示该参数有官方使用证据，但未摘录具体示例值。</p></details></header><div class="filter-bar"><input type="search" data-table-filter placeholder="筛选 --参数、说明或类型…"><button data-search-open>全站搜索</button></div>{''.join(sections)}'''
     (OUT / "engine-args" / "index.html").write_text(page("引擎参数", body, section="engine"), encoding="utf-8")
@@ -392,7 +395,7 @@ def acceptance_page():
     body = '''<header class="page-hero"><span class="section-label">Acceptance, not just startup</span><h1>验收与排障</h1><p>启动成功只证明配置通过了校验。是否值得开启，要用相同负载下的时延、吞吐、显存和质量共同回答。</p></header>
 <section class="chapter"><div class="chapter-head"><span>01</span><div><h2>六步验收法</h2><p>任何性能开关都按同一口径比较，避免把拓扑、缓存或并发变化误认为开关收益。</p></div></div><ol class="acceptance-steps"><li><strong>固定基线</strong><p>模型、checkpoint、软件版本、NPU、TP/EP/PP、并发、输入输出长度、采样与缓存全部一致。</p></li><li><strong>先跑普通路径</strong><p>记录关闭特性的 TTFT、TPOT、mean/P99 ITL、E2EL、输出吞吐、显存和质量。</p></li><li><strong>只改一个变量</strong><p>单个开关，或一组有明确源码联动关系的开关。不要同时改 K、TP、图模式和模型。</p></li><li><strong>分开冷启动与稳态</strong><p>图捕获、预热和权重加载不能混入稳态 decode 结论。</p></li><li><strong>看完整指标</strong><p>TPOT 下降但吞吐下降并不矛盾；ITL 下降也可能只是每个输出事件携带的 Token 更少。</p></li><li><strong>保留回退</strong><p>记录最终配置、日志与质量结果；异常时只关闭本次变量，回到已验证基线。</p></li></ol></section>
 <section class="chapter"><div class="section-heading"><h2>指标异常怎么读</h2></div><div class="table-wrap"><table><thead><tr><th>现象</th><th>优先怀疑</th><th>下一步</th></tr></thead><tbody><tr><td>AL 上升，TPOT 也上升</td><td>候选或验证成本增长快于有效推进</td><td>减小 K，检查 draft/verify profiler，保留质量门</td></tr><tr><td>TPOT 下降，输出吞吐下降</td><td>有效 batch 或显存容量下降</td><td>记录实际并发、抢占、draft 权重与图占用</td></tr><tr><td>TPOT 下降，P99 ITL 上升</td><td>输出更成簇，验证或调度存在长尾</td><td>同时看 mean/P99 ITL、输出事件 Token 数与前端聚合</td></tr><tr><td>配置被接受但无效果</td><td>派生覆盖、版本不支持、节点角色不符或静默回退</td><td>查启动日志、版本矩阵和当前版本源码读取点</td></tr><tr><td>升级后报未知键</td><td>键已移除、改名或收编到嵌套配置</td><td>查版本历史与迁移表，不要强行保留旧键</td></tr></tbody></table></div></section>
-<section class="chapter"><div class="section-heading"><h2>验收指标计算器</h2><p>输入同一次流式请求的事件时间与 Token 数，区分输出事件间隔和每 Token 成本。</p></div><div class="metric-calculator"><label>TTFT（ms）<input type="number" id="metric-ttft" value="100"></label><label>后续输出事件（ms / Token 数）<textarea id="metric-events" rows="4">140 / 3
+<section class="chapter"><div class="section-heading"><h2>验收指标计算器</h2><p>输入同一次流式请求的事件时间与 Token 数，区分输出事件间隔和每 Token 成本。</p></div><div class="metric-calculator"><label>TTFT（ms）<input type="number" id="metric-ttft" value="100" min="0" required></label><label>后续输出事件（ms / Token 数）<textarea id="metric-events" rows="4">140 / 3
 180 / 1</textarea></label><button id="metric-run">计算</button><div id="metric-output" class="decision-result" aria-live="polite"></div><p class="small muted">首个事件视为 TTFT 时的 1 个 Token；后续每行是“相对请求开始的时间 / 本次事件 Token 数”。TPOT = (E2EL − TTFT) / (N−1)，mean ITL 只除以事件间隔数。</p></div></section>
 <section class="chapter"><div class="section-heading"><h2>排障入口</h2></div><div class="topic-grid"><a class="topic-card" href="../topics/graphs-compilation.html"><div><h3>图模式与回退</h3><p>启动慢、capture 失败、首轮慢或图未命中。</p></div></a><a class="topic-card" href="../topics/pd-parallelism.html"><div><h3>PD 节点角色</h3><p>只在 P 或 D 一端报错，先核对部署形态。</p></div></a><a class="topic-card" href="../topics/runtime-guard.html"><div><h3>保留异常现场</h3><p>先报告，再 dump；不要一开始打开所有调试。</p></div></a><a class="topic-card" href="../../speculative-decoding/index.html"><div><h3>投机收益归因</h3><p>进入图鉴第 8–10 章，按 AL、ITL 与 profiler 排查。</p></div></a></div></section>'''
     (OUT / "guide" / "acceptance.html").write_text(page("验收与排障", body, section="acceptance"), encoding="utf-8")
@@ -419,7 +422,7 @@ def build_guides():
         if source_name:
             content = convert_markdown(read_doc(source_name))
         else:
-            content = ""
+            content = '<p>按五个真实上游版本/tag检查每个配置键。完整矩阵由当前 YAML 数据生成，不再复制旧版静态表。</p><p><a href="../reference/version-matrix.html">打开版本支持矩阵</a></p>'
         body = f'<header class="page-hero"><span class="section-label">{esc(title_en)}</span><h1>{esc(title)}</h1></header><article class="doc-content">{content}</article>'
         (OUT / "guide" / f"{slug}.html").write_text(page(title, body, section="guide"), encoding="utf-8")
     # English source pages remain available as complete reference documents.
@@ -439,19 +442,28 @@ def build_guides():
 def build_search_data(flags, args):
     docs = []
     for f in flags:
-        docs.append({"title": f["key"], "subtitle": f["name"]["zh"], "text": f["desc"]["zh"] + " " + f["desc"]["en"] + " " + " ".join(f["version_support"].keys()), "url": f"flags/{f['slug']}.html", "type": "flag", "status": f["status"]})
+        supported_versions = " ".join(v for v, supported in f["version_support"].items() if supported)
+        body = read_doc(f"flags/{f['slug']}.md")
+        body = re.sub(r"```.*?```", " ", body, flags=re.S)
+        body = re.sub(r"[#*`<>\[\]()|_-]", " ", body)
+        docs.append({"title": f["key"], "subtitle": f["name"]["zh"], "text": f["desc"]["zh"] + " " + f["desc"]["en"] + " " + supported_versions + " " + body[:5000], "url": f"flags/{f['slug']}.html", "type": "flag", "status": f["status"]})
     for a in args:
-        docs.append({"title": "--" + a["arg"], "subtitle": a["category"], "text": a["desc"]["zh"] + " " + a["desc"]["en"], "url": f"engine-args/{a['arg']}.html" if a.get("detail_page") else "engine-args/index.html", "type": "engine", "status": "active"})
+        docs.append({"title": "--" + a["arg"], "subtitle": a["category"], "text": a["desc"]["zh"] + " " + a["desc"]["en"], "url": f"engine-args/{a['arg']}.html" if a.get("detail_page") else f"engine-args/index.html#arg-{a['arg']}", "type": "engine", "status": "active"})
     for t in TOPICS:
         docs.append({"title": t["title"], "subtitle": t["title_en"], "text": t["problem"] + " " + " ".join(t["keys"]), "url": f"topics/{t['slug']}.html", "type": "topic", "status": "active"})
     for slug, title, title_en, _ in GUIDES:
         docs.append({"title": title, "subtitle": title_en, "text": title + " " + title_en, "url": f"guide/{slug}.html" if slug not in ("migration", "version-history") else f"reference/{slug}.html", "type": "guide", "status": "active"})
+    docs.extend([
+        {"title": "版本支持矩阵", "subtitle": "Version support matrix", "text": "五版本 支持 版本 v0.23.0 v0.30.0 v0.32.0rc1 v0.34.0rc1 main version matrix", "url": "reference/version-matrix.html", "type": "reference", "status": "active"},
+        {"title": "环境变量", "subtitle": "Environment variables", "text": "环境变量 运行时 构建期 VLLM_ASCEND_ENABLE_BATCH_MEMCPY HCCL_SO_PATH migration env vars", "url": "reference/env-vars.html", "type": "reference", "status": "active"},
+    ])
     payload = "window.ATLAS_DATA=" + json.dumps({"documents": docs, "versions": VERSIONS}, ensure_ascii=False, separators=(",", ":")) + ";"
     (OUT / "js" / "data.js").write_text(payload, encoding="utf-8")
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
+    for directory in [OUT, OUT / "topics", OUT / "flags", OUT / "engine-args", OUT / "guide", OUT / "reference", OUT / "js"]:
+        directory.mkdir(parents=True, exist_ok=True)
     (OUT / ".nojekyll").touch()
     flags = load_flags()
     args = load_engine_args()
@@ -466,9 +478,10 @@ def main():
     build_guides()
     build_search_data(flags, args)
     shutil.copy2(ROOT / "data" / "engine-args.yaml", OUT / "engine-args.yaml")
-    # Preserve the machine-readable exports from the source handbook.
-    for name in ("flags.json", "engine-args.json"):
-        shutil.copy2(SRC / "docs" / name, OUT / name)
+    # Export directly from the active YAML source of truth. Never copy the
+    # frozen handbook-v1 exports: they would drift on the next data edit.
+    (OUT / "flags.json").write_text(json.dumps(flags, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (OUT / "engine-args.json").write_text(json.dumps(args, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Built feature-flag atlas: {len(flags)} flags, {len(args)} engine args, {len(TOPICS)} topics")
 
 

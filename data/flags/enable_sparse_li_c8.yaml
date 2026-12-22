@@ -4,7 +4,7 @@ name:
   en: LI-C8 sparse cache
 type: bool
 default: false
-status: removed
+status: derived
 hardware: []
 models:
 - GLM-5 系列、DeepSeek 稀疏注意力模型

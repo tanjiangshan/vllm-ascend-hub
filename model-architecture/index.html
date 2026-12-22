@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体，从 vLLM 模型层抽象到 vllm-ascend NPU 适配。含类组成图、数据流标注、结构对比矩阵。">
+  <title>模型结构图鉴 · vLLM Ascend</title>
+  <link rel="stylesheet" href="../speculative-decoding/assets/fonts/noto-sans-sc/index.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#chapter-1">跳到正文</a>
+<div class="site">
+  <aside class="sidebar" aria-label="章节导航">
+    <a class="brand" href="#top">
+      <span class="brand-rail" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <strong>Model<br>Architecture Atlas</strong>
+      <small>vLLM Ascend · 模型结构图鉴</small>
+    </a>
+    <nav class="chapter-nav">
+      <a href="#chapter-1"><span>01</span><span>认知升级</span></a>
+      <a href="#chapter-2"><span>02</span><span>Llama 骨架精读</span></a>
+      <a href="#chapter-3"><span>03</span><span>Attention 委托链</span></a>
+      <a href="#chapter-4"><span>04</span><span>Linear 家族与张量并行</span></a>
+      <a href="#chapter-5"><span>05</span><span>Norm、RoPE 与能力协议</span></a>
+      <a href="#chapter-6"><span>06</span><span>vllm-ascend 改装套路</span></a>
+      <a href="#chapter-7"><span>07</span><span>模型对比：Llama→Qwen→DeepSeek</span></a>
+      <a href="#chapter-8"><span>08</span><span>模型对比：GLM→Kimi→MiniMax</span></a>
+      <a href="#chapter-9"><span>09</span><span>动手验证</span></a>
+      <a href="#chapter-10"><span>10</span><span>举一反三：三遍法</span></a>
+    </nav>
+    <div class="sidebar-note">
+      <div>vllm: 87cb835db2</div>
+      <div>vllm-ascend: 043f92bdc</div>
+      <div>导读级 · 行号指引</div>
+      <div style="margin-top:10px"><a href="../speculative-decoding/">投机推理图鉴 ↗</a></div>
+      <div><a href="../feature-flags/">特性开关图鉴 ↗</a></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="tool-button mobile-menu" type="button" onclick="document.getElementById('mobileNav').hidden=!document.getElementById('mobileNav').hidden">章节</button>
+      <span class="reading-status">阅读进度 0%</span>
+      <div class="toolbar">
+        <button class="tool-button" type="button" data-theme-toggle aria-label="切换明暗主题">切换浅色</button>
+        <button class="tool-button" type="button" data-expand-details>展开扩展内容</button>
+        <button class="tool-button" type="button" data-print>打印 / PDF</button>
+      </div>
+      <div class="progress" aria-hidden="true"><span></span></div>
+    </header>
+    <nav class="mobile-nav" id="mobileNav" hidden aria-label="移动端章节导航">
+      <select id="mobileChapterSelect" aria-label="选择章节"></select>
+    </nav>
+
+    <div class="content" id="top">
+      <section class="hero hero-simple" aria-labelledby="hero-title">
+        <div>
+          <p class="hero-kicker">vLLM Ascend · Model Architecture</p>
+          <h1 id="hero-title">模型结构图鉴</h1>
+          <p class="hero-lead">从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体，从 vLLM 模型层抽象到 vllm-ascend NPU 适配。含类组成图、数据流标注、结构对比矩阵。</p>
+          <div class="hero-meta">
+            <span>10 章</span><span>结构图</span><span>模型对比</span><span>浅色 / 暗色</span><span>离线阅读</span>
+          </div>
+        </div>
+      </section>
+
+      <main>
+        <!-- ==================== Chapter 1 ==================== -->
+        <section class="chapter" id="chapter-1" aria-labelledby="chapter-1-title">
+          <header class="chapter-head">
+            <span class="chapter-no">01</span>
+            <div><h2 id="chapter-1-title">认知升级：vLLM 语境下的"模型结构"</h2><p>从 HuggingFace 到 vLLM，"模型结构"的认知需要从单一文件升级为三层体系。</p></div>
+          </header>
+          <div class="prose">
+            <h3>1.1 从 HuggingFace 到 vLLM：认知需要升级</h3>
+            <p>很多人从 HuggingFace Transformers 过来，会以为"模型结构 = <code>modeling_xxx.py</code> 里那个 <code>XxxForCausalLM</code>"。在 vLLM 里，这个认知要升级成<strong>三层</strong>：</p>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">vLLM 模型结构的三层认知</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell skeleton">
+                <strong>网络骨架</strong>
+                <small>Embedding → N × DecoderLayer → Norm → LMHead<br>每层里 Attention/MLP 怎么串</small>
+                <small style="color:#8da7bd;margin-top:8px">vllm/model_executor/models/*.py</small>
+              </div>
+              <div class="diagram-cell arch">
+                <strong>框架抽象</strong>
+                <small>Attention 计算交给谁？<br>Linear 怎么切到多卡？<br>Norm/RoPE 用什么算子？</small>
+                <small style="color:#8da7bd;margin-top:8px">vllm/model_executor/layers/</small>
+              </div>
+              <div class="diagram-cell adapt">
+                <strong>能力协议</strong>
+                <small>支持 LoRA 吗？<br>支持流水线并行吗？<br>支持多模态吗？</small>
+                <small style="color:#8da7bd;margin-top:8px">models/interfaces.py（28 个 Protocol）</small>
+              </div>
+            </div>
+          </div>
+          <div class="prose">
+            <div class="callout">
+              <strong>关键认知</strong>：vLLM 的模型文件里<strong>几乎没有真正的计算</strong>——<code>LlamaAttention.forward</code> 不算 attention，它只是做好 QKV 投影，然后把"算 attention"这件事委托给 <code>layers/attention/attention.py</code> 的 <code>Attention</code> 类，后者再按当前平台/配置选一个 backend 去执行。读懂这个"委托链"，才算读懂 vLLM 的模型层。
+            </div>
+            <h3>1.2 学习路径总览</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>阶段</th><th>目标</th><th>预计用时</th><th>检验标准</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>精读 llama.py，吃透 Decoder-only 骨架</td><td>半天</td><td>能默画 LlamaForCausalLM 的类组成图</td></tr>
+                <tr><td>2</td><td>搞懂框架四大抽象（Attention/Linear/Norm+RoPE/协议）</td><td>1 天</td><td>能说清"一次 attention 调用怎么流转到 backend"</td></tr>
+                <tr><td>3</td><td>对照读 vllm-ascend 的适配层，总结"改装套路"</td><td>1 天</td><td>能说出 Ascend 模型注册与替换的四个手段</td></tr>
+                <tr><td>4</td><td>动手：跑一个小模型，断点跟一遍 forward</td><td>半天</td><td>能在 DecoderLayer 断住并说出每个 tensor 的 shape</td></tr>
+                <tr><td>5</td><td>举一反三：挑一个新模型自读</td><td>2 天</td><td>不看资料画出它的结构图并标注 NPU 适配点</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== Chapter 2 ==================== -->
+        <section class="chapter" id="chapter-2" aria-labelledby="chapter-2-title">
+          <header class="chapter-head">
+            <span class="chapter-no">02</span>
+            <div><h2 id="chapter-2-title">Llama 骨架精读</h2><p>Llama 是现代 Decoder-only Transformer 的"公约数"——Qwen、Gemma、DeepSeek（稠密部分）等绝大多数模型的结构都是它的变体。</p></div>
+          </header>
+          <div class="prose">
+            <h3>2.1 入口与类清单</h3>
+            <p>打开 <code>vllm/model_executor/models/llama.py</code>（约 585 行），先建立类清单：</p>
+          </div>
+          <div class="class-tree">
+            <div class="class-tree-title">LlamaForCausalLM 类组成树</div>
+            <div class="tree-node"><span class="indent"></span><span class="cls-name">LlamaForCausalLM</span><span class="cls-line">:461</span><span class="cls-tag skeleton">入口</span><span class="cls-desc">Model 包装 + lm_head + logits 计算</span></div>
+            <div class="tree-node"><span class="indent">  └── </span><span class="cls-name">LlamaModel</span><span class="cls-line">:347</span><span class="cls-tag skeleton">骨架</span><span class="cls-desc">embed_tokens + N × DecoderLayer + norm</span></div>
+            <div class="tree-node"><span class="indent">        └── </span><span class="cls-name">LlamaDecoderLayer</span><span class="cls-line">:251</span><span class="cls-tag skeleton">单层</span><span class="cls-desc">Attention + MLP + 两个 RMSNorm</span></div>
+            <div class="tree-node"><span class="indent">              ├── </span><span class="cls-name">LlamaAttention</span><span class="cls-line">:125</span><span class="cls-tag arch">委托</span><span class="cls-desc">QKV 投影 + Attention 委托</span></div>
+            <div class="tree-node"><span class="indent">              └── </span><span class="cls-name">LlamaMLP</span><span class="cls-line">:82</span><span class="cls-tag">计算</span><span class="cls-desc">gate_up_proj + down_proj</span></div>
+          </div>
+          <div class="prose">
+            <p>顶层类 <code>LlamaForCausalLM</code> 通过多重继承组合多个 Protocol：</p>
+          </div>
+          <div class="code-label">llama.py:461 — 类声明</div>
+          <pre><code>class LlamaForCausalLM(
+    LocalArgmaxMixin, nn.Module,
+    SupportsLoRA, SupportsPP,
+    SupportsEagle, SupportsEagle3, SupportsQuant
+):</code></pre>
+          <div class="prose">
+            <h3>2.2 读代码的四个锚点</h3>
+            <h4>锚点 1：单层的串法（LlamaDecoderLayer.forward）</h4>
+            <p>vLLM 用的是 <strong>fused add+RMSNorm</strong>：<code>input_layernorm(hidden_states, residual)</code> 一步同时完成"残差相加 + 归一化"，返回 <code>(hidden_states, residual)</code> 二元组。这是 vLLM 相比 HF 版的一个重要差异。</p>
+            <h4>锚点 2：Attention 的委托（LlamaAttention.forward）</h4>
+            <p><code>self.qkv_proj</code> 算出 QKV 后，<code>self.attn</code>（即 <code>Attention</code> 类实例）接手做两件事：把 KV 写进 paged KV cache、执行 attention 计算。<strong>模型文件到这里就不管了</strong>。</p>
+            <h4>锚点 3：并行的切法（LlamaAttention.__init__）</h4>
+            <p>看 <code>ColumnParallelLinear</code>/<code>RowParallelLinear</code>/<code>QKVParallelLinear</code> 怎么按 <code>tp_size</code> 切分权重，理解"每个 rank 只持有 1/tp_size 份权重、只算 1/tp_size 份 head"。</p>
+            <h4>锚点 4：权重的映射（LlamaModel.hf_to_vllm_mapper）</h4>
+            <p>HF checkpoint 里是 <code>q_proj/k_proj/v_proj</code> 三个权重，vLLM 合成一个 <code>qkv_proj</code>——这个 <code>WeightsMapper</code> 就是"对账表"。</p>
+          </div>
+          <div class="dataflow">
+            <div class="dataflow-title">从 input_ids 到 logits 的完整数据流</div>
+            <div class="flow-step"><span class="step-no">1</span><div class="step-content"><span class="step-name">input_ids</span><span class="step-shape">[batch, seq_len]</span><div class="step-desc">输入 token ID 序列</div></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><span class="step-no">2</span><div class="step-content"><span class="step-name">embed_tokens</span><span class="step-shape">[batch, seq_len, hidden_size]</span><div class="step-desc">VocabParallelEmbedding 查表</div></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><span class="step-no">3</span><div class="step-content"><span class="step-name">N × LlamaDecoderLayer</span><span class="step-shape">[batch, seq_len, hidden_size]</span><div class="step-desc">每层：RMSNorm → Attention → Residual → RMSNorm → MLP → Residual</div></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><span class="step-no">4</span><div class="step-content"><span class="step-name">norm (RMSNorm)</span><span class="step-shape">[batch, seq_len, hidden_size]</span><div class="step-desc">最终归一化</div></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><span class="step-no">5</span><div class="step-content"><span class="step-name">lm_head</span><span class="step-shape">[batch, seq_len, vocab_size]</span><div class="step-desc">ColumnParallelLinear 投影到词表</div></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><span class="step-no">6</span><div class="step-content"><span class="step-name">logits</span><span class="step-shape">[batch, vocab_size]</span><div class="step-desc">LogitsProcessor 取最后一个 token 的 logits</div></div></div>
+          </div>
+          <details>
+            <summary>自测题</summary>
+            <div class="details-body">
+              <ol>
+                <li><code>LlamaDecoderLayer.forward</code> 里 <code>residual</code> 的初始值是什么？为什么第一个 layer 特殊处理？</li>
+                <li><code>LlamaAttention</code> 里 <code>num_kv_heads &lt; tp_size</code> 时会发生什么？</li>
+                <li>从 <code>input_ids</code> 到 logits，中间经过哪几个对象？每个对象的输出是什么 shape？</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== Chapter 3 ==================== -->
+        <section class="chapter" id="chapter-3" aria-labelledby="chapter-3-title">
+          <header class="chapter-head">
+            <span class="chapter-no">03</span>
+            <div><h2 id="chapter-3-title">Attention 委托链</h2><p>模型构造 Attention 实例时，backend 是什么时候、由谁选出来的？把"平台选 backend"和"模型调 backend"两端对上，委托链就闭合了。</p></div>
+          </header>
+          <div class="prose">
+            <h3>3.1 委托链的三个环节</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>文件</th><th>类</th><th>职责</th></tr></thead>
+              <tbody>
+                <tr><td><code>layers/attention/attention.py:229</code></td><td><code>Attention</code></td><td>模型侧的 attention 入口：收 QKV → 委托 backend 写 cache + 计算</td></tr>
+                <tr><td><code>layers/attention_layer_base.py</code></td><td><code>AttentionLayerBase</code></td><td>backend 侧实现的接口契约（forward / write 等）</td></tr>
+                <tr><td><code>v1/attention/backend/</code></td><td>各 backend</td><td>真正干活的：FlashAttn、FlashMLA、Ascend 系列……</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <h3>3.2 vllm-ascend 的 Backend 选择逻辑</h3>
+            <p>在 vllm-ascend 中，<code>platform.py</code> 的 <code>_select_attn_backend_cls()</code> 根据三个关键属性构成选择键：<code>use_mla</code>、<code>use_sparse</code>、<code>use_compress</code>。</p>
+          </div>
+          <div class="table-wrap">
+            <table class="backend-table">
+              <thead><tr><th>use_mla</th><th>use_sparse</th><th>use_compress</th><th>Backend 类</th><th>模块路径</th></tr></thead>
+              <tbody id="backendMapBody"></tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <p>在此之上还有优先级更高的 FA3 Backend 和 Flash Attention 系列，以及兼容性硬件（如 310P）的独立映射。外层 <code>get_attn_backend_cls()</code> 还会做 KV cache dtype 兼容性校验。</p>
+          </div>
+          <div class="callout arch">
+            <strong>核心问题</strong>：模型构造 <code>Attention</code> 实例时，backend 是什么时候、由谁选出来的？——线索：<code>Platform.get_attn_backend_cls()</code>（vllm-ascend 里是 <code>vllm_ascend/platform.py</code> 的分发中枢）。
+          </div>
+          <details>
+            <summary>自测题</summary>
+            <div class="details-body">
+              <ol>
+                <li>为什么说 <code>Attention</code> 类是"模型层与执行层的分界线"？</li>
+                <li>vllm-ascend 的 backend 选择优先级是什么？FA3 和 Flash Attention 谁先谁后？</li>
+                <li>当 <code>use_mla=True, use_sparse=True</code> 时，会选择哪个 backend？</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== Chapter 4 ==================== -->
+        <section class="chapter" id="chapter-4" aria-labelledby="chapter-4-title">
+          <header class="chapter-head">
+            <span class="chapter-no">04</span>
+            <div><h2 id="chapter-4-title">Linear 家族与张量并行</h2><p><code>layers/linear.py</code> 里的类名就是切分策略本身。不用逐行读实现，先记住每个类的"切分语义"。</p></div>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>类名</th><th>切法</th><th>典型用途</th><th>说明</th></tr></thead>
+              <tbody id="linearFamilyBody"></tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <h3>4.1 在 Llama 中的使用位置</h3>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">LlamaAttention + LlamaMLP 中的 Linear 分布</div>
+            <div class="diagram-grid two">
+              <div class="diagram-cell arch">
+                <strong>LlamaAttention</strong>
+                <small>qkv_proj → QKVParallelLinear (列切)</small>
+                <small>o_proj → RowParallelLinear (行切 + all-reduce)</small>
+              </div>
+              <div class="diagram-cell skeleton">
+                <strong>LlamaMLP</strong>
+                <small>gate_up_proj → MergedColumnParallelLinear (列切 + 合并)</small>
+                <small>down_proj → RowParallelLinear (行切 + all-reduce)</small>
+              </div>
+            </div>
+            <div class="diagram-caption">ColumnParallel 切输出维度，计算后不需要通信；RowParallel 切输入维度，计算后需要 all-reduce。两者交替使用，保证每个 DecoderLayer 内最多两次 all-reduce。</div>
+          </div>
+          <details>
+            <summary>自测题</summary>
+            <div class="details-body">
+              <ol>
+                <li><code>QKVParallelLinear</code> 和 <code>ColumnParallelLinear</code> 的差别是什么？为什么要单独存在？</li>
+                <li>为什么 <code>gate_up_proj</code> 要用 <code>MergedColumnParallelLinear</code> 而不是两个独立的 <code>ColumnParallelLinear</code>？</li>
+                <li>一个 DecoderLayer 内，ColumnParallel 和 RowParallel 交替使用的通信模式是什么？</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== Chapter 5 ==================== -->
+        <section class="chapter" id="chapter-5" aria-labelledby="chapter-5-title">
+          <header class="chapter-head">
+            <span class="chapter-no">05</span>
+            <div><h2 id="chapter-5-title">Norm、RoPE 与能力协议</h2><p>CustomOp 扩展点机制、RoPE 变体家族、28 个 Protocol 的能力声明体系。</p></div>
+          </header>
+          <div class="prose">
+            <h3>5.1 RMSNorm 与 CustomOp 扩展点</h3>
+            <p><code>layers/layernorm.py:39</code> 的 <code>RMSNorm</code> 继承 <code>CustomOp</code>——这是 vLLM 的算子扩展点，平台可以注册自己的实现。vllm-ascend 的 <code>AscendRMSNorm</code> 就是这么来的。</p>
+            <h3>5.2 RoPE 变体家族</h3>
+            <p><code>layers/rotary_embedding/</code> 目录包含 20+ 个文件，覆盖 RoPE 的多种变体（linear、dynamic、yarn……），模型构造时按 config 选择。</p>
+            <h3>5.3 能力协议：interfaces.py 的 28 个 Protocol</h3>
+            <p><code>models/interfaces.py</code> 定义了 28 个 <code>SupportsXxx</code> Protocol。模型类通过继承声明能力，引擎侧用 <code>supports_xxx(model)</code> 探测。这是 vLLM 模型层的"插件协议思想"。</p>
+          </div>
+          <div class="protocol-grid" id="protocolGrid"></div>
+          <details>
+            <summary>自测题</summary>
+            <div class="details-body">
+              <ol>
+                <li>一个模型想支持流水线并行，至少要实现 <code>SupportsPP</code> 里的哪几个成员？</li>
+                <li><code>CustomOp</code> 的扩展机制是什么？vllm-ascend 怎么利用它注册 NPU 算子？</li>
+                <li><code>SupportsEagle</code> 和 <code>SupportsEagle3</code> 的关系是什么？</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== Chapter 6 ==================== -->
+        <section class="chapter" id="chapter-6" aria-labelledby="chapter-6-title">
+          <header class="chapter-head">
+            <span class="chapter-no">06</span>
+            <div><h2 id="chapter-6-title">vllm-ascend 改装套路</h2><p>核心心智模型：上游模型结构是"骨架权威"，Ascend 层只换"器官"——绝大多数模型文件不是重写的，而是"继承 + 定点替换"。</p></div>
+          </header>
+          <div class="prose">
+            <h3>6.1 注册机制：一句话挂上钩子</h3>
+            <p><code>vllm_ascend/models/__init__.py</code> 的 <code>register_model()</code> 用 <code>ModelRegistry.register_model("XxxForCausalLM", "vllm_ascend.models.xxx:AscendXxxForCausalLM")</code> 把同名架构重定向到 Ascend 实现。vLLM 查注册表时优先返回插件注册的类——这就是 OOT 接管模型的机制。</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>注册的架构名</th><th>指向的实现</th></tr></thead>
+              <tbody id="modelRegistryBody"></tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <h3>6.2 四种改装手段</h3>
+            <p>以 <code>vllm_ascend/models/qwen4_exp/model.py</code> 为最佳样例（它四种手段全用了）：</p>
+          </div>
+          <div class="adapt-cards" id="adaptCards"></div>
+          <div class="prose">
+            <h3>6.3 对照读法：三问法</h3>
+            <p>每看到一个 Ascend 模型类，立刻问三个问题：</p>
+            <ol>
+              <li>它的 upstream 父类是谁？</li>
+              <li>重写了哪些方法？</li>
+              <li>替换发生在 import 期还是运行期？</li>
+            </ol>
+            <p>把这三个问题答完，一个适配文件就读完了。</p>
+            <h3>6.4 复杂模型的目录化组织</h3>
+            <p>新模型（DeepSeek V4、Qwen4Exp、Kimi K3）不再是单文件，而是一个目录：</p>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">目录化模型的典型结构（以 deepseek_v4 为例）</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell arch"><strong>model.py</strong><small>结构组装<br>继承 upstream + 替换模块</small></div>
+              <div class="diagram-cell variant"><strong>attention_dispatch.py</strong><small>attention 变体分发<br>MLA / DSA / SFA 选择</small></div>
+              <div class="diagram-cell adapt"><strong>cache_config.py</strong><small>KV cache 规格<br>压缩 KV / 低秩 cache</small></div>
+              <div class="diagram-cell skeleton"><strong>mtp.py</strong><small>多 token 预测<br>MTP 模块</small></div>
+              <div class="diagram-cell arch"><strong>dspark.py</strong><small>DSpark 草稿模型<br>投机推理</small></div>
+              <div class="diagram-cell variant"><strong>model_state.py</strong><small>状态管理<br>SSM / 混合状态</small></div>
+            </div>
+            <div class="diagram-caption">读目录化模型时先看 __init__.py 导出什么，再按"三问法"逐个文件拆。</div>
+          </div>
+          <details>
+            <summary>自测题</summary>
+            <div class="details-body">
+              <ol>
+                <li>vllm-ascend 不改 vLLM 主干一行代码，是怎么让 <code>Qwen4ExpForCausalLM</code> 指向 Ascend 实现的？</li>
+                <li><code>model.py:42-46</code> 为什么要在 import 模型类<strong>之前</strong>替换 hyperconnection 的函数？</li>
+                <li>四种改装手段里，哪种对上游代码侵入最大？</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== Chapter 7 ==================== -->
+        <section class="chapter" id="chapter-7" aria-labelledby="chapter-7-title">
+          <header class="chapter-head">
+            <span class="chapter-no">07</span>
+            <div><h2 id="chapter-7-title">模型对比：Llama → Qwen → DeepSeek</h2><p>新模型 = 骨架 + 变体清单。对照 Llama 逐项找差异，这个公式几乎总成立。</p></div>
+          </header>
+          <div class="prose">
+            <h3>7.1 结构对比矩阵</h3>
+            <p>以下矩阵覆盖六个主流模型系列的关键结构差异。<span class="diff-highlight">高亮</span>表示与 Llama 基线不同的变体。</p>
+          </div>
+          <div class="compare-matrix">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>特性</th><th class="model-col">Llama</th><th class="model-col">Qwen</th><th class="model-col">DeepSeek</th><th class="model-col">GLM</th><th class="model-col">Kimi</th><th class="model-col">MiniMax</th></tr></thead>
+                <tbody id="modelComparisonBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="prose">
+            <h3>7.2 DeepSeek 的核心变体：MLA</h3>
+            <p>DeepSeek V2/V3/V4 最大的结构创新是 <strong>MLA（Multi-head Latent Attention）</strong>——用低秩压缩替代标准 KV cache，大幅减少推理时的显存占用。</p>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">标准 GQA vs MLA 的 KV Cache 对比</div>
+            <div class="diagram-grid two">
+              <div class="diagram-cell skeleton">
+                <strong>标准 GQA（Llama/Qwen）</strong>
+                <small>Q: [batch, heads, seq, dim]</small>
+                <small>K: [batch, kv_heads, seq, dim]</small>
+                <small>V: [batch, kv_heads, seq, dim]</small>
+                <small style="color:#8da7bd;margin-top:8px">KV cache = 2 × kv_heads × seq × dim</small>
+              </div>
+              <div class="diagram-cell variant">
+                <strong>MLA（DeepSeek）</strong>
+                <small>Q: [batch, heads, seq, dim]</small>
+                <small>KV 压缩: [batch, seq, d_c]（低秩）</small>
+                <small>K, V 从压缩表示重建</small>
+                <small style="color:#8da7bd;margin-top:8px">KV cache = seq × d_c（远小于标准）</small>
+              </div>
+            </div>
+            <div class="diagram-caption">MLA 将 KV 投影到低秩空间（d_c 远小于 kv_heads × dim），推理时只缓存压缩表示，需要时再重建 K 和 V。vllm 中的实现在 layers/mla.py。</div>
+          </div>
+          <div class="prose">
+            <h3>7.3 DeepSeek 的核心变体：DeepSeekMoE</h3>
+            <p>DeepSeek 的 MoE 采用<strong>细粒度专家 + 共享专家</strong>的设计：</p>
+            <ul>
+              <li><strong>细粒度专家</strong>：将 FFN 拆成更多小专家（如 256 个），每个 token 只激活少数几个（如 8 个）</li>
+              <li><strong>共享专家</strong>：1-2 个始终激活的专家，捕获通用知识</li>
+              <li><strong>路由策略</strong>：Top-K 路由 + 负载均衡损失</li>
+            </ul>
+            <p>vllm 中的实现在 <code>layers/fused_moe/</code> 目录，vllm-ascend 的适配在 <code>deepseek_v4/model.py</code> 和 <code>deepseek_v41/model.py</code>。</p>
+            <h3>7.4 Qwen 的演进</h3>
+            <p>Qwen 系列从 Qwen2 到 Qwen4 Exp 的演进路径：</p>
+            <ul>
+              <li><strong>Qwen2</strong>：GQA + QKV bias，是最接近 Llama 的变体</li>
+              <li><strong>Qwen3</strong>：引入 MoE 变体，支持混合推理</li>
+              <li><strong>Qwen4 Exp</strong>：QSA（Quantized Sparse Attention）、PLE（Position-Layer Embedding）、Lightning Indexer 等实验性特性</li>
+            </ul>
+            <p>vllm-ascend 的 Qwen4 Exp 适配是<strong>目录化组织</strong>的最佳样例，包含 15+ 个文件。</p>
+          </div>
+        </section>
+
+        <!-- ==================== Chapter 8 ==================== -->
+        <section class="chapter" id="chapter-8" aria-labelledby="chapter-8-title">
+          <header class="chapter-head">
+            <span class="chapter-no">08</span>
+            <div><h2 id="chapter-8-title">模型对比：GLM → Kimi → MiniMax</h2><p>线性注意力、混合架构、稀疏注意力——这些模型代表了 Transformer 之外的探索方向。</p></div>
+          </header>
+          <div class="prose">
+            <h3>8.1 GLM：独特的位置编码与 KDA</h3>
+            <p>GLM 系列（ChatGLM → GLM-4 → GLM-5）在标准 Transformer 基础上引入了独特的位置编码变体和 KDA（Knowledge Distillation Attention）机制。vllm-ascend 的适配在 <code>glm5next/</code> 目录，包含 15+ 个文件，涵盖 KDA、KV cache 管理、多模态处理等。</p>
+            <h3>8.2 Kimi K3：线性注意力 + 混合架构</h3>
+            <p>Kimi K3 最大的结构特点是<strong>线性注意力与全注意力的混合使用</strong>：</p>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">Kimi K3 的混合注意力架构</div>
+            <div class="diagram-grid two">
+              <div class="diagram-cell skeleton">
+                <strong>线性注意力层</strong>
+                <small>O(n) 复杂度</small>
+                <small>无 KV cache（SSM 状态）</small>
+                <small>处理长上下文的高效层</small>
+              </div>
+              <div class="diagram-cell arch">
+                <strong>全注意力层</strong>
+                <small>O(n²) 复杂度</small>
+                <small>标准 KV cache</small>
+                <small>关键层保留全注意力能力</small>
+              </div>
+            </div>
+            <div class="diagram-caption">Kimi K3 在大部分层使用线性注意力（SSM），在关键层保留全注意力。这种混合架构需要特殊的 cache 管理——vllm-ascend 的 kimi_k3/ 目录包含 RecoverSSM、Paired SFA Cache 等专门模块。</div>
+          </div>
+          <div class="prose">
+            <h3>8.3 MiniMax M3：Lightning Attention + 稀疏</h3>
+            <p>MiniMax M3 采用 Lightning Attention（一种高效的线性注意力变体）与全注意力的混合，同时引入 MoE 稀疏激活。vllm-ascend 的适配在 <code>minimax_m3/</code> 目录，包含 MSA（Multi-head Sparse Attention）等专门模块。</p>
+            <h3>8.4 注意力机制演进总结</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>注意力类型</th><th>代表模型</th><th>KV Cache</th><th>复杂度</th><th>vllm-ascend backend</th></tr></thead>
+              <tbody>
+                <tr><td>MHA / GQA</td><td>Llama, Qwen</td><td>标准 KV cache</td><td>O(n²)</td><td>AscendAttentionBackend</td></tr>
+                <tr><td>MLA</td><td>DeepSeek V2/V3/V4</td><td>低秩压缩 cache</td><td>O(n²)</td><td>AscendMLABackend</td></tr>
+                <tr><td>MLA + Sparse</td><td>DeepSeek V4 (DSA)</td><td>压缩 + 稀疏</td><td>O(n²) 稀疏化</td><td>AscendSFABackend / AscendDSABackend</td></tr>
+                <tr><td>线性注意力</td><td>Kimi K3, MiniMax M3</td><td>SSM 状态（无 KV）</td><td>O(n)</td><td>自定义 Attention</td></tr>
+                <tr><td>混合注意力</td><td>Kimi K3, MiniMax M3</td><td>混合 cache</td><td>O(n) + O(n²)</td><td>自定义 + 标准</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== Chapter 9 ==================== -->
+        <section class="chapter" id="chapter-9" aria-labelledby="chapter-9-title">
+          <header class="chapter-head">
+            <span class="chapter-no">09</span>
+            <div><h2 id="chapter-9-title">动手验证</h2><p>读代码容易"眼会手不会"，必须过一遍运行时。</p></div>
+          </header>
+          <div class="prose">
+            <h3>9.1 启动一个小模型</h3>
+          </div>
+          <div class="code-label">启动命令</div>
+          <pre><code># 用一个小模型起服务
+vllm serve Qwen/Qwen2.5-0.5B-Instruct
+
+# 没有 NPU 环境时的替代方案：纯 CPU 模式
+vllm serve --device cpu Qwen/Qwen2.5-0.5B-Instruct</code></pre>
+          <div class="prose">
+            <h3>9.2 断点建议</h3>
+            <p>用 <code>pdb</code> 或 IDE 远程调试，附在 worker 进程上：</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>断点位置</th><th>观察目标</th></tr></thead>
+              <tbody>
+                <tr><td><code>LlamaDecoderLayer.forward</code></td><td>观察 prefill 和 decode 两种 step 下 hidden_states / residual 的 shape 差异</td></tr>
+                <tr><td><code>Attention.forward</code></td><td>看 attn_metadata 里带了什么（block table、slot mapping、seq lens）</td></tr>
+                <tr><td><code>vllm_ascend/worker/v2/model_runner.py</code> 的 <code>execute_model</code></td><td>看模型是怎么被调起来的</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout skeleton">
+            <strong>没有 NPU 环境？</strong>纯 CPU 模式 <code>vllm serve --device cpu</code> 也能跑小模型，骨架逻辑一致，只是 backend 不同。
+          </div>
+        </section>
+
+        <!-- ==================== Chapter 10 ==================== -->
+        <section class="chapter" id="chapter-10" aria-labelledby="chapter-10-title">
+          <header class="chapter-head">
+            <span class="chapter-no">10</span>
+            <div><h2 id="chapter-10-title">举一反三：三遍法读新模型</h2><p>学完 Llama 后，挑一个新模型用三遍法自读。</p></div>
+          </header>
+          <div class="prose">
+            <h3>10.1 三遍法流程</h3>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title">三遍法读新模型</div>
+            <div class="diagram-grid three">
+              <div class="diagram-cell skeleton">
+                <strong>第一遍：骨架</strong>
+                <small>找 XxxModel 类<br>列出子模块（embed / layers / norm）<br>每层多了什么少了什么</small>
+              </div>
+              <div class="diagram-cell variant">
+                <strong>第二遍：变体</strong>
+                <small>对照 Llama 逐项找差异<br>attention 变体 / MLP 变体<br>归一化变体 / 位置编码变体</small>
+              </div>
+              <div class="diagram-cell adapt">
+                <strong>第三遍：适配</strong>
+                <small>切到 vllm-ascend 同名文件<br>用"三问法"找出全部 NPU 适配点<br>画"结构图 + 适配标注"</small>
+              </div>
+            </div>
+          </div>
+          <div class="prose">
+            <h3>10.2 常见坑与建议</h3>
+            <ol>
+              <li><strong>不要从 MoE/多模态/线性注意力模型入手</strong>。变量太多，容易迷失。先 Llama，再 Qwen2（稠密），再 Qwen2-MoE，最后 DeepSeek V4 这类复合变体。</li>
+              <li><strong>不要逐行读 linear.py</strong>。先掌握切分语义，细节等真要写模型时再回来查。</li>
+              <li><strong>注意 commit 漂移</strong>。本文行号以基线 commit 为准，代码更新后按"类名 + 文件名"搜索定位。</li>
+              <li><strong>善用 grep 而不是记忆</strong>。比如找某个模型的 attention 实现：<code>grep -rn "class.*Attention" vllm_ascend/models/xxx/</code></li>
+              <li><strong>读不通就画</strong>。每读完一个模型，强制自己画一张结构图，画不出来的地方就是没读懂的地方。</li>
+            </ol>
+            <h3>10.3 产出检查表</h3>
+            <p>全部达标才算"模型结构"这一章毕业：</p>
+          </div>
+          <ul class="checklist">
+            <li><span class="check-box"></span><span class="check-text">不看资料默画 LlamaForCausalLM 类组成图，并标出每个 Linear 的切分方式</span></li>
+            <li><span class="check-box"></span><span class="check-text">说出从 input_ids 到 logits 的完整数据流（含 backend 委托）</span></li>
+            <li><span class="check-box"></span><span class="check-text">说出 vllm-ascend 接管一个模型的完整链路（entry point → register_model → 继承/替换）</span></li>
+            <li><span class="check-box"></span><span class="check-text">用三遍法独立读完一个新模型，产出结构图 + 适配点标注</span></li>
+            <li><span class="check-box"></span><span class="check-text">在 NPU（或 CPU）上断点跟通过一次 forward</span></li>
+          </ul>
+        </section>
+
+      </main>
+
+      <footer class="site-footer">
+        <p>vLLM Ascend 模型结构图鉴 · 代码基线：vllm@87cb835db2 / vllm-ascend@043f92bdc</p>
+        <p><a href="../speculative-decoding/">投机推理图鉴</a> · <a href="../feature-flags/">特性开关图鉴</a> · <a href="https://github.com/tanjiangshan/vllm-ascend-hub">仓库源码</a></p>
+      </footer>
+      <div class="back-top"><a href="#top">回到顶部 ↑</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

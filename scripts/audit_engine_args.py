@@ -67,6 +67,63 @@ def normalize_cmd(text: str) -> str:
     return text.strip()
 
 
+def extract_arg_values(text: str, arg: str) -> list[str]:
+    """Extract complete values for --arg, balancing nested JSON and quotes.
+
+    The old regex stopped at the first ``}`` and therefore produced fragments
+    for nested connector/config objects. It also made a complete value look
+    different merely because the documentation used spaces after colons.
+    """
+    values = []
+    for match in re.finditer(rf"--{re.escape(arg)}(?:\s*[= ]\s*)", text):
+        tail = text[match.end():].lstrip()
+        if not tail:
+            continue
+        if tail[0] in "'\"":
+            quote = tail[0]
+            end = tail.find(quote, 1)
+            if end > 0:
+                values.append(tail[1:end])
+            continue
+        if tail[0] == "{":
+            depth = 0
+            quote = None
+            escaped = False
+            for index, char in enumerate(tail):
+                if quote:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\":
+                        escaped = True
+                    elif char == quote:
+                        quote = None
+                elif char in "'\"":
+                    quote = char
+                elif char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0:
+                        values.append(tail[:index + 1])
+                        break
+            continue
+        values.append(tail.split()[0])
+    return values
+
+
+def equivalent_value(actual: str, expected: str) -> bool:
+    """Compare scalar prefixes for legacy shorthand, JSON by structure."""
+    if actual == expected:
+        return True
+    if actual.startswith("{") and expected.startswith("{"):
+        try:
+            import json
+            return json.loads(actual) == json.loads(expected)
+        except (ValueError, TypeError):
+            return False
+    return actual.startswith(expected) or (expected.startswith(actual) and len(actual) >= 4)
+
+
 def audit_engine_args() -> tuple[int, int, list[str]]:
     import yaml
 
@@ -113,15 +170,10 @@ def audit_engine_args() -> tuple[int, int, list[str]]:
             value = ex["value"]
             if value in ("{", ""):
                 continue
-            # 从被引用文档中提取该参数的完整取值，做前缀匹配
-            # （data 里的值可能被空格截断为 JSON 片段）
-            extracted = re.findall(
-                rf"--{re.escape(arg)}(?:\s*[= ]\s*)((?:'[^']*')|(?:\"[^\"]*\")|(?:\{{[^}}]*\}})|(?:\S+))",
-                norm,
-            )
-            stripped = [v.strip("'\"") for v in extracted]
-            if not any(v == value or v.startswith(value) or value.startswith(v) and len(v) >= 4
-                       for v in stripped):
+            # Extract complete values, including nested JSON objects. Compare
+            # JSON structurally so whitespace and key order are irrelevant.
+            stripped = extract_arg_values(norm, arg)
+            if not any(equivalent_value(v, value) for v in stripped):
                 # 直接给出修复线索：文档里该参数现在的取值，或该参数已从文档消失
                 if stripped:
                     hint = f"文档中 --{arg} 当前的取值: {stripped[:4]}"

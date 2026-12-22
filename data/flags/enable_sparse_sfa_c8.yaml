@@ -4,7 +4,7 @@ name:
   en: SFA-C8 sparse cache
 type: bool
 default: false
-status: removed
+status: derived
 hardware: []
 models:
 - GLM-5 / GLM-5.2 等 SFA 模型

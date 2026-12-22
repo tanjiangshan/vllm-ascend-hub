@@ -61,31 +61,68 @@
     if (!button) return;
     button.addEventListener("click", function () {
       var target = button.getAttribute("data-lang");
-      if (target === "en") {
-        var current = window.location.pathname.split("/").pop() || "index.html";
-        var englishPages = {
+      var current = window.location.pathname.split("/").pop() || "index.html";
+      var englishPages = {
           "index.html": "guide/index-en.html",
           "config-entry-points.html": "guide/config-entry-points-en.html",
-          "acceptance.html": "guide/quick-start-en.html",
+          "quick-start.html": "guide/quick-start-en.html",
+          "acceptance.html": "guide/index-en.html",
           "version-matrix.html": "guide/version-matrix-en.html",
           "version-history.html": "guide/version-history-en.html",
           "migration.html": "guide/migration-en.html",
           "env-vars.html": "guide/env-vars-en.html",
           "contributing.html": "guide/contributing-en.html"
         };
-        var destination = englishPages[current];
-        if (!destination && window.location.pathname.indexOf("/topics/") >= 0) destination = "guide/feature-topics-en.html";
-        window.location.href = resolveDocUrl(destination || "guide/index-en.html");
-      } else {
-        window.location.href = resolveDocUrl("index.html");
-      }
+        var chinesePages = {
+          "index-en.html": "index.html",
+          "config-entry-points-en.html": "guide/config-entry-points.html",
+          "quick-start-en.html": "guide/quick-start.html",
+          "version-matrix-en.html": "reference/version-matrix.html",
+          "version-history-en.html": "reference/version-history.html",
+          "migration-en.html": "reference/migration.html",
+          "env-vars-en.html": "reference/env-vars.html",
+          "contributing-en.html": "guide/contributing.html",
+          "feature-topics-en.html": "topics/index.html"
+        };
+        if (target === "en") {
+          var destination = englishPages[current];
+          if (!destination && window.location.pathname.indexOf("/topics/") >= 0) destination = "guide/feature-topics-en.html";
+          window.location.href = resolveDocUrl(destination || "guide/index-en.html");
+        } else {
+          window.location.href = resolveDocUrl(chinesePages[current] || "index.html");
+        }
     });
   }
 
   function setupNavigation() {
     var toggle = document.querySelector("[data-nav-toggle]");
     var sidebar = document.querySelector("[data-sidebar]");
-    if (toggle && sidebar) toggle.addEventListener("click", function () { sidebar.classList.toggle("open"); });
+    var mobileQuery = window.matchMedia("(max-width: 900px)");
+    function syncSidebar() {
+      if (!sidebar) return;
+      var mobile = mobileQuery.matches;
+      var open = sidebar.classList.contains("open");
+      if (mobile && !open) sidebar.setAttribute("inert", "");
+      else sidebar.removeAttribute("inert");
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(mobile && open));
+        toggle.textContent = mobile && open ? "关闭导航" : "导航";
+      }
+      document.body.style.overflow = mobile && open ? "hidden" : "";
+    }
+    function setOpen(open) {
+      if (!sidebar) return;
+      sidebar.classList.toggle("open", open);
+      syncSidebar();
+    }
+    if (toggle && sidebar) {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.addEventListener("click", function () { setOpen(!sidebar.classList.contains("open")); });
+      sidebar.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { if (mobileQuery.matches) setOpen(false); }); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape" && sidebar.classList.contains("open")) setOpen(false); });
+      mobileQuery.addEventListener("change", syncSidebar);
+      syncSidebar();
+    }
     document.querySelectorAll("[data-print]").forEach(function (button) {
       button.addEventListener("click", function () { window.print(); });
     });
@@ -102,6 +139,7 @@
 
   function openSearch() {
     if (!searchDialog) return;
+    selectedResult = 0;
     if (typeof searchDialog.showModal === "function") searchDialog.showModal();
     else searchDialog.setAttribute("open", "");
     searchInput.value = "";
@@ -118,18 +156,24 @@
     var subtitle = normalize(doc.subtitle);
     var text = normalize(doc.text);
     var score = 0;
-    query.split(/[\s,，]+/).filter(Boolean).forEach(function (token) {
-      var q = normalize(token);
-      if (!q) return;
-      if (title === q || title === "--" + q) score += 140;
-      else if (title.indexOf(q) === 0) score += 90;
-      else if (title.indexOf(q) >= 0) score += 60;
-      if (subtitle.indexOf(q) >= 0) score += 25;
-      if (text.indexOf(q) >= 0) score += 12;
-      // Chinese queries do not use token separators; direct substring is the
-      // intended behavior. For English, also match hyphen/underscore forms.
-      if (q.indexOf("-") >= 0 && title.indexOf(q.replace(/-/g, "")) >= 0) score += 20;
-    });
+    var tokens = String(query || "").trim().split(/[\s,，]+/).filter(Boolean);
+    if (!tokens.length) return 1;
+    // Space/comma-separated terms are ANDed. Normalize each term separately;
+    // normalizing the whole query first would turn spaces into hyphens and
+    // make ordinary Chinese multi-keyword searches return nothing.
+    for (var i = 0; i < tokens.length; i += 1) {
+      var q = normalize(tokens[i]);
+      if (!q) continue;
+      var tokenScore = 0;
+      if (title === q || title === "--" + q) tokenScore += 140;
+      else if (title.indexOf(q) === 0) tokenScore += 90;
+      else if (title.indexOf(q) >= 0) tokenScore += 60;
+      if (subtitle.indexOf(q) >= 0) tokenScore += 25;
+      if (text.indexOf(q) >= 0) tokenScore += 12;
+      if (q.indexOf("-") >= 0 && title.indexOf(q.replace(/-/g, "")) >= 0) tokenScore += 20;
+      if (!tokenScore) return 0;
+      score += tokenScore;
+    }
     return score;
   }
   function renderSearch(value) {
@@ -279,7 +323,7 @@
       { mode: "before", text: "未开启 KVPP：每个 TP rank 都保存 L1–L4 的完整 KV。这里用 4 层 × 4 rank 教学示意，共 16 份层副本。" },
       { mode: "partition", text: "第一步不是压缩 KV，而是给每一层指定一个所有者。层的内容没有改变，改变的是保存位置。" },
       { mode: "after", text: "开启后：每个 rank 只常驻自己负责的层，4 层在整个 TP 域内只保留 4 份。需要其他层时通过组内通信恢复。" },
-      { mode: "pcp", text: "若还有 PCP，分摊域是 TP × PCP，而不是跨 DP replica 或 PP stage。容量收益与通信成本必须分别验收。" }
+      { mode: "pcp", text: "若还有 PCP，分摊域扩大为 TP × PCP，而不是跨 DP replica 或 PP stage。图中仍只显示每个 rank 自己负责的层；域变大不等于恢复全复制。容量收益与通信成本必须分别验收。" }
     ];
     makeDemo("kvpp", steps, function (rootEl, step) {
       var grid = rootEl.querySelector("[data-kvpp-grid]");
@@ -288,8 +332,8 @@
         html += '<div class="kv-rank"><strong>Rank ' + rank + "</strong>";
         for (var layer = 1; layer <= 4; layer += 1) {
           var owned = (layer - 1) % 4 === rank;
-          var show = step.mode === "before" || step.mode === "partition" || owned || step.mode === "pcp";
-          if (show) html += '<div class="kv-layer ' + (step.mode !== "before" && owned ? "shared" : "") + '"><span>L' + layer + "</span><span>" + (step.mode === "before" ? "full KV" : owned ? "owner" : step.mode === "partition" ? "assigned" : "local") + "</span></div>";
+          var show = step.mode === "before" || step.mode === "partition" || owned;
+          if (show) html += '<div class="kv-layer ' + (step.mode !== "before" && owned ? "shared" : "") + '"><span>L' + layer + "</span><span>" + (step.mode === "before" ? "full KV" : owned ? "owner" : "assigned") + "</span></div>";
         }
         grid.innerHTML = html + "</div>";
         html = grid.innerHTML;
@@ -349,16 +393,28 @@
     if (!button) return;
     button.addEventListener("click", function () {
       var ttft = Number(document.getElementById("metric-ttft").value);
+      var rawTtft = document.getElementById("metric-ttft").value.trim();
       var lines = document.getElementById("metric-events").value.split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
       var events = [];
       var error = "";
+      if (!rawTtft || !isFinite(ttft) || ttft < 0) error = "TTFT 必须是非负数字，不能留空。";
       lines.forEach(function (line) {
         var parts = line.split("/").map(function (x) { return Number(x.trim()); });
         if (parts.length !== 2 || !isFinite(parts[0]) || !isFinite(parts[1]) || parts[1] <= 0) error = "每行请写成“时间ms / Token数”，例如 140 / 3。";
         else events.push({ time: parts[0], tokens: parts[1] });
       });
       var output = document.getElementById("metric-output");
-      if (error || !isFinite(ttft) || !events.length) { output.innerHTML = "<p>" + esc(error || "请至少输入一个后续输出事件。") + "</p>"; return; }
+      if (!error) {
+        var previousTime = ttft;
+        for (var i = 0; i < events.length; i += 1) {
+          if (events[i].time <= previousTime) {
+            error = "输出事件时间必须严格递增，且第一个事件时间必须大于 TTFT。";
+            break;
+          }
+          previousTime = events[i].time;
+        }
+      }
+      if (error || !events.length) { output.innerHTML = "<p>" + esc(error || "请至少输入一个后续输出事件。") + "</p>"; return; }
       var intervals = [];
       var previous = ttft;
       var tokensAfterFirst = 0;

@@ -35,15 +35,14 @@ vllm serve Qwen/Qwen3-8B \
 **特性开关**通过 `--additional-config` 传入，由 **vllm-ascend 插件**读取和校验，控制 MC2/MegaMoe 融合算子、KVPP、KV NZ、稀疏 KV 卸载、Ascend 图编译与预热、EPLB、调度扩展、Runtime Guard 和 RL 模式等昇腾专属能力。
 
 ```bash
-vllm serve Qwen/Qwen3-8B \
+vllm serve deepseek-ai/DeepSeek-V3 \
   --additional-config='{
     "enable_fused_mc2": 1,
-    "enable_kvpp": true,
-    "ascend_compilation_config": {
-      "enable_npugraph_ex": true
-    }
+    "enable_kvpp": true
   }'
 ```
+
+> 示例使用 MLA/MoE 模型：KVPP 只支持非混合 MLA/SFA 模型，MC2 面向 MoE。不要把这组开关直接照搬到 Qwen3-8B 等稠密 GQA 模型；图配置还需按当前版本与 KVPP 的 eager/PIECEWISE 约束单独核对。
 
 | 想做什么 | 通常用哪个 |
 |---|---|

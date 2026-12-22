@@ -79,10 +79,29 @@ def main():
         errors.append(f"expected 74 flag pages, got {expected['flag pages']}")
     if expected["topic pages"] != 9:
         errors.append(f"expected 9 topic pages, got {expected['topic pages']}")
+    # Every flag must be reachable from at least one learning path, and every
+    # referenced key must exist. Page counts alone do not catch orphan flags.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from atlas_content import TOPICS
+    import yaml
+    flag_keys = {p.stem for p in (ROOT / "data" / "flags").glob("*.yaml")}
+    topic_keys = {key for topic in TOPICS for key in topic["keys"]}
+    for key in sorted(flag_keys - topic_keys):
+        errors.append(f"flag has no topic: {key}")
+    for key in sorted(topic_keys - flag_keys):
+        errors.append(f"topic references unknown flag: {key}")
     data = (SITE / "js" / "data.js").read_text(encoding="utf-8")
     payload = json.loads(data[len("window.ATLAS_DATA="):-1])
     if len(payload["documents"]) < 190:
         errors.append("search index is incomplete")
+    for doc in payload["documents"]:
+        target = SITE / doc["url"].split("#", 1)[0]
+        if not target.exists():
+            errors.append(f"search URL missing: {doc['url']}")
+        elif "#" in doc["url"]:
+            anchor = doc["url"].split("#", 1)[1]
+            if f'id="{anchor}"' not in target.read_text(encoding="utf-8"):
+                errors.append(f"search anchor missing: {doc['url']}")
     print(f"Checked {len(html_files)} HTML pages; search documents: {len(payload['documents'])}")
     if errors:
         print(f"FAILED: {len(errors)} issue(s)")

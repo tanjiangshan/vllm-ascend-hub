@@ -6,15 +6,17 @@ title: 快速上手
 
 vLLM-Ascend 的特性开关通过 vLLM 的 `--additional-config` 参数传入，值为一个 JSON 对象。
 
-!!! warning "过渡期提醒"
-    PR #9064 起，环境变量正在统一迁移至 `--additional-config`。过渡期两者均可用，但**新部署请使用 `--additional-config`**，环境变量将在未来版本移除。详见[迁移对照表](migration.md)。
+!!! warning "环境变量迁移已完成"
+    PR #9064 的环境变量迁移已完成，旧环境变量已从运行时移除、不再生效。新部署请使用 `--additional-config`；极少数只有环境变量形态的配置见[环境变量](env-vars.md)。详见[迁移对照表](migration.md)。
 
 ## 在线服务（`vllm serve`）
 
 ```bash
-vllm serve Qwen/Qwen3-8B \
-  --additional-config='{"enable_fused_mc2": 1, "weight_nz_mode": 2}'
+vllm serve deepseek-ai/DeepSeek-V3 \
+  --additional-config='{"enable_fused_mc2": 1, "enable_kvpp": true}'
 ```
+
+> 这组开关面向 MLA/MoE 模型，不要直接照搬到稠密 GQA 模型。通用布尔/布局开关的语法相同，但适用模型与默认值必须查对应详情页。
 
 ## 离线推理（Python API）
 
@@ -22,10 +24,10 @@ vllm serve Qwen/Qwen3-8B \
 from vllm import LLM
 
 llm = LLM(
-    model="Qwen/Qwen3-8B",
+    model="deepseek-ai/DeepSeek-V3",
     additional_config={
         "enable_fused_mc2": 1,
-        "weight_nz_mode": 2,
+        "enable_kvpp": True,
     },
 )
 ```
@@ -42,8 +44,8 @@ vllm serve Qwen/Qwen3-8B \
   }'
 ```
 
-!!! note "动态 EPLB 的特殊要求"
-    `eplb_config.dynamic_eplb: true` 之外，还必须设置环境变量 `DYNAMIC_EPLB=true` 作为安全防护，否则启动断言会失败。详见 [`dynamic_eplb`](flags/dynamic-eplb.md)。
+!!! note "旧版动态 EPLB"
+    `eplb_config.dynamic_eplb` 与 `DYNAMIC_EPLB` 均已在 v0.34.0rc1 移除，下面嵌套示例仅用于理解 v0.32.0rc1 及更早配置。当前版本请先查[版本支持矩阵](version-matrix.md)，不要照搬旧动态 EPLB 配置。
 
 ## 常用引擎参数：录图模式
 

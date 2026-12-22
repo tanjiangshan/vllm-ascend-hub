@@ -35,15 +35,14 @@ vllm serve Qwen/Qwen3-8B \
 **Feature flags** are passed through `--additional-config`. They are read and validated by the **vllm-ascend plugin**, and control Ascend-specific capabilities such as MC2/MegaMoe fused operators, KVPP, KV NZ, sparse KV offload, Ascend graph compilation and warmup, EPLB, scheduling extensions, Runtime Guard and RL mode.
 
 ```bash
-vllm serve Qwen/Qwen3-8B \
+vllm serve deepseek-ai/DeepSeek-V3 \
   --additional-config='{
     "enable_fused_mc2": 1,
-    "enable_kvpp": true,
-    "ascend_compilation_config": {
-      "enable_npugraph_ex": true
-    }
+    "enable_kvpp": true
   }'
 ```
+
+> This example uses an MLA/MoE model: KVPP supports only non-hybrid MLA/SFA models, and MC2 targets MoE. Do not copy this combination to dense GQA models such as Qwen3-8B; graph settings must also be checked against KVPP's eager/PIECEWISE constraint for the current version.
 
 | Goal | Usually use |
 |---|---|

@@ -12,7 +12,7 @@ TOPICS = [
         "title": "MoE 通信与计算重叠", "title_en": "MoE communication & overlap",
         "problem": "EP 越大，dispatch / combine 越容易盖过专家计算。先分清融合、重叠和通信量化，再决定开哪个。",
         "problem_en": "As EP grows, dispatch/combine can dominate expert compute. Separate fusion, overlap and communication quantization before choosing a flag.",
-        "keys": ["enable_fused_mc2", "mc2_comm_alg", "combine_quant_mode", "enable_shared_expert_dp", "multistream_overlap_shared_expert", "multistream_dsv4_dsa_overlap", "multistream_engram_overlap", "enable_flashcomm1", "enable_prefill_mc2", "mix_placement", "mega_moe_max_tokens", "quantized_all_reduce_config", "expert_offload_config", "megamoe_shared_expert_fusion"],
+        "keys": ["enable_fused_mc2", "mc2_comm_alg", "combine_quant_mode", "enable_shared_expert_dp", "multistream_overlap_shared_expert", "multistream_dsv4_dsa_overlap", "multistream_engram_overlap", "enable_flashcomm1", "enable_prefill_mc2", "mix_placement", "mega_moe_max_tokens", "quantized_all_reduce_config", "expert_offload_config", "megamoe_shared_expert_fusion", "enable_flashcomm2_parallel_size", "enable_matmul_allreduce", "enable_mc2_hierarchy_comm", "multistream_overlap_gate"],
         "diagram": "moe", "demo": "moe",
         "decision": [
             ("先确认模型与 EP 拓扑", "这些开关只服务于 MoE；GQA 稠密模型不会因为开启它们而获得 MoE 收益。"),
@@ -57,7 +57,7 @@ TOPICS = [
         "title": "图与编译", "title_en": "Graphs & compilation",
         "problem": "图重放减少 launch 与 CPU 调度开销，但 capture 形状、模型和前后端都有约束。vLLM 与 Ascend 两层配置必须一起读。",
         "problem_en": "Graph replay reduces launch and CPU overhead, but capture shapes, models and backends impose constraints. Read the vLLM and Ascend layers together.",
-        "keys": ["ascend_compilation_config", "xlite_graph_config", "ascend_fusion_config", "ascend_warmup_config"],
+        "keys": ["ascend_compilation_config", "xlite_graph_config", "ascend_fusion_config", "ascend_warmup_config", "pa_shape_list"],
         "diagram": "graph", "demo": "graph",
         "decision": [
             ("先确定执行基线", "用 eager 验证模型与配置正确，再引入 PIECEWISE / FULL；不要在错误配置上直接调图。"),
@@ -130,7 +130,7 @@ TOPICS = [
         "title": "训练与 RL", "title_en": "Training & RL",
         "problem": "RL rollout 需要权重同步、配置重置和采样证据，不是把 serving 最优配置原样搬进训练循环。",
         "problem_en": "RL rollout needs weight synchronization, config resets and sampling evidence; do not copy a serving-optimal config into the training loop.",
-        "keys": ["rl_config", "refresh", "rejection_sampler_config", "enable_cpu_binding", "weight_nz_mode"],
+        "keys": ["rl_config", "refresh", "rejection_sampler_config", "enable_cpu_binding", "weight_nz_mode", "weight_prefetch_config"],
         "diagram": "rl", "demo": None,
         "decision": [
             ("接入 RL 框架？", "先读 rl_config 的总开关与强制覆盖项，确认它不会与你手动设置的优化键冲突。"),
@@ -143,10 +143,12 @@ TOPICS = [
 
 GUIDES = [
     ("config-entry-points", "配置入口", "Configuration entry points", "config-entry-points.md"),
-    ("version-selection", "版本选择", "Choose a version", "version-matrix.md"),
+    ("quick-start", "快速上手", "Quick start", "quick-start.md"),
+    ("version-selection", "版本选择", "Choose a version", None),
     ("acceptance", "验收与排障", "Acceptance & troubleshooting", None),
     ("migration", "环境变量迁移", "Environment-variable migration", "migration.md"),
     ("version-history", "版本历史", "Version history", "version-history.md"),
+    ("contributing", "贡献指南", "Contributing", "contributing.md"),
 ]
 
 CATEGORY_LABELS = {
