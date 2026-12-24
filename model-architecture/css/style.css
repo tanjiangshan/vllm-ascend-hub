@@ -75,6 +75,14 @@ svg { max-width: 100%; }
 .brand { display: block; margin-bottom: 30px; color: #fff; text-decoration: none; }
 .brand strong { display: block; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
 .brand small { display: block; margin-top: 8px; color: #8da7bd; font-size: 12px; }
+.brand-demo {
+  display: inline-block; margin-top: 10px; padding: 2px 9px;
+  border: 1px solid var(--variant); border-radius: 999px;
+  background: var(--variant); color: #0a1422;
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 0 14px rgba(240, 164, 74, .35);
+}
 .brand-rail { display: flex; gap: 5px; margin-bottom: 14px; }
 .brand-rail i { width: 22px; height: 5px; background: var(--arch); }
 .brand-rail i:nth-child(2) { background: var(--skeleton); }

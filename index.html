@@ -138,6 +138,12 @@ h1 span { color: var(--accent); }
   color: var(--accent); white-space: nowrap; margin-top: 5px;
 }
 .tag.ext { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 45%, var(--line)); }
+.tag.demo {
+  color: #0a1422; background: var(--accent-2); border-color: var(--accent-2);
+  font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+:root[data-theme="light"] .tag.demo { color: #fff; }
 .card p { margin: 0; color: var(--muted); font-size: .96rem; }
 .meta {
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-soft);
@@ -239,11 +245,11 @@ footer a:hover { color: var(--ink); }
         <div class="card-head">
           <span class="card-idx">03</span>
           <h2>模型结构图鉴</h2>
-          <span class="tag">站内</span>
+          <span class="tag demo">Demo</span>
         </div>
         <p>从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体，从 vLLM 模型层抽象到 vllm-ascend NPU 适配。含类组成图、数据流标注、结构对比矩阵。</p>
         <div class="meta">
-          <span>10 章</span><span>结构图</span><span>模型对比</span><span>浅色 / 暗色</span>
+          <span>6 阶段</span><span>23 页</span><span>结构图</span><span>模型对比</span>
         </div>
         <span class="go">进入图鉴</span>
       </a>

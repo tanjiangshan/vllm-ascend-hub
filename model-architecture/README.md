@@ -1,5 +1,7 @@
 # vLLM Ascend 模型结构图鉴
 
+> **状态：Demo** — 内容仍在迭代，用于演示学习路径与结构导读的组织方式，尚未作为正式文档发布。
+
 多页面静态技术文档，覆盖从 Llama 骨架到 DeepSeek/Kimi/GLM/MiniMax 变体的模型结构，以及 vLLM 模型层抽象与 vllm-ascend NPU 适配。
 
 ## 打开
